@@ -28,6 +28,7 @@ function romajiParts(romaji: string) {
         <div class="space-y-3">
           <p class="text-2xl font-bold">{{ k.meanings.join(', ') }}</p>
           <p class="text-sm text-stone-500">{{ k.strokeCount }} trazos · JLPT N{{ k.jlpt }}</p>
+          <a [routerLink]="['/kanji', k.character, 'practicar']" class="btn-primary inline-block">✎ Practicar trazos</a>
           <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
             @for (r of k.readings; track r.kana) {
               <dt class="font-medium text-stone-500">{{ r.type === 'on' ? "On'yomi" : "Kun'yomi" }}</dt>

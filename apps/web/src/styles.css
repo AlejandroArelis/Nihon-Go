@@ -9,3 +9,12 @@
 body {
   @apply bg-stone-50 text-stone-900 antialiased;
 }
+
+@layer components {
+  .btn-primary {
+    @apply rounded-lg bg-shu-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-shu-500 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-secondary {
+    @apply rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-stone-700 transition hover:border-stone-400 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+}

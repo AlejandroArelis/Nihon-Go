@@ -41,6 +41,22 @@ npm run data:n5
 El script valida las lecturas contra KANJIDIC2, calcula el romaji, detecta si cada ejemplo
 usa on'yomi o kun'yomi y escribe `packages/shared/src/data/n5.ts`.
 
+## Práctica de trazos
+
+En la ficha de cada kanji, **Practicar trazos** abre un lienzo donde puedes dibujar con el
+dedo, un lápiz o el mouse. Al terminar, la app compara cada trazo con el de KanjiVG
+(`packages/shared/src/stroke-score.ts`) y muestra el porcentaje del kanji y la nota de
+cada trazo:
+
+| Criterio | Peso | Qué mide |
+| --- | --- | --- |
+| Forma | 50% | Parecido de la silueta, sin importar tamaño ni posición |
+| Posición | 20% | Si empieza y termina donde debe dentro del cuadro |
+| Dirección | 15% | Si va en el sentido correcto |
+| Orden | 15% | Si es el trazo que toca en ese momento |
+
+Los trazos que faltan o sobran cuentan como 0.
+
 ## Versión web en GitHub Pages
 
 La carpeta `docs/` contiene la versión estática que publica GitHub Pages en
