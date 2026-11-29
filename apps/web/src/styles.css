@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-jp: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  --color-shu-500: #d9480f;
+  --color-shu-600: #c2410c;
+}
+
+body {
+  @apply bg-stone-50 text-stone-900 antialiased;
+}

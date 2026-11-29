@@ -1,2 +1,38 @@
-# Nihon-Go
-Aplicación para aprender Japonés 
+# Nihon Go
+
+Aplicación para aprender los kanji del JLPT N5: significados, lecturas (on'yomi y kun'yomi), ejemplos y orden de trazos dibujados en un lienzo.
+
+## Estructura
+
+```
+apps/web         Angular + Tailwind CSS
+apps/api         NestJS + Prisma + SQLite
+packages/shared  Tipos y lógica compartida entre web y api
+```
+
+## Requisitos
+
+- Node.js 22.22.3 o superior
+
+## Primeros pasos
+
+```bash
+npm install
+npm run build -w @nihon-go/shared
+npm run db:setup          # crea la base SQLite y carga datos de ejemplo
+npm run dev:api           # http://localhost:3000/api
+npm run dev:web           # http://localhost:4200 (redirige /api al backend)
+```
+
+Variables opcionales en `apps/api/.env` (ver `.env.example`): `DATABASE_URL`, `PORT`, `WEB_ORIGIN`.
+
+## Pruebas
+
+```bash
+npm test
+npm run test:e2e -w api
+```
+
+## Créditos de datos
+
+Los datos de trazos provendrán de [KanjiVG](https://kanjivg.tagaini.net/) (CC BY-SA 3.0) y las lecturas y ejemplos de los diccionarios de [EDRDG](https://www.edrdg.org/) (KANJIDIC2 y JMdict, CC BY-SA 4.0).

@@ -1,0 +1,24 @@
+import { Component } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet, RouterLink],
+  template: `
+    <header class="border-b border-stone-200 bg-white">
+      <div class="mx-auto flex max-w-4xl items-center gap-3 px-4 py-3">
+        <a routerLink="/" class="flex items-center gap-2 text-lg font-bold">
+          <span class="font-jp text-2xl text-shu-600">日本</span>
+          <span>Nihon Go</span>
+        </a>
+        <span class="ml-auto rounded-full bg-stone-100 px-3 py-1 text-xs font-medium text-stone-600">
+          JLPT N5
+        </span>
+      </div>
+    </header>
+    <main class="mx-auto max-w-4xl px-4 py-6">
+      <router-outlet />
+    </main>
+  `,
+})
+export class App {}

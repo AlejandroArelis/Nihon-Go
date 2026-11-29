@@ -24,3 +24,9 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Monorepo
+node_modules/
+dist/
+packages/shared/dist/
+.env
