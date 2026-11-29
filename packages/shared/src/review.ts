@@ -1,0 +1,143 @@
+/**
+ * Repaso espaciado con FSRS (https://github.com/open-spaced-repetition/ts-fsrs).
+ *
+ * Cada kanji tiene tres tarjetas por usuario: significado, lectura y trazo.
+ * Las fechas se guardan como texto ISO para poder serializarlas (navegador o API).
+ */
+import { createEmptyCard, fsrs, generatorParameters, type Card, type Grade } from 'ts-fsrs';
+import type { CardKind } from './kanji.js';
+
+export const CARD_KINDS: CardKind[] = ['meaning', 'reading', 'stroke'];
+
+/** 1 olvidado, 2 difícil, 3 bien, 4 fácil (igual que Rating de FSRS). */
+export type ReviewRating = 1 | 2 | 3 | 4;
+
+/** 0 nueva, 1 aprendiendo, 2 repaso, 3 reaprendiendo. */
+export type CardState = 0 | 1 | 2 | 3;
+
+export interface ProgressCard {
+  kanji: string;
+  kind: CardKind;
+  due: string;
+  stability: number;
+  difficulty: number;
+  scheduledDays: number;
+  learningSteps: number;
+  reps: number;
+  lapses: number;
+  state: CardState;
+  lastReview: string | null;
+  /** Fecha en que se estudió por primera vez. */
+  introducedAt: string;
+}
+
+export interface ReviewLogEntry {
+  kanji: string;
+  kind: CardKind;
+  rating: ReviewRating;
+  /** Porcentaje del trazo, solo en tarjetas de trazo. */
+  score?: number;
+  reviewedAt: string;
+}
+
+export interface SessionItem {
+  kanji: string;
+  kind: CardKind;
+  isNew: boolean;
+}
+
+export const cardKey = (kanji: string, kind: CardKind) => `${kanji}:${kind}`;
+
+const scheduler = fsrs(generatorParameters({ enable_fuzz: true }));
+
+function toFsrs(c: ProgressCard): Card {
+  return {
+    due: new Date(c.due),
+    stability: c.stability,
+    difficulty: c.difficulty,
+    scheduled_days: c.scheduledDays,
+    learning_steps: c.learningSteps,
+    reps: c.reps,
+    lapses: c.lapses,
+    state: c.state,
+    last_review: c.lastReview ? new Date(c.lastReview) : undefined,
+  } as Card;
+}
+
+function fromFsrs(kanji: string, kind: CardKind, c: Card, introducedAt: string): ProgressCard {
+  return {
+    kanji,
+    kind,
+    due: c.due.toISOString(),
+    stability: c.stability,
+    difficulty: c.difficulty,
+    scheduledDays: c.scheduled_days,
+    learningSteps: c.learning_steps,
+    reps: c.reps,
+    lapses: c.lapses,
+    state: c.state as CardState,
+    lastReview: c.last_review ? c.last_review.toISOString() : null,
+    introducedAt,
+  };
+}
+
+/** Tarjeta nueva para un kanji y un tipo de repaso. */
+export function newCard(kanji: string, kind: CardKind, now = new Date()): ProgressCard {
+  return fromFsrs(kanji, kind, createEmptyCard(now), now.toISOString());
+}
+
+/** Aplica una respuesta y devuelve la tarjeta con su próxima fecha de repaso. */
+export function reviewCard(card: ProgressCard, rating: ReviewRating, now = new Date()): ProgressCard {
+  const next = scheduler.next(toFsrs(card), now, rating as Grade).card;
+  return fromFsrs(card.kanji, card.kind, next, card.introducedAt);
+}
+
+export const isDue = (card: ProgressCard, now = new Date()) => new Date(card.due) <= now;
+
+const sameDay = (a: Date, b: Date) =>
+  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+export interface SessionOptions {
+  /** Kanji nuevos por día (cada uno trae sus tres tarjetas). */
+  newPerDay: number;
+  now?: Date;
+}
+
+/**
+ * Arma la sesión de hoy: primero las tarjetas vencidas (las más atrasadas antes)
+ * y después kanji nuevos, en el orden de la lista, hasta el límite diario.
+ */
+export function buildSession(
+  kanjiOrder: string[],
+  cards: Record<string, ProgressCard>,
+  { newPerDay, now = new Date() }: SessionOptions,
+): SessionItem[] {
+  const all = Object.values(cards);
+  const due = all
+    .filter((c) => isDue(c, now))
+    .sort((a, b) => a.due.localeCompare(b.due))
+    .map((c) => ({ kanji: c.kanji, kind: c.kind, isNew: false }));
+
+  const studied = new Set(all.map((c) => c.kanji));
+  const introducedToday = new Set(all.filter((c) => sameDay(new Date(c.introducedAt), now)).map((c) => c.kanji));
+  const remaining = Math.max(0, newPerDay - introducedToday.size);
+  const fresh = kanjiOrder
+    .filter((k) => !studied.has(k))
+    .slice(0, remaining)
+    .flatMap((kanji) => CARD_KINDS.map((kind) => ({ kanji, kind, isNew: true })));
+
+  return [...due, ...fresh];
+}
+
+/** Resumen del avance: kanji vistos y dominados (las tres tarjetas en repaso con estabilidad ≥ 21 días). */
+export function progressSummary(kanjiOrder: string[], cards: Record<string, ProgressCard>, now = new Date()) {
+  let seen = 0;
+  let mastered = 0;
+  for (const k of kanjiOrder) {
+    const own = CARD_KINDS.map((kind) => cards[cardKey(k, kind)]).filter(Boolean);
+    if (own.length) seen++;
+    if (own.length === 3 && own.every((c) => c.state === 2 && c.stability >= 21)) mastered++;
+  }
+  const due = Object.values(cards).filter((c) => isDue(c, now)).length;
+  return { total: kanjiOrder.length, seen, mastered, due };
+}

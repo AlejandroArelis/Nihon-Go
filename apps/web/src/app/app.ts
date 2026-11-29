@@ -11,9 +11,10 @@ import { RouterLink, RouterOutlet } from '@angular/router';
           <span class="font-jp text-2xl text-shu-600">日本</span>
           <span>Nihon Go</span>
         </a>
-        <span class="ml-auto rounded-full bg-stone-100 px-3 py-1 text-xs font-medium text-stone-600">
-          JLPT N5
-        </span>
+        <nav class="ml-auto flex items-center gap-3 text-sm">
+          <a routerLink="/repaso" class="font-medium text-stone-600 hover:text-shu-600">Repaso</a>
+          <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-medium text-stone-600">JLPT N5</span>
+        </nav>
       </div>
     </header>
     <main class="mx-auto max-w-4xl px-4 py-6">
