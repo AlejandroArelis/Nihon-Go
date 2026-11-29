@@ -13,7 +13,7 @@ import { KanjiApi } from './kanji-api';
       @if (list.length === 0) {
         <p class="text-stone-500">No hay kanji todavía. Ejecuta <code>npm run db:setup</code>.</p>
       }
-      <ul class="grid grid-cols-3 gap-3 sm:grid-cols-5 md:grid-cols-6">
+      <ul class="grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-3 md:grid-cols-8">
         @for (k of list; track k.character) {
           <li>
             <a

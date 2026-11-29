@@ -39,6 +39,7 @@ export class KanjiService {
         meaning: e.meaning,
         readingType: e.readingType as ReadingType,
       })),
+      strokes: JSON.parse(k.strokes) as string[],
     };
   }
 }
