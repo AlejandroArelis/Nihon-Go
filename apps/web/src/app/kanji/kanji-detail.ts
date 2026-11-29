@@ -3,6 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import type { Example } from '@nihon-go/shared';
 import { KanjiApi } from './kanji-api';
+import { StrokeOrder } from './stroke-order';
 
 /** Divide "[ta]beru" en partes resaltadas y normales. */
 function romajiParts(romaji: string) {
@@ -14,7 +15,7 @@ function romajiParts(romaji: string) {
 
 @Component({
   selector: 'app-kanji-detail',
-  imports: [RouterLink],
+  imports: [RouterLink, StrokeOrder],
   template: `
     <a routerLink="/" class="text-sm text-stone-500 hover:text-shu-600">← Volver</a>
     @if (kanji.value(); as k) {
@@ -35,6 +36,11 @@ function romajiParts(romaji: string) {
           </dl>
         </div>
       </section>
+
+      @if (k.strokes.length) {
+        <h2 class="mt-8 mb-3 text-lg font-bold">Orden de trazos</h2>
+        <app-stroke-order [strokes]="k.strokes" />
+      }
 
       <h2 class="mt-8 mb-3 text-lg font-bold">Ejemplos</h2>
       <ul class="space-y-3">

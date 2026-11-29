@@ -40,6 +40,8 @@ export interface KanjiSummary {
 export interface KanjiDetail extends KanjiSummary {
   readings: Reading[];
   examples: Example[];
+  /** Trazos en orden como datos de <path d="..."> de KanjiVG (viewBox 0 0 109 109). */
+  strokes: string[];
 }
 
 /** Devuelve la palabra en hiragana con la parte del kanji entre corchetes: [た]べる */

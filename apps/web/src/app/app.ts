@@ -19,6 +19,11 @@ import { RouterLink, RouterOutlet } from '@angular/router';
     <main class="mx-auto max-w-4xl px-4 py-6">
       <router-outlet />
     </main>
+    <footer class="mx-auto max-w-4xl px-4 pb-8 text-xs text-stone-400">
+      Trazos de <a class="underline" href="https://kanjivg.tagaini.net/">KanjiVG</a> (CC BY-SA 3.0).
+      Lecturas de <a class="underline" href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project">KANJIDIC2</a>
+      (EDRDG, CC BY-SA 4.0).
+    </footer>
   `,
 })
 export class App {}

@@ -23,6 +23,7 @@ async function main() {
         jlpt: k.jlpt,
         strokeCount: k.strokeCount,
         meanings: JSON.stringify(k.meanings),
+        strokes: JSON.stringify(k.strokes),
         readings: { create: k.readings },
         examples: {
           create: k.examples.map((e) => ({ ...e, segments: JSON.stringify(e.segments) })),
