@@ -26,6 +26,18 @@ npm run dev:web           # http://localhost:4200 (redirige /api al backend)
 
 Variables opcionales en `apps/api/.env` (ver `.env.example`): `DATABASE_URL`, `PORT`, `WEB_ORIGIN`.
 
+## Versión web en GitHub Pages
+
+La carpeta `docs/` contiene la versión estática que publica GitHub Pages en
+https://alejandroarelis.github.io/Nihon-Go/. Esa versión no usa el backend: lee los
+datos de los kanji directamente de `packages/shared`.
+
+Para actualizarla, compila y haz commit de `docs/`:
+
+```bash
+npm run build:pages
+```
+
 ## Pruebas
 
 ```bash
