@@ -6,5 +6,9 @@ export const routes: Routes = [
     path: 'kanji/:character',
     loadComponent: () => import('./kanji/kanji-detail').then((m) => m.KanjiDetailPage),
   },
+  {
+    path: 'kanji/:character/practicar',
+    loadComponent: () => import('./practice/practice-page').then((m) => m.PracticePage),
+  },
   { path: '**', redirectTo: '' },
 ];

@@ -1,0 +1,1 @@
+import{a as w,i as l,n as I,r as S,t as G}from"./chunk-B9v531-C.js";export{G as N5_KANJI};
