@@ -57,6 +57,20 @@ cada trazo:
 
 Los trazos que faltan o sobran cuentan como 0.
 
+## Repaso espaciado
+
+La página **Repaso** arma la sesión del día con [FSRS](https://github.com/open-spaced-repetition/ts-fsrs):
+primero las tarjetas vencidas y después hasta 5 kanji nuevos. Cada kanji tiene tres tarjetas:
+
+- **Significado**: ves el kanji y recuerdas qué significa.
+- **Lectura**: ves el kanji y recuerdas sus lecturas y ejemplos.
+- **Trazo**: ves el significado y dibujas el kanji. El porcentaje decide la calificación
+  (90% o más es fácil, 75% bien, 60% difícil y menos de 60% otra vez).
+
+Por ahora el progreso se guarda en el navegador (`LocalProgressStore`), así que cada
+dispositivo tiene el suyo. Para sincronizarlo con la API basta con otra implementación de
+`ProgressStore` registrada en `apps/web/src/app/app.config.ts`.
+
 ## Versión web en GitHub Pages
 
 La carpeta `docs/` contiene la versión estática que publica GitHub Pages en
