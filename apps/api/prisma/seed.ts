@@ -1,5 +1,6 @@
-// Datos de ejemplo para la fase 1. La fase 2 reemplaza esto con los ~80 kanji de N5.
+// Carga en la base de datos los kanji definidos en @nihon-go/shared.
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
+import { N5_KANJI } from '@nihon-go/shared';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 
 const adapter = new PrismaBetterSqlite3({
@@ -14,42 +15,22 @@ async function main() {
     create: { email: 'local@nihon-go.app', name: 'Usuario local' },
   });
 
-  await prisma.kanji.deleteMany({ where: { character: '食' } });
-  await prisma.kanji.create({
-    data: {
-      character: '食',
-      jlpt: 5,
-      strokeCount: 9,
-      meanings: JSON.stringify(['comer', 'comida']),
-      readings: {
-        create: [
-          { type: 'on', kana: 'しょく', romaji: 'shoku' },
-          { type: 'kun', kana: 'た', romaji: 'ta' },
-        ],
+  for (const k of N5_KANJI) {
+    await prisma.kanji.deleteMany({ where: { character: k.character } });
+    await prisma.kanji.create({
+      data: {
+        character: k.character,
+        jlpt: k.jlpt,
+        strokeCount: k.strokeCount,
+        meanings: JSON.stringify(k.meanings),
+        readings: { create: k.readings },
+        examples: {
+          create: k.examples.map((e) => ({ ...e, segments: JSON.stringify(e.segments) })),
+        },
       },
-      examples: {
-        create: [
-          {
-            word: '食べる',
-            segments: JSON.stringify([{ kanji: '食', kana: 'た' }, { kana: 'べる' }]),
-            romaji: '[ta]beru',
-            meaning: 'comer',
-            readingType: 'kun',
-          },
-          {
-            word: '食堂',
-            segments: JSON.stringify([
-              { kanji: '食', kana: 'しょく' },
-              { kanji: '堂', kana: 'どう' },
-            ]),
-            romaji: '[shoku]dou',
-            meaning: 'comedor, cafetería',
-            readingType: 'on',
-          },
-        ],
-      },
-    },
-  });
+    });
+  }
+  console.log(`${N5_KANJI.length} kanji cargados`);
 }
 
 main()
