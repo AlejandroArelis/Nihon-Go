@@ -1,0 +1,19 @@
+{
+  "name": "nihon-go",
+  "private": true,
+  "description": "Aplicación para aprender kanji (JLPT N5) con trazos, lecturas y ejemplos",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @nihon-go/shared && npm run build -w api && npm run build -w web",
+    "dev:api": "npm run start:dev -w api",
+    "dev:web": "npm run start -w web",
+    "db:setup": "npm run db:generate -w api && npm run db:migrate -w api && npm run db:seed -w api",
+    "test": "npm run build -w @nihon-go/shared && npm test -w api && npm test -w web -- --watch=false"
+  },
+  "engines": {
+    "node": ">=22.22.3"
+  }
+}

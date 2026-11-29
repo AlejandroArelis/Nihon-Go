@@ -1,0 +1,48 @@
+/** Tipo de lectura de un kanji. */
+export type ReadingType = 'on' | 'kun';
+
+/** Tipo de repaso: cada kanji tiene una tarjeta por cada uno. */
+export type CardKind = 'meaning' | 'reading' | 'stroke';
+
+/**
+ * Un fragmento de una palabra de ejemplo.
+ * Si `kanji` está presente, `kana` es la lectura de ese kanji en esta palabra
+ * (la parte que se resalta, p. ej. [た]べる). Si no, `kana` es okurigana u otro kana.
+ */
+export interface Segment {
+  kanji?: string;
+  kana: string;
+}
+
+export interface Reading {
+  type: ReadingType;
+  kana: string;
+  romaji: string;
+}
+
+export interface Example {
+  /** Palabra completa en japonés, p. ej. 食べる */
+  word: string;
+  segments: Segment[];
+  /** Romaji con la parte del kanji entre corchetes, p. ej. [ta]beru */
+  romaji: string;
+  meaning: string;
+  readingType: ReadingType;
+}
+
+export interface KanjiSummary {
+  character: string;
+  jlpt: number;
+  strokeCount: number;
+  meanings: string[];
+}
+
+export interface KanjiDetail extends KanjiSummary {
+  readings: Reading[];
+  examples: Example[];
+}
+
+/** Devuelve la palabra en hiragana con la parte del kanji entre corchetes: [た]べる */
+export function bracketedKana(segments: Segment[]): string {
+  return segments.map((s) => (s.kanji ? `[${s.kana}]` : s.kana)).join('');
+}

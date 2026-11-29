@@ -1,0 +1,102 @@
+// Esquema de Nihon Go.
+// El contenido de los kanji (Kanji, Reading, Example) es común para todos los usuarios.
+// Todo el progreso (Card, ReviewLog) pertenece a un usuario.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Kanji {
+  id          Int       @id @default(autoincrement())
+  character   String    @unique
+  jlpt        Int
+  strokeCount Int
+  /// Significados en español, como JSON: ["comer", "comida"]
+  meanings    String
+  /// Trazos de KanjiVG en orden, como JSON: ["M...", "M..."]
+  strokes     String    @default("[]")
+  readings    Reading[]
+  examples    Example[]
+  cards       Card[]
+}
+
+model Reading {
+  id      Int    @id @default(autoincrement())
+  kanji   Kanji  @relation(fields: [kanjiId], references: [id], onDelete: Cascade)
+  kanjiId Int
+  /// "on" (on'yomi) o "kun" (kun'yomi)
+  type    String
+  kana    String
+  romaji  String
+
+  @@index([kanjiId])
+}
+
+model Example {
+  id          Int    @id @default(autoincrement())
+  kanji       Kanji  @relation(fields: [kanjiId], references: [id], onDelete: Cascade)
+  kanjiId     Int
+  word        String
+  /// Segmentos como JSON: [{"kanji":"食","kana":"た"},{"kana":"べる"}]
+  segments    String
+  /// Romaji con la parte del kanji entre corchetes: "[ta]beru"
+  romaji      String
+  meaning     String
+  /// "on" o "kun": lectura del kanji usada en esta palabra
+  readingType String
+
+  @@index([kanjiId])
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  name         String
+  /// Nulo mientras la app sea de un solo usuario sin login
+  passwordHash String?
+  createdAt    DateTime @default(now())
+  cards        Card[]
+}
+
+/// Una tarjeta de repaso por usuario, kanji y tipo (meaning, reading o stroke).
+/// Los campos siguen el estado del algoritmo FSRS.
+model Card {
+  id            Int         @id @default(autoincrement())
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId        Int
+  kanji         Kanji       @relation(fields: [kanjiId], references: [id], onDelete: Cascade)
+  kanjiId       Int
+  kind          String
+  due           DateTime    @default(now())
+  stability     Float       @default(0)
+  difficulty    Float       @default(0)
+  reps          Int         @default(0)
+  lapses        Int         @default(0)
+  /// 0 nueva, 1 aprendiendo, 2 repaso, 3 reaprendiendo
+  state         Int         @default(0)
+  lastReviewAt  DateTime?
+  logs          ReviewLog[]
+
+  @@unique([userId, kanjiId, kind])
+  @@index([userId, due])
+}
+
+model ReviewLog {
+  id         Int      @id @default(autoincrement())
+  card       Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  cardId     Int
+  /// 1 olvidado, 2 difícil, 3 bien, 4 fácil
+  rating     Int
+  /// Porcentaje del kanji (solo repasos de trazo)
+  score      Float?
+  /// Detalle por trazo como JSON (solo repasos de trazo)
+  strokeDetail String?
+  reviewedAt DateTime @default(now())
+
+  @@index([cardId])
+}
