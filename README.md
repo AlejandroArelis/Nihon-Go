@@ -83,13 +83,17 @@ guardaba solo en el navegador se sube a la cuenta la primera vez que inicias ses
 ## Cuentas
 
 Registro e inicio de sesión con correo y contraseña (`/registro`, `/entrar`). La API guarda la
-contraseña con scrypt y devuelve un JWT válido por 30 días.
+contraseña con scrypt y devuelve un JWT válido por 7 días, que la web renueva al abrirse.
+Cerrar sesión en todos los dispositivos incrementa `User.tokenVersion` e invalida los tokens
+anteriores.
 
 | Ruta | Qué hace |
 | --- | --- |
 | `POST /api/auth/register` | Crea la cuenta `{ email, name, password }` |
 | `POST /api/auth/login` | Devuelve `{ token, user }` |
 | `GET /api/auth/me` | Usuario de la sesión |
+| `POST /api/auth/refresh` | Token nuevo con 7 días más |
+| `POST /api/auth/logout-all` | Cierra la sesión en todos los dispositivos |
 | `GET /api/progress` | Tarjetas del usuario |
 | `POST /api/progress/reviews` | Guarda una calificación `{ card, log }` |
 | `POST /api/progress/import` | Une progreso del navegador `{ cards, logs }` (gana el repaso más reciente) |

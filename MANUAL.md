@@ -16,8 +16,10 @@ por trazo. El repaso espaciado (FSRS) decide qué estudiar cada día.
 ### Antes de empezar: crear cuenta y entrar
 
 Al abrir la app sin sesión verás **Entrar**. Si no tienes cuenta, toca **Crear una** y llena
-nombre, correo y una contraseña de al menos 8 caracteres. La sesión dura 30 días en ese
-navegador; con **Salir** la cierras.
+nombre, correo y una contraseña de al menos 8 caracteres. La sesión dura 7 días en ese
+navegador y se renueva cada vez que abres la app, así que solo vence si pasas una semana sin
+usarla. En **Cuenta** (tu nombre en la barra superior) puedes **Salir** o **Cerrar sesión en
+todos los dispositivos**, útil si entraste en un equipo ajeno.
 
 ### 1. Inicio: lista de kanji y repaso de hoy
 
@@ -262,6 +264,7 @@ esquema y guárdalo en una carpeta nueva:
 cd apps/api
 mkdir prisma/migrations/20270101000000_mi_cambio
 npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script > prisma/migrations/20270101000000_mi_cambio/migration.sql
+# Prisma escribe "Loaded Prisma config from prisma.config.ts." al inicio del archivo: bórrala
 npx prisma migrate deploy
 ```
 

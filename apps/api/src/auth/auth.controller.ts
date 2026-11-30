@@ -57,4 +57,20 @@ export class AuthController {
   me(@Req() req: AuthedRequest): Promise<AuthUser> {
     return this.auth.me(req.userId);
   }
+
+  /** Renueva el token (la web lo llama al abrir la app). */
+  @Post('refresh')
+  @HttpCode(200)
+  @UseGuards(AuthGuard)
+  refresh(@Req() req: AuthedRequest): Promise<AuthResponse> {
+    return this.auth.refresh(req.userId);
+  }
+
+  /** Cierra la sesión en todos los dispositivos. */
+  @Post('logout-all')
+  @HttpCode(204)
+  @UseGuards(AuthGuard)
+  logoutAll(@Req() req: AuthedRequest): Promise<void> {
+    return this.auth.logoutAll(req.userId);
+  }
 }

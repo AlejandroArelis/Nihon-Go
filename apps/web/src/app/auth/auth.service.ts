@@ -28,6 +28,25 @@ export class AuthService {
     this.set(await firstValueFrom(this.http.post<AuthResponse>('/api/auth/register', body)));
   }
 
+  /**
+   * Pide un token nuevo para que la sesión (7 días) no venza mientras se use la app.
+   * Si el token ya no sirve, el interceptor cierra la sesión.
+   */
+  async refresh(): Promise<void> {
+    if (!this.session()) return;
+    try {
+      this.set(await firstValueFrom(this.http.post<AuthResponse>('/api/auth/refresh', {})));
+    } catch {
+      // Sin conexión: se conserva la sesión actual y se reintentará la próxima vez.
+    }
+  }
+
+  /** Cierra la sesión en todos los dispositivos (invalida todos los tokens). */
+  async logoutAll(): Promise<void> {
+    await firstValueFrom(this.http.post('/api/auth/logout-all', {}));
+    this.logout();
+  }
+
   logout(): void {
     this.session.set(null);
     try {

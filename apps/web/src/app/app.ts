@@ -15,7 +15,8 @@ import { AuthService } from './auth/auth.service';
         <nav class="ml-auto flex items-center gap-3 text-sm">
           @if (auth.user(); as user) {
             <a routerLink="/repaso" class="font-medium text-stone-600 hover:text-shu-600">Repaso</a>
-            <span class="hidden text-stone-500 sm:inline">{{ user.name }}</span>
+            <a routerLink="/cuenta" class="font-medium text-stone-600 hover:text-shu-600 sm:hidden">Cuenta</a>
+            <a routerLink="/cuenta" class="hidden text-stone-500 hover:text-shu-600 sm:inline">{{ user.name }}</a>
             <button type="button" (click)="logout()" class="font-medium text-stone-600 hover:text-shu-600">
               Salir
             </button>
@@ -39,6 +40,11 @@ import { AuthService } from './auth/auth.service';
 export class App {
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+
+  constructor() {
+    // Renueva la sesión al abrir la app.
+    void this.auth.refresh();
+  }
 
   protected logout() {
     this.auth.logout();
