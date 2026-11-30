@@ -28,21 +28,76 @@ región solo guarda metadatos, el contenido se sirve desde la red global.
 
 | Variable | Valor |
 | --- | --- |
-| `DATABASE_URL` | Cadena de conexión de Prisma a Azure SQL (usuario `nihongoadmin`) |
+| `DATABASE_URL` | `sqlserver://sql-nihongo-zyfi6-westus3.database.windows.net:1433;database=nihongo;authentication=DefaultAzureCredential;encrypt=true;connectTimeout=90000` (sin contraseña: usa la managed identity) |
 | `JWT_SECRET` | Secreto aleatorio para firmar las sesiones |
 | `WEB_ORIGIN` | `https://gray-pond-06a738e1e.3.azurestaticapps.net` (CORS; varios separados por coma) |
 | `SCM_DO_BUILD_DURING_DEPLOYMENT` | `false` (el paquete ya trae `node_modules`) |
 
-Comando de inicio: `node dist/main.js`. La contraseña del administrador de SQL solo está en
-`DATABASE_URL`; para verla:
+Comando de inicio: `node dist/main.js`.
 
-```powershell
-az webapp config appsettings list -g rg-nihongo-dev -n app-nihongo-api-zyfi6 --query "[?name=='DATABASE_URL'].value" -o tsv
-```
+## Seguridad
+
+### Acceso de la API a la base: managed identity con permisos mínimos
+
+La App Service tiene una identidad administrada (*system-assigned*). En la base `nihongo` es el
+usuario `app-nihongo-api-zyfi6` con solo `db_datareader` y `db_datawriter`: puede leer y
+escribir datos, pero no crear, cambiar ni borrar tablas. No hay contraseña de por medio.
+
+- **Administrador de Entra del servidor SQL:** `alejandro.arelis@mobiik.com`, necesario para
+  crear usuarios de Entra en la base.
+- **Administrador SQL `nihongoadmin`:** solo lo usan las migraciones y el seed, desde GitHub
+  Actions (secret `DATABASE_URL`) y desde `apps/api/.env` en desarrollo. Para cambiar su
+  contraseña:
+  ```powershell
+  az sql server update -g rg-nihongo-dev -n sql-nihongo-zyfi6-westus3 --admin-password <nueva>
+  ```
+  Después actualiza `apps/api/.env` y el secret, sin que la contraseña quede en el historial
+  de la terminal:
+  ```powershell
+  $env:NIHONGO_ADMIN_DATABASE_URL = Read-Host 'Cadena de conexión de nihongoadmin'
+  ./infra/configure-github.ps1
+  ```
+- Para recrear el usuario de la API (por ejemplo si se recrea la App Service), conéctate como
+  administrador de Entra y ejecuta, con el *client id* de la identidad
+  (`az ad sp show --id <principalId> --query appId`) en el formato de bytes de un GUID:
+  ```sql
+  CREATE USER [app-nihongo-api-zyfi6] WITH SID = <sid>, TYPE = E;
+  ALTER ROLE db_datareader ADD MEMBER [app-nihongo-api-zyfi6];
+  ALTER ROLE db_datawriter ADD MEMBER [app-nihongo-api-zyfi6];
+  ```
+  O, si el servidor puede leer el directorio: `CREATE USER [app-nihongo-api-zyfi6] FROM EXTERNAL PROVIDER;`.
+
+### Límite de intentos (`@nestjs/throttler`)
+
+| Ruta | Límite por IP |
+| --- | --- |
+| `POST /api/auth/login` | 5 por minuto |
+| `POST /api/auth/register` | 5 por hora |
+| Todas las demás | 120 por minuto |
+
+Al pasarse, la API responde `429`. La IP sale de la última entrada de `X-Forwarded-For`, que
+agrega el proxy de App Service, sin el puerto (`apps/api/src/rate-limit/client-ip.ts`). Los
+contadores viven en memoria: se reinician cuando la API se reinicia, lo que basta para una sola
+instancia.
+
+### Repositorio
+
+- **Rama `main` protegida:** exige PR y que pase "Build y pruebas" antes del merge; no se
+  permite push directo ni force-push.
+- **Dependabot:** alertas, PRs de seguridad y actualizaciones semanales agrupadas
+  (`.github/dependabot.yml`).
+- **`npm audit --audit-level=high`** en el CI: una vulnerabilidad alta o crítica detiene el
+  despliegue. `effect` se fuerza a `^3.22.1` en `overrides` del `package.json` raíz por
+  GHSA-7589-6fvf-x4pw (lo usa el CLI de Prisma); quítalo cuando Prisma traiga una versión
+  corregida.
+- **Secret scanning y push protection** activados: GitHub bloquea pushes que contengan
+  secretos conocidos.
 
 ## Firewall de Azure SQL
 
-- `AllowAzureServices` (0.0.0.0): permite que la App Service se conecte.
+- `AllowAzureServices` (0.0.0.0): permite que la App Service se conecte. Abre la red a
+  cualquier servicio dentro de Azure (aun así necesitan credenciales); cerrarlo requiere VNet,
+  que el plan F1 no tiene.
 - `dev-local`: la IP de la máquina de desarrollo. Si tu IP cambia:
 
 ```powershell
@@ -82,8 +137,9 @@ Con `az login` y `gh auth login` (cuenta con permiso de admin en el repo):
 ./infra/configure-github.ps1
 ```
 
-Guarda las variables `AZURE_*`, los secrets `DATABASE_URL` y
-`AZURE_STATIC_WEB_APPS_API_TOKEN`, y desactiva GitHub Pages.
+Guarda las variables `AZURE_*` y el secret `AZURE_STATIC_WEB_APPS_API_TOKEN`, y desactiva
+GitHub Pages. El secret `DATABASE_URL` (administrador de SQL) solo se reemplaza si defines
+`NIHONGO_ADMIN_DATABASE_URL` antes de correrlo.
 
 ## Despliegue manual (sin GitHub Actions)
 

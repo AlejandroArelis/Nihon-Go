@@ -6,6 +6,7 @@ import {
   type LoginRequest,
   type RegisterRequest,
 } from '@nihon-go/shared';
+import { Throttle } from '@nestjs/throttler';
 import { AuthGuard, type AuthedRequest } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
 
@@ -35,13 +36,17 @@ function password(value: unknown): string {
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
+  /** 5 cuentas nuevas por hora por IP. */
   @Post('register')
+  @Throttle({ default: { limit: 5, ttl: 60 * 60_000 } })
   register(@Body() body: Partial<RegisterRequest>): Promise<AuthResponse> {
     return this.auth.register(email(body?.email), text(body?.name, 'el nombre', 100), password(body?.password));
   }
 
+  /** 5 intentos de inicio de sesión por minuto por IP. */
   @Post('login')
   @HttpCode(200)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   login(@Body() body: Partial<LoginRequest>): Promise<AuthResponse> {
     if (typeof body?.password !== 'string') throw new BadRequestException('Falta la contraseña');
     return this.auth.login(email(body.email), body.password);
