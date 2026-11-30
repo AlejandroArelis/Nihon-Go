@@ -67,7 +67,12 @@ az sql server firewall-rule update -g rg-nihongo-dev -s sql-nihongo-zyfi6-westus
    - despliega la web en Static Web Apps.
 
 La credencial federada de la identidad solo acepta la rama `main` del repo
-`AlejandroArelis/Nihon-Go`.
+`AlejandroArelis/Nihon-Go`. GitHub envía el *subject* con los IDs del dueño y del repo
+(`repo:AlejandroArelis@68308333/Nihon-Go@1476137839:ref:refs/heads/main`), así que la
+credencial usa ese valor exacto; el formato corto `repo:AlejandroArelis/Nihon-Go:...` no
+coincide. Si el login de Azure falla con `AADSTS700213`, copia el *subject claim* que
+imprime `azure/login` en el log y actualiza la credencial con
+`az identity federated-credential update ... --subject "<subject>"`.
 
 ### Configurar el repo (una sola vez)
 
@@ -102,7 +107,7 @@ az webapp create -g rg-nihongo-dev -p plan-nihongo-dev -n app-nihongo-api-zyfi6 
 az webapp config set -g rg-nihongo-dev -n app-nihongo-api-zyfi6 --startup-file "node dist/main.js" --ftps-state Disabled
 az staticwebapp create -g rg-nihongo-dev -n swa-nihongo-dev -l westus2 --sku Free
 az identity create -g rg-nihongo-dev -n id-nihongo-github -l westus3
-az identity federated-credential create -g rg-nihongo-dev --identity-name id-nihongo-github -n github-main --issuer https://token.actions.githubusercontent.com --subject repo:AlejandroArelis/Nihon-Go:ref:refs/heads/main --audiences api://AzureADTokenExchange
+az identity federated-credential create -g rg-nihongo-dev --identity-name id-nihongo-github -n github-main --issuer https://token.actions.githubusercontent.com --subject "repo:AlejandroArelis@68308333/Nihon-Go@1476137839:ref:refs/heads/main" --audiences api://AzureADTokenExchange
 az role assignment create --assignee-object-id <principalId> --assignee-principal-type ServicePrincipal --role Contributor --scope <id de rg-nihongo-dev>
 ```
 
