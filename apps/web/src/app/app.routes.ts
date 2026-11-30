@@ -28,6 +28,7 @@ export const routes: Routes = [
         loadComponent: () => import('./practice/practice-page').then((m) => m.PracticePage),
       },
       { path: 'repaso', loadComponent: () => import('./review/review-page').then((m) => m.ReviewPage) },
+      { path: 'cuenta', loadComponent: () => import('./auth/account-page').then((m) => m.AccountPage) },
     ],
   },
   { path: '**', redirectTo: '' },

@@ -9,7 +9,7 @@ import { AuthService } from './auth.service.js';
 @Module({
   imports: [
     JwtModule.registerAsync({
-      useFactory: () => ({ secret: requireEnv('JWT_SECRET'), signOptions: { expiresIn: '30d' } }),
+      useFactory: () => ({ secret: requireEnv('JWT_SECRET'), signOptions: { expiresIn: '7d' } }),
     }),
   ],
   controllers: [AuthController],

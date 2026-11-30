@@ -76,6 +76,15 @@ describe('API (e2e)', () => {
     await request(server).delete('/api/progress').set(auth).expect(204);
     const empty = await request(server).get('/api/progress').set(auth).expect(200);
     expect(empty.body.cards).toEqual([]);
+
+    // Renovar da un token válido; cerrar todas las sesiones invalida ambos.
+    const refreshed = await request(server).post('/api/auth/refresh').set(auth).expect(200);
+    const auth2 = { Authorization: `Bearer ${refreshed.body.token}` };
+    await request(server).get('/api/auth/me').set(auth2).expect(200);
+    await request(server).post('/api/auth/logout-all').set(auth2).expect(204);
+    await request(server).get('/api/progress').set(auth).expect(401);
+    await request(server).get('/api/progress').set(auth2).expect(401);
+    await request(server).post('/api/auth/refresh').set(auth2).expect(401);
   }, 120_000);
 
   it('limita los intentos de inicio de sesión por IP', async () => {

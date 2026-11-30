@@ -8,6 +8,7 @@ Enterprise – MPN*. Se eligieron niveles gratuitos para que el costo sea US$0.
 | Web (Angular) | `swa-nihongo-dev` → https://gray-pond-06a738e1e.3.azurestaticapps.net | West US 2 (contenido global) | Static Web Apps **Free** | $0 |
 | API (NestJS) | `app-nihongo-api-zyfi6` → https://app-nihongo-api-zyfi6.azurewebsites.net/api | West US 3 | App Service **F1** Linux, Node 24 (`plan-nihongo-dev`) | $0 |
 | Base de datos | `sql-nihongo-zyfi6-westus3` / base `nihongo` | West US 3 | Azure SQL **oferta gratuita** (serverless GP, 32 GB) | $0 |
+| Secretos | `kv-nihongo-zyfi6` | West US 3 | Key Vault Standard (RBAC) | centavos al mes |
 | Despliegue | `id-nihongo-github` | West US 3 | Managed identity (OIDC para GitHub Actions) | $0 |
 
 **¿Por qué West US 3?** Mexico Central y South Central US no aceptan servidores nuevos de
@@ -29,7 +30,7 @@ región solo guarda metadatos, el contenido se sirve desde la red global.
 | Variable | Valor |
 | --- | --- |
 | `DATABASE_URL` | `sqlserver://sql-nihongo-zyfi6-westus3.database.windows.net:1433;database=nihongo;authentication=DefaultAzureCredential;encrypt=true;connectTimeout=90000` (sin contraseña: usa la managed identity) |
-| `JWT_SECRET` | Secreto aleatorio para firmar las sesiones |
+| `JWT_SECRET` | `@Microsoft.KeyVault(VaultName=kv-nihongo-zyfi6;SecretName=jwt-secret)`: referencia al secreto en Key Vault |
 | `WEB_ORIGIN` | `https://gray-pond-06a738e1e.3.azurestaticapps.net` (CORS; varios separados por coma) |
 | `SCM_DO_BUILD_DURING_DEPLOYMENT` | `false` (el paquete ya trae `node_modules`) |
 
@@ -79,6 +80,42 @@ Al pasarse, la API responde `429`. La IP sale de la última entrada de `X-Forwar
 agrega el proxy de App Service, sin el puerto (`apps/api/src/rate-limit/client-ip.ts`). Los
 contadores viven en memoria: se reinician cuando la API se reinicia, lo que basta para una sola
 instancia.
+
+### Secreto JWT en Key Vault
+
+`kv-nihongo-zyfi6` (permisos RBAC, retención de borrado 7 días) guarda `jwt-secret`. La
+managed identity de la API tiene *Key Vault Secrets User* (solo leer) y tu cuenta *Key Vault
+Secrets Officer*. App Service resuelve la referencia de `JWT_SECRET` al arrancar. Para rotar el
+secreto (cierra todas las sesiones):
+
+```powershell
+$b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
+az keyvault secret set --vault-name kv-nihongo-zyfi6 -n jwt-secret --value ([Convert]::ToBase64String($b)) -o none
+az webapp restart -g rg-nihongo-dev -n app-nihongo-api-zyfi6
+```
+
+### Sesiones
+
+Los JWT duran 7 días y llevan `ver` = `User.tokenVersion`. El guard comprueba la versión en
+cada petición, así que **Cerrar sesión en todos los dispositivos** (`POST /api/auth/logout-all`)
+los invalida al instante. La web pide un token nuevo (`POST /api/auth/refresh`) cada vez que se
+abre.
+
+### Cabeceras de seguridad
+
+- **Web** (`apps/web/public/staticwebapp.config.json`): CSP sin scripts inline
+  (`script-src 'self'`; por eso `inlineCritical` está desactivado en `angular.json`), estilos
+  propios y de Google Fonts, `connect-src` solo a la API, `frame-ancestors 'none'`, HSTS,
+  `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` y COOP. Si cambia la URL de la
+  API, actualiza `connect-src`.
+- **API** (`helmet` en `apps/api/src/main.ts`): CSP `default-src 'none'`, HSTS, `nosniff`,
+  `Cache-Control: no-store`, etc.
+
+### Alerta de presupuesto
+
+`presupuesto-nihongo-dev` sobre `rg-nihongo-dev`: US$1 al mes, con correo a la cuenta de Azure al
+50 % y 100 % del gasto real y al 100 % del pronosticado. Cámbialo en el portal en
+*Cost Management → Budgets*. El gasto se actualiza con unas horas de retraso.
 
 ### Repositorio
 
@@ -165,6 +202,12 @@ az staticwebapp create -g rg-nihongo-dev -n swa-nihongo-dev -l westus2 --sku Fre
 az identity create -g rg-nihongo-dev -n id-nihongo-github -l westus3
 az identity federated-credential create -g rg-nihongo-dev --identity-name id-nihongo-github -n github-main --issuer https://token.actions.githubusercontent.com --subject "repo:AlejandroArelis@68308333/Nihon-Go@1476137839:ref:refs/heads/main" --audiences api://AzureADTokenExchange
 az role assignment create --assignee-object-id <principalId> --assignee-principal-type ServicePrincipal --role Contributor --scope <id de rg-nihongo-dev>
+
+# Seguridad (ver la sección "Seguridad")
+az webapp identity assign -g rg-nihongo-dev -n app-nihongo-api-zyfi6
+az sql server ad-admin create -g rg-nihongo-dev -s sql-nihongo-zyfi6-westus3 --display-name <tu correo> --object-id <tu object id>
+az keyvault create -g rg-nihongo-dev -n kv-nihongo-zyfi6 -l westus3 --sku standard --enable-rbac-authorization true --retention-days 7
+az role assignment create --assignee-object-id <principalId de la App Service> --assignee-principal-type ServicePrincipal --role "Key Vault Secrets User" --scope <id del Key Vault>
 ```
 
 Para borrar todo: `az group delete -n rg-nihongo-dev`.
