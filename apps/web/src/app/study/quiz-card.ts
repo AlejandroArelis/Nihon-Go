@@ -28,14 +28,22 @@ const PROMPT = {
     @let q = question();
     <p class="text-center text-sm text-stone-500">{{ prompt[q.kind] }}</p>
 
-    <!-- Palabra -->
+    <!-- Palabra. Sin subrayados ni guiones: en kanji de líneas (一, 二, 三) parecen un trazo más. -->
     <div class="mt-3 flex items-center justify-center gap-1">
-      <p class="font-jp text-center text-6xl">
+      <p class="font-jp flex items-center justify-center gap-0.5 text-6xl leading-none">
         @for (s of q.example.segments; track $index) {
           @if (q.kind === 'kanji' && s.kanji === q.kanji && !checked()) {
-            <span class="mx-0.5 inline-block w-[1em] border-b-4 border-shu-600 text-transparent">＿</span>
+            <!-- Hueco del quiz inverso: recuadro punteado del tamaño de un kanji -->
+            <span
+              class="inline-flex h-[1.1em] w-[1.1em] items-center justify-center rounded-lg border-2 border-dashed border-shu-500 bg-orange-50"
+              aria-label="kanji que falta"
+              ><span class="font-sans text-[0.5em] font-bold text-shu-600">?</span></span
+            >
+          } @else if (q.kind === 'reading' && $index === q.segmentIndex) {
+            <!-- Kanji que se pregunta: en color sobre un recuadro suave -->
+            <span class="rounded-lg bg-orange-100 px-1 py-1 text-shu-600 ring-2 ring-orange-200">{{ s.kanji ?? s.kana }}</span>
           } @else {
-            <span [class]="q.kind === 'reading' && $index === q.segmentIndex ? 'text-shu-600 underline decoration-4 underline-offset-8' : ''">{{ s.kanji ?? s.kana }}</span>
+            <span class="py-1">{{ s.kanji ?? s.kana }}</span>
           }
         }
       </p>

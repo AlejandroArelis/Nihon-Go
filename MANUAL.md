@@ -158,9 +158,9 @@ corresponde a cada palabra y no solo la lista de lecturas:
 
 | Quiz | Qué ves | Qué respondes |
 | --- | --- | --- |
-| **Lectura** | La palabra con el kanji subrayado, p. ej. **一**つ | Cómo se lee el kanji en esa palabra: ひと, いち, いつ… |
+| **Lectura** | La palabra con el kanji resaltado en un recuadro de color, p. ej. **三**つ | Cómo se lee el kanji en esa palabra: ひと, いち, いつ… |
 | **Significado** | La palabra y su lectura en kana | Qué significa en español |
-| **Elige el kanji** (inverso) | La palabra con un hueco, su lectura y su significado: ＿つ · ひとつ · uno | Qué kanji va en el hueco |
+| **Elige el kanji** (inverso) | La palabra con un recuadro punteado «?» en lugar del kanji, su lectura y su significado: ?つ · ひとつ · uno | Qué kanji va en el hueco |
 
 Las opciones incorrectas de lectura salen primero de **las otras lecturas del mismo kanji**,
 que es lo que de verdad confunde.
