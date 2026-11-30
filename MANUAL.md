@@ -4,13 +4,20 @@ Nihon Go es una aplicación web para aprender los **79 kanji del JLPT N5**: qué
 cómo se leen (on'yomi y kun'yomi), cómo se usan en palabras reales y cómo se escriben trazo
 por trazo. El repaso espaciado (FSRS) decide qué estudiar cada día.
 
-- **Versión en línea:** https://alejandroarelis.github.io/Nihon-Go/
+- **Versión en línea (desarrollo):** https://gray-pond-06a738e1e.3.azurestaticapps.net
+- Necesitas una cuenta (correo y contraseña) para usarla; tu progreso queda guardado en ella.
 - Funciona en computadora, tableta y teléfono. En pantalla táctil puedes dibujar con el dedo
   o con un lápiz; en computadora, con el mouse.
 
 ---
 
 ## Parte 1. Cómo se usa
+
+### Antes de empezar: crear cuenta y entrar
+
+Al abrir la app sin sesión verás **Entrar**. Si no tienes cuenta, toca **Crear una** y llena
+nombre, correo y una contraseña de al menos 8 caracteres. La sesión dura 30 días en ese
+navegador; con **Salir** la cierras.
 
 ### 1. Inicio: lista de kanji y repaso de hoy
 
@@ -27,8 +34,11 @@ Debajo hay una barra de avance: `X de 79 kanji estudiados` y cuántos tienes **d
 **Kanji.** La cuadrícula con los 79 kanji y su significado principal. Los que ya estudiaste
 llevan un **punto rojo** en la esquina. Toca cualquiera para abrir su ficha.
 
-En la barra superior, **Repaso** te lleva directo a la sesión del día y el logo
-**日本 Nihon Go** te regresa al inicio.
+En la barra superior, **Repaso** te lleva directo a la sesión del día, **Salir** cierra la
+sesión y el logo **日本 Nihon Go** te regresa al inicio.
+
+> La primera vez que abres la app en un rato puede tardar **de 10 a 60 segundos** en cargar:
+> el servidor y la base de datos de desarrollo se apagan solos cuando nadie los usa.
 
 ### 2. Ficha del kanji
 
@@ -177,20 +187,13 @@ Cuando sus **tres tarjetas** están en fase de repaso y FSRS estima que las reco
 
 ### 5. Dónde se guarda tu progreso
 
-Por ahora el progreso se guarda **en el navegador** (localStorage, clave
-`nihon-go.progress.v1`). Esto significa:
+El progreso se guarda **en tu cuenta**, en la base de datos del servidor:
 
-- Cada dispositivo y cada navegador tiene su propio progreso; no se sincronizan.
-- Si borras los datos del sitio o usas una ventana privada, el progreso se pierde.
-- No hace falta cuenta ni conexión al servidor.
-
-Más adelante se desplegará la API para tener cuentas y sincronizar entre dispositivos.
-
-### 6. La versión de GitHub Pages
-
-https://alejandroarelis.github.io/Nihon-Go/ es una versión **estática** de la app: no usa el
-backend y lee los datos de los kanji incluidos en el propio sitio. Tiene todas las funciones
-(ficha, práctica y repaso), con el progreso guardado en el navegador.
+- Entra con la misma cuenta en otro dispositivo y verás el mismo avance.
+- Cada calificación se guarda al momento. Si se cae la conexión, queda en una cola en el
+  navegador y se envía cuando vuelve.
+- Si usabas la versión anterior (progreso solo en el navegador), ese progreso se sube a tu
+  cuenta automáticamente la primera vez que entras desde ese navegador.
 
 ---
 
@@ -200,56 +203,74 @@ backend y lee los datos de los kanji incluidos en el propio sitio. Tiene todas l
 
 ```
 apps/web          Angular 22 + Tailwind CSS 4 (la interfaz)
-apps/api          NestJS + Prisma 7 + SQLite (API: /api/kanji, /api/kanji/:c, /api/health)
+apps/api          NestJS + Prisma 7 + Azure SQL (API: /api/kanji, /api/auth/*, /api/progress, /api/health)
 packages/shared   Tipos, datos de los kanji y lógica compartida:
                     src/data/n5.ts        datos generados de los 79 kanji
                     src/stroke-score.ts   calificación de trazos
                     src/review.ts         repaso espaciado (FSRS)
+                    src/api.ts            contratos de cuentas y progreso
 data/n5/kanji-es.json   fuente editable: significados, lecturas y ejemplos en español
 data/scripts/build-n5.mjs   genera packages/shared/src/data/n5.ts
-docs/             versión compilada para GitHub Pages (no editar a mano)
+infra/            infraestructura en Azure y configuración del repo (ver infra/README.md)
+scripts/package-api.mjs   arma el paquete de la API para App Service
+.github/workflows/deploy.yml   pruebas en cada PR y despliegue en cada push a main
 ```
 
-Rutas de la web: `/` (lista), `/kanji/:c` (ficha), `/kanji/:c/practicar` (práctica) y
-`/repaso`.
+Rutas de la web: `/entrar`, `/registro`, `/` (lista), `/kanji/:c` (ficha),
+`/kanji/:c/practicar` (práctica) y `/repaso`. Todas menos las dos primeras piden sesión.
 
 ### Correr localmente (Windows)
 
-Requisito: **Node.js 22.22.3 o superior**. Casi todos los comandos funcionan en PowerShell,
-CMD o Git Bash; `npm run build:pages` necesita **Git Bash** (ver más abajo).
+Requisito: **Node.js 22.22.3 o superior**. La API necesita SQL Server: lo más sencillo es
+usar la base de Azure de desarrollo (tu IP debe estar en el firewall, ver
+`infra/README.md`). También sirve un SQL Server local en Docker.
 
 ```powershell
 git pull
 npm install
 npm run build -w @nihon-go/shared   # compila el paquete compartido
-npm run db:setup                    # prisma generate + migrate + seed (crea la base SQLite)
+Copy-Item apps/api/.env.example apps/api/.env   # y llena DATABASE_URL y JWT_SECRET
+npm run db:setup                    # prisma generate + migrate deploy + seed de los kanji
 npm run dev:api                     # http://localhost:3000/api
 npm run dev:web                     # http://localhost:4200 (en otra terminal)
 ```
 
 `npm run dev:web` redirige `/api` al backend (`apps/web/proxy.conf.json`), así que corre las
-dos terminales a la vez.
+dos terminales a la vez. El build de producción (`npm run build -w web`) usa
+`environment.prod.ts`, que apunta a la API en Azure.
 
-Variables opcionales en `apps/api/.env` (copia `apps/api/.env.example`):
+Variables en `apps/api/.env` (copia `apps/api/.env.example`):
 
 | Variable | Valor por defecto | Para qué |
 | --- | --- | --- |
-| `DATABASE_URL` | `file:./prisma/dev.db` | Archivo SQLite (relativo a `apps/api`) |
+| `DATABASE_URL` | (obligatoria) | Cadena de conexión de Prisma a SQL Server |
+| `JWT_SECRET` | (obligatoria) | Secreto para firmar las sesiones |
 | `PORT` | `3000` | Puerto de la API |
-| `WEB_ORIGIN` | `http://localhost:4200` | Origen permitido por CORS |
+| `WEB_ORIGIN` | `http://localhost:4200` | Orígenes permitidos por CORS, separados por coma |
 
-### Prisma 7: `prisma generate` explícito
+### Prisma 7 y migraciones en Azure SQL
 
-En Prisma 7, `prisma migrate` **ya no genera el cliente**. Si cambias
-`apps/api/prisma/schema.prisma`, corre los dos pasos:
+En Prisma 7, `prisma migrate` **ya no genera el cliente**; corre `npm run db:generate -w api`
+después de cambiar `apps/api/prisma/schema.prisma`. La conexión usa el adaptador
+`@prisma/adapter-mssql`.
+
+**No uses `prisma migrate dev` contra Azure:** necesita una base *shadow* y crearía otra base
+de datos (con costo). Para una migración nueva, genera el SQL comparando la base con el
+esquema y guárdalo en una carpeta nueva:
 
 ```powershell
-npm run db:generate -w api   # prisma generate
-npm run db:migrate -w api    # prisma migrate dev
+cd apps/api
+mkdir prisma/migrations/20270101000000_mi_cambio
+npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script > prisma/migrations/20270101000000_mi_cambio/migration.sql
+npx prisma migrate deploy
 ```
 
-`npm run db:setup` ya hace ambos y además carga los datos (`db:seed`). La conexión a SQLite
-usa el adaptador `better-sqlite3`.
+Al hacer push a `main`, GitHub Actions aplica las migraciones pendientes y vuelve a cargar los
+kanji (el seed actualiza cada kanji sin borrar el progreso de los usuarios).
+
+> La columna `Kanji.character` usa la colación `Latin1_General_100_BIN2` (está en la
+> migración inicial): la colación por defecto de SQL Server puede considerar iguales algunos
+> kanji.
 
 ### Editar los datos de los kanji: `npm run data:n5`
 
@@ -271,27 +292,17 @@ El script descarga los trazos de KanjiVG (la primera vez), valida las lecturas c
 KANJIDIC2, calcula el romaji, detecta si cada ejemplo usa on'yomi o kun'yomi y escribe
 `packages/shared/src/data/n5.ts`. Haz commit de ambos archivos.
 
-### Actualizar GitHub Pages: `npm run build:pages`
+### Despliegue
 
-GitHub Pages publica la carpeta `docs/` de la rama `main`. Cada cambio que afecte la web
-debe recompilarla:
-
-```bash
-npm run build:pages
-git add docs
-```
-
-El comando compila `packages/shared`, construye la web con la configuración `pages` (sin
-backend) y crea `docs/404.html` y `docs/.nojekyll` para que funcionen las rutas internas.
-
-> **En Windows:** este script usa `cp` y `touch`, que no existen en PowerShell ni CMD.
-> Córrelo desde **Git Bash** (viene con Git para Windows).
+Cada push a `main` corre `.github/workflows/deploy.yml`: pruebas, migraciones, API en App
+Service y web en Static Web Apps. Los recursos, costos, límites y el despliegue manual están
+en [`infra/README.md`](infra/README.md).
 
 ### Pruebas
 
 ```powershell
 npm test                  # shared + api + web
-npm run test:e2e -w api   # pruebas de punta a punta de la API
+npm run test:e2e -w api   # punta a punta contra DATABASE_URL (crea y borra un usuario)
 ```
 
 ### Créditos de datos

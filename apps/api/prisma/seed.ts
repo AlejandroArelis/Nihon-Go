@@ -1,35 +1,37 @@
 // Carga en la base de datos los kanji definidos en @nihon-go/shared.
-import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
+// Es idempotente y no borra los kanji (eso borraría en cascada el progreso de los usuarios):
+// actualiza cada kanji y reemplaza solo sus lecturas y ejemplos.
+import { existsSync } from 'node:fs';
+import { PrismaMssql } from '@prisma/adapter-mssql';
 import { N5_KANJI } from '@nihon-go/shared';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 
-const adapter = new PrismaBetterSqlite3({
-  url: process.env['DATABASE_URL'] ?? 'file:./prisma/dev.db',
-});
-const prisma = new PrismaClient({ adapter });
+if (existsSync('.env')) process.loadEnvFile('.env');
+const url = process.env['DATABASE_URL'];
+if (!url) throw new Error('Falta DATABASE_URL');
+const prisma = new PrismaClient({ adapter: new PrismaMssql(url) });
 
 async function main() {
-  await prisma.user.upsert({
-    where: { email: 'local@nihon-go.app' },
-    update: {},
-    create: { email: 'local@nihon-go.app', name: 'Usuario local' },
-  });
-
   for (const k of N5_KANJI) {
-    await prisma.kanji.deleteMany({ where: { character: k.character } });
-    await prisma.kanji.create({
-      data: {
-        character: k.character,
-        jlpt: k.jlpt,
-        strokeCount: k.strokeCount,
-        meanings: JSON.stringify(k.meanings),
-        strokes: JSON.stringify(k.strokes),
-        readings: { create: k.readings },
-        examples: {
-          create: k.examples.map((e) => ({ ...e, segments: JSON.stringify(e.segments) })),
-        },
-      },
+    const data = {
+      jlpt: k.jlpt,
+      strokeCount: k.strokeCount,
+      meanings: JSON.stringify(k.meanings),
+      strokes: JSON.stringify(k.strokes),
+    };
+    const kanji = await prisma.kanji.upsert({
+      where: { character: k.character },
+      update: data,
+      create: { character: k.character, ...data },
     });
+    await prisma.$transaction([
+      prisma.reading.deleteMany({ where: { kanjiId: kanji.id } }),
+      prisma.example.deleteMany({ where: { kanjiId: kanji.id } }),
+      prisma.reading.createMany({ data: k.readings.map((r) => ({ ...r, kanjiId: kanji.id })) }),
+      prisma.example.createMany({
+        data: k.examples.map((e) => ({ ...e, segments: JSON.stringify(e.segments), kanjiId: kanji.id })),
+      }),
+    ]);
   }
   console.log(`${N5_KANJI.length} kanji cargados`);
 }

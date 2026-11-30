@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { AuthService } from './auth/auth.service';
 
 @Component({
   selector: 'app-root',
@@ -12,7 +13,15 @@ import { RouterLink, RouterOutlet } from '@angular/router';
           <span>Nihon Go</span>
         </a>
         <nav class="ml-auto flex items-center gap-3 text-sm">
-          <a routerLink="/repaso" class="font-medium text-stone-600 hover:text-shu-600">Repaso</a>
+          @if (auth.user(); as user) {
+            <a routerLink="/repaso" class="font-medium text-stone-600 hover:text-shu-600">Repaso</a>
+            <span class="hidden text-stone-500 sm:inline">{{ user.name }}</span>
+            <button type="button" (click)="logout()" class="font-medium text-stone-600 hover:text-shu-600">
+              Salir
+            </button>
+          } @else {
+            <a routerLink="/entrar" class="font-medium text-stone-600 hover:text-shu-600">Entrar</a>
+          }
           <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-medium text-stone-600">JLPT N5</span>
         </nav>
       </div>
@@ -27,4 +36,12 @@ import { RouterLink, RouterOutlet } from '@angular/router';
     </footer>
   `,
 })
-export class App {}
+export class App {
+  protected readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  protected logout() {
+    this.auth.logout();
+    void this.router.navigate(['/entrar']);
+  }
+}

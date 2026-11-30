@@ -1,0 +1,101 @@
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { MIN_PASSWORD_LENGTH } from '@nihon-go/shared';
+import { AuthService, apiErrorMessage } from './auth.service';
+
+/** Página de entrar (/entrar) y de crear cuenta (/registro). */
+@Component({
+  selector: 'app-auth-page',
+  imports: [FormsModule, RouterLink],
+  template: `
+    <section class="mx-auto max-w-sm rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+      <h1 class="text-xl font-bold">{{ isRegister() ? 'Crear cuenta' : 'Entrar' }}</h1>
+      <p class="mt-1 text-sm text-stone-600">
+        {{ isRegister() ? 'Tu progreso se guarda en tu cuenta y se sincroniza entre dispositivos.' : 'Continúa con tu repaso.' }}
+      </p>
+
+      <form class="mt-5 space-y-4" (ngSubmit)="submit()">
+        @if (isRegister()) {
+          <label class="block text-sm font-medium">
+            Nombre
+            <input name="name" [(ngModel)]="name" required maxlength="100" autocomplete="name"
+              class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" />
+          </label>
+        }
+        <label class="block text-sm font-medium">
+          Correo
+          <input name="email" type="email" [(ngModel)]="email" required autocomplete="email"
+            class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" />
+        </label>
+        <label class="block text-sm font-medium">
+          Contraseña
+          <input name="password" type="password" [(ngModel)]="password" required
+            [attr.minlength]="isRegister() ? minPassword : null"
+            [autocomplete]="isRegister() ? 'new-password' : 'current-password'"
+            class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" />
+          @if (isRegister()) {
+            <span class="mt-1 block text-xs font-normal text-stone-500">Mínimo {{ minPassword }} caracteres.</span>
+          }
+        </label>
+
+        @if (error()) {
+          <p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{{ error() }}</p>
+        }
+
+        <button type="submit" class="btn-primary w-full" [disabled]="busy()">
+          {{ busy() ? 'Un momento…' : isRegister() ? 'Crear cuenta' : 'Entrar' }}
+        </button>
+      </form>
+
+      <p class="mt-4 text-center text-sm text-stone-600">
+        @if (isRegister()) {
+          ¿Ya tienes cuenta? <a routerLink="/entrar" class="font-medium text-shu-600 hover:underline">Entrar</a>
+        } @else {
+          ¿No tienes cuenta? <a routerLink="/registro" class="font-medium text-shu-600 hover:underline">Crear una</a>
+        }
+      </p>
+    </section>
+  `,
+})
+export class AuthPage {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  /** Viene de la ruta: 'login' o 'register'. */
+  readonly mode = input<'login' | 'register'>('login');
+  /** Query param ?volver=/ruta para regresar después de entrar. */
+  readonly volver = input<string>();
+
+  protected readonly isRegister = computed(() => this.mode() === 'register');
+  protected readonly minPassword = MIN_PASSWORD_LENGTH;
+  protected readonly busy = signal(false);
+  protected readonly error = signal('');
+
+  protected name = '';
+  protected email = '';
+  protected password = '';
+
+  protected async submit() {
+    if (this.busy()) return;
+    this.error.set('');
+    if (this.isRegister() && this.password.length < MIN_PASSWORD_LENGTH) {
+      this.error.set(`La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres`);
+      return;
+    }
+    this.busy.set(true);
+    try {
+      if (this.isRegister()) {
+        await this.auth.register({ name: this.name, email: this.email, password: this.password });
+      } else {
+        await this.auth.login({ email: this.email, password: this.password });
+      }
+      const target = this.volver();
+      await this.router.navigateByUrl(target?.startsWith('/') && !target.startsWith('//') ? target : '/');
+    } catch (err) {
+      this.error.set(apiErrorMessage(err, 'No se pudo completar. Intenta de nuevo.'));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+}
