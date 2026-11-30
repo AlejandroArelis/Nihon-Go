@@ -87,8 +87,15 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         working-directory: apps/api
+        # La regla nueva del firewall tarda en aplicarse y la base gratuita puede estar pausada
+        # (tarda ~1 min en despertar): se reintenta hasta ~5 minutos.
         run: |
-          npx prisma migrate deploy
+          for i in $(seq 1 10); do
+            npx prisma migrate deploy && break
+            if [ "$i" = 10 ]; then exit 1; fi
+            echo "Intento $i falló; reintentando en 30 s..."
+            sleep 30
+          done
           npx prisma db seed
       - name: Cerrar firewall de SQL
         if: always()
