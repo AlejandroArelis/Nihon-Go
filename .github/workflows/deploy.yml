@@ -45,12 +45,12 @@ jobs:
       - run: npm run build -w web
       - run: npm test -w web -- --watch=false
       - run: node scripts/package-api.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: api
           path: build/api.zip
           retention-days: 7
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: web
           path: apps/web/dist/web/browser
