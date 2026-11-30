@@ -6,9 +6,13 @@ Aplicación para aprender los kanji del JLPT N5: significados, lecturas (on'yomi
 
 ```
 apps/web         Angular + Tailwind CSS
-apps/api         NestJS + Prisma + SQLite
+apps/api         NestJS + Prisma + Azure SQL (SQL Server)
 packages/shared  Tipos y lógica compartida entre web y api
+infra            Documentación y scripts de la infraestructura en Azure
 ```
+
+**En línea (desarrollo):** https://gray-pond-06a738e1e.3.azurestaticapps.net — crea una cuenta
+para guardar tu progreso. Cada push a `main` se despliega solo; ver [`infra/README.md`](infra/README.md).
 
 ## Requisitos
 
@@ -16,15 +20,19 @@ packages/shared  Tipos y lógica compartida entre web y api
 
 ## Primeros pasos
 
+La API usa SQL Server. En desarrollo puedes apuntar a la base de Azure (tu IP debe estar en el
+firewall, ver `infra/README.md`) o a un SQL Server local en Docker.
+
 ```bash
 npm install
 npm run build -w @nihon-go/shared
-npm run db:setup          # crea la base SQLite y carga datos de ejemplo
+cp apps/api/.env.example apps/api/.env   # y llena DATABASE_URL y JWT_SECRET
+npm run db:setup          # prisma generate + migrate deploy + seed de los kanji
 npm run dev:api           # http://localhost:3000/api
 npm run dev:web           # http://localhost:4200 (redirige /api al backend)
 ```
 
-Variables opcionales en `apps/api/.env` (ver `.env.example`): `DATABASE_URL`, `PORT`, `WEB_ORIGIN`.
+Variables en `apps/api/.env` (ver `.env.example`): `DATABASE_URL`, `JWT_SECRET`, `PORT`, `WEB_ORIGIN`.
 
 ## Datos de los kanji
 
@@ -67,27 +75,31 @@ primero las tarjetas vencidas y después hasta 5 kanji nuevos. Cada kanji tiene 
 - **Trazo**: ves el significado y dibujas el kanji. El porcentaje decide la calificación
   (90% o más es fácil, 75% bien, 60% difícil y menos de 60% otra vez).
 
-Por ahora el progreso se guarda en el navegador (`LocalProgressStore`), así que cada
-dispositivo tiene el suyo. Para sincronizarlo con la API basta con otra implementación de
-`ProgressStore` registrada en `apps/web/src/app/app.config.ts`.
+El progreso se guarda en la cuenta del usuario (Azure SQL) y se sincroniza entre dispositivos
+(`ApiProgressStore`). Cada calificación se aplica al instante y se envía en segundo plano; sin
+conexión queda en una cola del navegador y se reintenta. El progreso que la versión anterior
+guardaba solo en el navegador se sube a la cuenta la primera vez que inicias sesión.
 
-## Versión web en GitHub Pages
+## Cuentas
 
-La carpeta `docs/` contiene la versión estática que publica GitHub Pages en
-https://alejandroarelis.github.io/Nihon-Go/. Esa versión no usa el backend: lee los
-datos de los kanji directamente de `packages/shared`.
+Registro e inicio de sesión con correo y contraseña (`/registro`, `/entrar`). La API guarda la
+contraseña con scrypt y devuelve un JWT válido por 30 días.
 
-Para actualizarla, compila y haz commit de `docs/`:
-
-```bash
-npm run build:pages
-```
+| Ruta | Qué hace |
+| --- | --- |
+| `POST /api/auth/register` | Crea la cuenta `{ email, name, password }` |
+| `POST /api/auth/login` | Devuelve `{ token, user }` |
+| `GET /api/auth/me` | Usuario de la sesión |
+| `GET /api/progress` | Tarjetas del usuario |
+| `POST /api/progress/reviews` | Guarda una calificación `{ card, log }` |
+| `POST /api/progress/import` | Une progreso del navegador `{ cards, logs }` (gana el repaso más reciente) |
+| `DELETE /api/progress` | Borra el progreso |
 
 ## Pruebas
 
 ```bash
 npm test
-npm run test:e2e -w api
+npm run test:e2e -w api   # usa la base de DATABASE_URL; crea y borra un usuario temporal
 ```
 
 ## Créditos de datos

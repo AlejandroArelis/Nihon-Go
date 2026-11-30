@@ -31,3 +31,6 @@ dist/
 packages/shared/dist/
 .env
 data/cache/
+
+# Paquete de despliegue de la API (scripts/package-api.mjs)
+build/

@@ -1,66 +1,158 @@
-import { Injectable, signal } from '@angular/core';
-import { cardKey, type ProgressCard, type ReviewLogEntry } from '@nihon-go/shared';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Injectable, effect, inject, signal, untracked } from '@angular/core';
+import {
+  cardKey,
+  type ImportProgressRequest,
+  type ProgressCard,
+  type ProgressResponse,
+  type SaveReviewRequest,
+} from '@nihon-go/shared';
+import { firstValueFrom } from 'rxjs';
+import { AuthService } from '../auth/auth.service';
 
-/**
- * Dónde se guarda el progreso del usuario. Hoy vive en el navegador
- * (LocalProgressStore). Para sincronizar entre dispositivos basta con otra
- * implementación que hable con la API y registrarla en app.config.ts.
- */
+/** Dónde se guarda el progreso del usuario. */
 export abstract class ProgressStore {
   abstract readonly cards: () => Record<string, ProgressCard>;
-  abstract save(card: ProgressCard, log: ReviewLogEntry): void;
-  abstract reset(): void;
-}
-
-interface Stored {
-  version: 1;
-  cards: Record<string, ProgressCard>;
-  logs: ReviewLogEntry[];
+  /** Resuelve cuando el progreso del usuario actual está cargado. */
+  abstract ready(): Promise<void>;
+  abstract save(card: ProgressCard, log: SaveReviewRequest['log']): void;
+  abstract reset(): Promise<void>;
 }
 
 /** Kanji nuevos que se introducen por día. */
 export const NEW_KANJI_PER_DAY = 5;
 
-const KEY = 'nihon-go.progress.v1';
-const MAX_LOGS = 2000;
+/** Progreso de la versión anterior, guardado solo en el navegador. Se sube al iniciar sesión. */
+const LEGACY_KEY = 'nihon-go.progress.v1';
+const pendingKey = (userId: number) => `nihon-go.pending.v1.${userId}`;
 
+function read<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+function write(key: string, value: unknown | null): void {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Almacenamiento bloqueado: lo pendiente solo vive en memoria.
+  }
+}
+
+/** Error de red o del servidor: vale la pena reintentar más tarde. */
+const retryable = (err: unknown) => err instanceof HttpErrorResponse && (err.status === 0 || err.status >= 500);
+
+/**
+ * Progreso guardado en la cuenta (API + Azure SQL), para sincronizar entre dispositivos.
+ * Cada calificación se aplica al instante en pantalla y se envía en segundo plano; si no hay
+ * conexión queda en una cola en el navegador y se reintenta.
+ */
 @Injectable()
-export class LocalProgressStore extends ProgressStore {
-  private readonly state = signal<Stored>(this.load());
-  readonly cards = () => this.state().cards;
+export class ApiProgressStore extends ProgressStore {
+  private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
 
-  save(card: ProgressCard, log: ReviewLogEntry): void {
-    this.state.update((s) => ({
-      version: 1,
-      cards: { ...s.cards, [cardKey(card.kanji, card.kind)]: card },
-      logs: [...s.logs, log].slice(-MAX_LOGS),
-    }));
-    this.persist();
+  private readonly state = signal<Record<string, ProgressCard>>({});
+  readonly cards = () => this.state();
+
+  private loading: Promise<void> | null = null;
+  private loadedFor: number | null = null;
+  private pending: SaveReviewRequest[] = [];
+  private flushing: Promise<void> | null = null;
+
+  constructor() {
+    super();
+    // Al cambiar de usuario (o cerrar sesión) se olvida el progreso en memoria.
+    effect(() => {
+      const id = this.auth.user()?.id ?? null;
+      untracked(() => {
+        if (id !== this.loadedFor) {
+          this.state.set({});
+          this.loadedFor = null;
+          this.loading = null;
+          this.pending = id ? (read<SaveReviewRequest[]>(pendingKey(id)) ?? []) : [];
+        }
+      });
+    });
+    window.addEventListener('online', () => void this.flush());
   }
 
-  reset(): void {
-    this.state.set({ version: 1, cards: {}, logs: [] });
-    this.persist();
+  ready(): Promise<void> {
+    const user = this.auth.user();
+    if (!user) return Promise.resolve();
+    if (this.loadedFor === user.id) return Promise.resolve();
+    this.loading ??= this.load(user.id).finally(() => (this.loading = null));
+    return this.loading;
   }
 
-  private load(): Stored {
+  save(card: ProgressCard, log: SaveReviewRequest['log']): void {
+    const user = this.auth.user();
+    if (!user) return;
+    this.state.update((s) => ({ ...s, [cardKey(card.kanji, card.kind)]: card }));
+    this.pending.push({ card, log });
+    write(pendingKey(user.id), this.pending);
+    void this.flush();
+  }
+
+  async reset(): Promise<void> {
+    await firstValueFrom(this.http.delete('/api/progress'));
+    this.state.set({});
+  }
+
+  private async load(userId: number): Promise<void> {
+    if (!this.pending.length) this.pending = read<SaveReviewRequest[]>(pendingKey(userId)) ?? [];
+    await this.importLegacy();
+    await this.flush();
     try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Stored;
-        if (parsed.version === 1 && parsed.cards) return parsed;
-      }
-    } catch {
-      // Navegación privada o almacenamiento bloqueado: se empieza de cero.
+      const res = await firstValueFrom(this.http.get<ProgressResponse>('/api/progress'));
+      const cards = Object.fromEntries(res.cards.map((c) => [cardKey(c.kanji, c.kind), c]));
+      // Lo que aún no llega al servidor manda sobre lo que devolvió.
+      for (const { card } of this.pending) cards[cardKey(card.kanji, card.kind)] = card;
+      this.state.set(cards);
+      this.loadedFor = userId;
+    } catch (err) {
+      // Sin conexión: se sigue con lo que haya; ready() volverá a intentarlo en la próxima navegación.
+      if (!retryable(err)) throw err;
     }
-    return { version: 1, cards: {}, logs: [] };
   }
 
-  private persist(): void {
+  /** Sube el progreso que la versión anterior guardaba en el navegador y lo borra de ahí. */
+  private async importLegacy(): Promise<void> {
+    const legacy = read<{ cards?: Record<string, ProgressCard>; logs?: ImportProgressRequest['logs'] }>(LEGACY_KEY);
+    const cards = Object.values(legacy?.cards ?? {});
+    if (!legacy || !cards.length) return;
     try {
-      localStorage.setItem(KEY, JSON.stringify(this.state()));
-    } catch {
-      // Si no se puede guardar, el progreso dura solo esta sesión.
+      const body: ImportProgressRequest = { cards, logs: legacy.logs ?? [] };
+      await firstValueFrom(this.http.post('/api/progress/import', body));
+      write(LEGACY_KEY, null);
+    } catch (err) {
+      if (!retryable(err)) write(LEGACY_KEY, null);
+    }
+  }
+
+  private flush(): Promise<void> {
+    this.flushing ??= this.sendPending().finally(() => (this.flushing = null));
+    return this.flushing;
+  }
+
+  private async sendPending(): Promise<void> {
+    const user = this.auth.user();
+    while (user && this.pending.length && this.auth.user()?.id === user.id) {
+      try {
+        await firstValueFrom(this.http.post('/api/progress/reviews', this.pending[0]));
+      } catch (err) {
+        // Sin conexión o sesión vencida: se reintenta en el próximo guardado, al volver la
+        // conexión o al iniciar sesión de nuevo (la cola queda guardada por usuario).
+        if (retryable(err) || (err instanceof HttpErrorResponse && err.status === 401)) return;
+        // Rechazado por el servidor (dato inválido): se descarta.
+      }
+      this.pending.shift();
+      write(pendingKey(user.id), this.pending.length ? this.pending : null);
     }
   }
 }

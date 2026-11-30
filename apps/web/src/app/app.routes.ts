@@ -1,15 +1,34 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './auth/auth.guards';
 
 export const routes: Routes = [
-  { path: '', loadComponent: () => import('./kanji/kanji-list').then((m) => m.KanjiList) },
   {
-    path: 'kanji/:character',
-    loadComponent: () => import('./kanji/kanji-detail').then((m) => m.KanjiDetailPage),
+    path: 'entrar',
+    canActivate: [guestGuard],
+    data: { mode: 'login' },
+    loadComponent: () => import('./auth/auth-page').then((m) => m.AuthPage),
   },
   {
-    path: 'kanji/:character/practicar',
-    loadComponent: () => import('./practice/practice-page').then((m) => m.PracticePage),
+    path: 'registro',
+    canActivate: [guestGuard],
+    data: { mode: 'register' },
+    loadComponent: () => import('./auth/auth-page').then((m) => m.AuthPage),
   },
-  { path: 'repaso', loadComponent: () => import('./review/review-page').then((m) => m.ReviewPage) },
+  {
+    path: '',
+    canActivateChild: [authGuard],
+    children: [
+      { path: '', loadComponent: () => import('./kanji/kanji-list').then((m) => m.KanjiList) },
+      {
+        path: 'kanji/:character',
+        loadComponent: () => import('./kanji/kanji-detail').then((m) => m.KanjiDetailPage),
+      },
+      {
+        path: 'kanji/:character/practicar',
+        loadComponent: () => import('./practice/practice-page').then((m) => m.PracticePage),
+      },
+      { path: 'repaso', loadComponent: () => import('./review/review-page').then((m) => m.ReviewPage) },
+    ],
+  },
   { path: '**', redirectTo: '' },
 ];
