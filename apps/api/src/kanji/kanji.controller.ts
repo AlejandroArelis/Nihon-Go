@@ -1,5 +1,5 @@
 import { Controller, Get, NotFoundException, Param } from '@nestjs/common';
-import type { KanjiDetail, KanjiSummary } from '@nihon-go/shared';
+import type { KanjiDetail, KanjiSummary, QuizKanji } from '@nihon-go/shared';
 import { KanjiService } from './kanji.service.js';
 
 @Controller('kanji')
@@ -9,6 +9,12 @@ export class KanjiController {
   @Get()
   list(): Promise<KanjiSummary[]> {
     return this.kanji.list();
+  }
+
+  /** Va antes de ':character' para que "quiz-data" no se tome como un kanji. */
+  @Get('quiz-data')
+  quizData(): Promise<QuizKanji[]> {
+    return this.kanji.quizData();
   }
 
   @Get(':character')

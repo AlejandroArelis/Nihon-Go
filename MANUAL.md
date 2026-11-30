@@ -136,26 +136,54 @@ Anki). El orden es:
 Cada kanji tiene **tres tarjetas independientes**, porque recordar el significado, la lectura
 y la escritura son habilidades distintas:
 
-| Tarjeta | Qué ves | Qué tienes que recordar |
-| --- | --- | --- |
-| **Significado** | El kanji | Qué significa («¿Qué significa?») |
-| **Lectura** | El kanji | Sus lecturas («¿Cómo se lee?»); al revelar ves on/kun y hasta 3 ejemplos |
-| **Trazo** | El significado y las lecturas | Dibujar el kanji de memoria |
-
-Arriba ves el tipo de tarjeta, el avance `hechas / total` y una barra de progreso.
-
-#### Tarjetas de significado y lectura
-
-1. Piensa la respuesta.
-2. Toca **Mostrar respuesta**.
-3. Califícate con honestidad:
-
-| Botón | Cuándo usarlo |
+| Tarjeta | Cómo se pregunta |
 | --- | --- |
-| **Otra vez** | No lo recordaste |
-| **Difícil** | Lo recordaste con mucho esfuerzo |
-| **Bien** | Lo recordaste sin problema |
-| **Fácil** | Lo sabías de inmediato |
+| **Significado** | Quiz con una palabra de ejemplo: qué significa, o al revés, qué kanji le falta |
+| **Lectura** | Quiz con una palabra de ejemplo: cómo se lee el kanji marcado en esa palabra |
+| **Trazo** | Ves el significado y las lecturas, y dibujas el kanji de memoria |
+
+Antes de empezar eliges la **dificultad** (ver abajo). Arriba ves el tipo de tarjeta, si es
+**nuevo**, la dificultad, el avance `hechas / total` y una barra de progreso.
+
+#### Kanji nuevos
+
+La primera vez que aparece un kanji, la app te lo **presenta**: significados, lecturas
+on/kun y todos sus ejemplos, cada uno con 🔊 para escucharlo. Toca **Entendido, pregúntame**
+y empieza el quiz.
+
+#### Quizzes de significado y lectura
+
+Cada pregunta usa una **palabra de ejemplo** al azar del kanji, así aprendes la lectura que
+corresponde a cada palabra y no solo la lista de lecturas:
+
+| Quiz | Qué ves | Qué respondes |
+| --- | --- | --- |
+| **Lectura** | La palabra con el kanji subrayado, p. ej. **一**つ | Cómo se lee el kanji en esa palabra: ひと, いち, いつ… |
+| **Significado** | La palabra y su lectura en kana | Qué significa en español |
+| **Elige el kanji** (inverso) | La palabra con un hueco, su lectura y su significado: ＿つ · ひとつ · uno | Qué kanji va en el hueco |
+
+Las opciones incorrectas de lectura salen primero de **las otras lecturas del mismo kanji**,
+que es lo que de verdad confunde.
+
+La app **califica sola**: acertar cuenta como **Bien** y fallar como **Otra vez**. Después de
+responder ves la palabra completa con la parte del kanji resaltada, el romaji, el significado y
+el botón 🔊. Toca **Continuar** (o Enter) para seguir.
+
+#### Dificultad: Fácil o Difícil
+
+Se elige al empezar el Repaso o el Refuerzo y se recuerda en ese dispositivo.
+
+| | Fácil | Difícil |
+| --- | --- | --- |
+| Lectura | Eliges entre 4 opciones | **Tecleas** la lectura en romaji (`hito`) o en kana (`ひと`); debajo ves cómo se convierte el romaji |
+| Significado | Eliges entre 4 opciones | **Tecleas** el significado en español |
+| Elige el kanji | 4 opciones | 8 opciones |
+| Trazo | Puedes tocar **Ver guía** (cuenta como fallo) | **Sin guía** |
+
+En el modo difícil, el significado no tiene que ser idéntico: se ignoran mayúsculas,
+acentos, artículos («un año» = «año») y lo que va entre paréntesis, y se tolera un error de
+dedo. Si la app marca mal una respuesta que sí era correcta (por ejemplo, un sinónimo), toca
+**Mi respuesta era correcta**.
 
 #### Tarjetas de trazo
 
@@ -170,8 +198,8 @@ y **el porcentaje elige el botón por ti**:
 | Menos de 60% | Otra vez |
 
 - En los kanji **nuevos** la guía aparece sola, para que aprendas a escribirlo.
-- En repasos puedes tocar **Ver guía** si te atoras, pero entonces la tarjeta cuenta como
-  **Otra vez**.
+- En repasos, en modo **Fácil** puedes tocar **Ver guía** si te atoras, pero entonces la
+  tarjeta cuenta como **Otra vez**. En modo **Difícil** no hay guía.
 - Toca **Continuar** para pasar a la siguiente.
 
 #### ¿Qué pasa después de calificar?
@@ -180,7 +208,30 @@ FSRS calcula cuándo volver a mostrarte la tarjeta: mañana, en unos días o en 
 según qué tan bien la recuerdas. Si una tarjeta debe volver **en menos de 15 minutos**
 (por ejemplo, después de «Otra vez»), se vuelve a poner al final de la sesión de hoy.
 
-Al terminar verás «¡Terminaste el repaso de hoy!» con el número de tarjetas repasadas.
+Al terminar verás «¡Terminaste el repaso de hoy!» con el número de tarjetas repasadas y
+cuántas acertaste a la primera.
+
+### 4.1 Refuerzo
+
+**Refuerzo** (en la barra superior o junto a «Empezar repaso») te pregunta **al azar** sobre
+los kanji que ya aprendiste, les toque repaso o no. Sirve para comprobar que de verdad los
+sabes.
+
+1. Elige cuántas preguntas (10, 20 o 30) y la dificultad, y toca **Empezar**.
+2. Las preguntas mezclan lectura, significado, elige el kanji y trazo (este último solo si
+   ya estudiaste el trazo de ese kanji).
+3. **Si aciertas**, no cambia nada en tu repaso.
+4. **Si fallas**, esa tarjeta **vuelve al repaso de hoy** (cuenta como «Otra vez») y la
+   pregunta **se repite al final** de la ronda, marcada «otra vez», hasta que la aciertes.
+5. Al final ves cuántas acertaste a la primera y qué kanji volvieron al repaso.
+
+### 4.2 Escuchar la pronunciación
+
+El botón 🔊 lee la palabra en japonés con la voz de tu navegador o teléfono. Está en la ficha
+de cada kanji, en la presentación de los kanji nuevos y después de responder cada quiz. Si tu
+dispositivo no tiene voz en japonés, el botón no aparece o suena con otra voz: en Windows se
+agrega en *Configuración → Hora e idioma → Voz*, y en iPhone y Android en los ajustes de texto
+a voz.
 
 #### ¿Cuándo un kanji está dominado?
 
@@ -211,6 +262,8 @@ packages/shared   Tipos, datos de los kanji y lógica compartida:
                     src/stroke-score.ts   calificación de trazos
                     src/review.ts         repaso espaciado (FSRS)
                     src/api.ts            contratos de cuentas y progreso
+                    src/quiz.ts           quizzes: preguntas, opciones y revisión de respuestas
+                    src/kana.ts           romaji -> hiragana para el modo difícil
 data/n5/kanji-es.json   fuente editable: significados, lecturas y ejemplos en español
 data/scripts/build-n5.mjs   genera packages/shared/src/data/n5.ts
 infra/            infraestructura en Azure y configuración del repo (ver infra/README.md)
@@ -219,7 +272,8 @@ scripts/package-api.mjs   arma el paquete de la API para App Service
 ```
 
 Rutas de la web: `/entrar`, `/registro`, `/` (lista), `/kanji/:c` (ficha),
-`/kanji/:c/practicar` (práctica) y `/repaso`. Todas menos las dos primeras piden sesión.
+`/kanji/:c/practicar` (práctica), `/repaso`, `/refuerzo` y `/cuenta`. Todas menos las dos
+primeras piden sesión.
 
 ### Correr localmente (Windows)
 

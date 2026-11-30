@@ -40,6 +40,13 @@ describe('API (e2e)', () => {
     expect(res.body.examples[0].romaji).toBe('[ta]beru');
   });
 
+  it('GET /api/kanji/quiz-data devuelve los 79 kanji sin trazos', async () => {
+    const res = await request(app.getHttpServer()).get('/api/kanji/quiz-data').expect(200);
+    expect(res.body).toHaveLength(79);
+    expect(res.body[0].examples.length).toBeGreaterThan(0);
+    expect(res.body[0].strokes).toBeUndefined();
+  });
+
   it('registro, login y progreso', async () => {
     const server = app.getHttpServer();
     await request(server).get('/api/progress').expect(401);

@@ -1,8 +1,9 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import type { Example } from '@nihon-go/shared';
+import { wordKana, type Example } from '@nihon-go/shared';
 import { KanjiApi } from './kanji-api';
+import { SpeakButton } from '../study/speech';
 import { StrokeOrder } from './stroke-order';
 
 /** Divide "[ta]beru" en partes resaltadas y normales. */
@@ -15,7 +16,7 @@ function romajiParts(romaji: string) {
 
 @Component({
   selector: 'app-kanji-detail',
-  imports: [RouterLink, StrokeOrder],
+  imports: [RouterLink, StrokeOrder, SpeakButton],
   template: `
     <a routerLink="/" class="text-sm text-stone-500 hover:text-shu-600">← Volver</a>
     @if (kanji.value(); as k) {
@@ -48,7 +49,10 @@ function romajiParts(romaji: string) {
         @for (e of examples(); track e.word) {
           <li class="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
             <div class="flex items-baseline justify-between gap-2">
-              <span class="font-jp text-2xl">{{ e.word }}</span>
+              <span class="flex items-center gap-1">
+                <span class="font-jp text-2xl">{{ e.word }}</span>
+                <app-speak [text]="e.kana" />
+              </span>
               <span class="rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-600">
                 {{ e.readingType === 'on' ? "on'yomi" : "kun'yomi" }}
               </span>
@@ -84,6 +88,6 @@ export class KanjiDetailPage {
   });
 
   protected readonly examples = computed(() =>
-    (this.kanji.value()?.examples ?? []).map((e: Example) => ({ ...e, romajiParts: romajiParts(e.romaji) })),
+    (this.kanji.value()?.examples ?? []).map((e: Example) => ({ ...e, romajiParts: romajiParts(e.romaji), kana: wordKana(e) })),
   );
 }

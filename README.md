@@ -65,15 +65,25 @@ cada trazo:
 
 Los trazos que faltan o sobran cuentan como 0.
 
-## Repaso espaciado
+## Repaso espaciado y quizzes
 
 La página **Repaso** arma la sesión del día con [FSRS](https://github.com/open-spaced-repetition/ts-fsrs):
-primero las tarjetas vencidas y después hasta 5 kanji nuevos. Cada kanji tiene tres tarjetas:
+primero las tarjetas vencidas y después hasta 5 kanji nuevos (que se presentan antes de
+preguntarlos). Cada kanji tiene tres tarjetas:
 
-- **Significado**: ves el kanji y recuerdas qué significa.
-- **Lectura**: ves el kanji y recuerdas sus lecturas y ejemplos.
+- **Significado**: quiz sobre una palabra de ejemplo (qué significa) o inverso (qué kanji falta).
+- **Lectura**: quiz sobre cómo se lee el kanji en una palabra de ejemplo (一つ → ひと / いち / いつ).
 - **Trazo**: ves el significado y dibujas el kanji. El porcentaje decide la calificación
   (90% o más es fácil, 75% bien, 60% difícil y menos de 60% otra vez).
+
+Los quizzes se califican solos: acertar = Bien, fallar = Otra vez. Hay dos dificultades:
+**Fácil** (opciones y guía de trazos) y **Difícil** (se teclea la respuesta en romaji, kana o
+español, y sin guía). **Refuerzo** (`/refuerzo`) pregunta al azar sobre los kanji aprendidos;
+un fallo devuelve la tarjeta al repaso de hoy y la pregunta se repite al final. El botón 🔊
+pronuncia las palabras con la voz del navegador (Web Speech API).
+
+La lógica de los quizzes está en `packages/shared/src/quiz.ts` (preguntas, opciones y revisión
+de respuestas tecleadas) y `kana.ts` (romaji → hiragana).
 
 El progreso se guarda en la cuenta del usuario (Azure SQL) y se sincroniza entre dispositivos
 (`ApiProgressStore`). Cada calificación se aplica al instante y se envía en segundo plano; sin
@@ -91,6 +101,7 @@ anteriores.
 | --- | --- |
 | `POST /api/auth/register` | Crea la cuenta `{ email, name, password }` |
 | `POST /api/auth/login` | Devuelve `{ token, user }` |
+| `GET /api/kanji/quiz-data` | Lecturas y ejemplos de todos los kanji (sin trazos), para las opciones de los quizzes |
 | `GET /api/auth/me` | Usuario de la sesión |
 | `POST /api/auth/refresh` | Token nuevo con 7 días más |
 | `POST /api/auth/logout-all` | Cierra la sesión en todos los dispositivos |

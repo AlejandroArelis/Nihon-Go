@@ -7,23 +7,25 @@ import { AuthService } from './auth/auth.service';
   imports: [RouterOutlet, RouterLink],
   template: `
     <header class="border-b border-stone-200 bg-white">
-      <div class="mx-auto flex max-w-4xl items-center gap-3 px-4 py-3">
-        <a routerLink="/" class="flex items-center gap-2 text-lg font-bold">
+      <div class="mx-auto flex max-w-4xl items-center gap-2 px-4 py-3 sm:gap-3">
+        <a routerLink="/" class="flex shrink-0 items-center gap-2 whitespace-nowrap text-lg font-bold">
           <span class="font-jp text-2xl text-shu-600">日本</span>
-          <span>Nihon Go</span>
+          <span class="hidden min-[400px]:inline">Nihon Go</span>
         </a>
-        <nav class="ml-auto flex items-center gap-3 text-sm">
+        <nav class="ml-auto flex items-center gap-3 whitespace-nowrap text-sm">
           @if (auth.user(); as user) {
             <a routerLink="/repaso" class="font-medium text-stone-600 hover:text-shu-600">Repaso</a>
+            <a routerLink="/refuerzo" class="font-medium text-stone-600 hover:text-shu-600">Refuerzo</a>
             <a routerLink="/cuenta" class="font-medium text-stone-600 hover:text-shu-600 sm:hidden">Cuenta</a>
             <a routerLink="/cuenta" class="hidden text-stone-500 hover:text-shu-600 sm:inline">{{ user.name }}</a>
-            <button type="button" (click)="logout()" class="font-medium text-stone-600 hover:text-shu-600">
+            <!-- En pantallas chicas "Salir" está en la página Cuenta -->
+            <button type="button" (click)="logout()" class="hidden font-medium text-stone-600 hover:text-shu-600 sm:inline">
               Salir
             </button>
           } @else {
             <a routerLink="/entrar" class="font-medium text-stone-600 hover:text-shu-600">Entrar</a>
           }
-          <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-medium text-stone-600">JLPT N5</span>
+          <span class="hidden rounded-full bg-stone-100 px-3 py-1 text-xs font-medium text-stone-600 sm:inline">JLPT N5</span>
         </nav>
       </div>
     </header>

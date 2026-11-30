@@ -24,9 +24,14 @@ import { KanjiApi } from './kanji-api';
                 }
               </p>
             </div>
-            <a routerLink="/repaso" class="btn-primary" [class.pointer-events-none]="!today().due && !today().fresh" [class.opacity-40]="!today().due && !today().fresh">
-              Empezar repaso
-            </a>
+            <div class="flex flex-wrap gap-2">
+              <a routerLink="/repaso" class="btn-primary" [class.pointer-events-none]="!today().due && !today().fresh" [class.opacity-40]="!today().due && !today().fresh">
+                Empezar repaso
+              </a>
+              @if (summary().seen) {
+                <a routerLink="/refuerzo" class="btn-secondary">Refuerzo</a>
+              }
+            </div>
           </div>
           <div class="mt-4">
             <div class="flex justify-between text-xs text-stone-500">
