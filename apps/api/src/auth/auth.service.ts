@@ -2,7 +2,10 @@ import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/co
 import { JwtService } from '@nestjs/jwt';
 import type { AuthResponse, AuthUser } from '@nihon-go/shared';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { JwtPayload } from './auth.guard.js';
 import { hashPassword, verifyPassword } from './password.js';
+
+type SessionUser = AuthUser & { tokenVersion: number };
 
 @Injectable()
 export class AuthService {
@@ -29,13 +32,31 @@ export class AuthService {
   }
 
   async me(userId: number): Promise<AuthUser> {
-    const user = await this.prisma.user.findUnique({ where: { id: userId } });
-    if (!user) throw new UnauthorizedException('La cuenta ya no existe');
-    return { id: user.id, email: user.email, name: user.name };
+    return toAuthUser(await this.find(userId));
   }
 
-  private async session(user: AuthUser): Promise<AuthResponse> {
-    const token = await this.jwt.signAsync({ sub: user.id });
-    return { token, user: { id: user.id, email: user.email, name: user.name } };
+  /** Token nuevo con vencimiento renovado (sesión deslizante mientras se use la app). */
+  async refresh(userId: number): Promise<AuthResponse> {
+    return this.session(await this.find(userId));
   }
+
+  /** Invalida todos los tokens emitidos para el usuario, en todos los dispositivos. */
+  async logoutAll(userId: number): Promise<void> {
+    await this.prisma.user.update({ where: { id: userId }, data: { tokenVersion: { increment: 1 } } });
+  }
+
+  private async find(userId: number): Promise<SessionUser> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException('La cuenta ya no existe');
+    return user;
+  }
+
+  private async session(user: SessionUser): Promise<AuthResponse> {
+    const payload: JwtPayload = { sub: user.id, ver: user.tokenVersion };
+    return { token: await this.jwt.signAsync(payload), user: toAuthUser(user) };
+  }
+}
+
+function toAuthUser(user: AuthUser): AuthUser {
+  return { id: user.id, email: user.email, name: user.name };
 }

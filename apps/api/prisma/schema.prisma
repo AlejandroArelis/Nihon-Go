@@ -59,6 +59,8 @@ model User {
   name         String
   /// Hash scrypt: "scrypt$<salt base64>$<hash base64>"
   passwordHash String
+  /// Se incrementa para invalidar todas las sesiones (JWT con otra versión)
+  tokenVersion Int      @default(0)
   createdAt    DateTime @default(now())
   cards        Card[]
 }
