@@ -77,4 +77,19 @@ describe('API (e2e)', () => {
     const empty = await request(server).get('/api/progress').set(auth).expect(200);
     expect(empty.body.cards).toEqual([]);
   }, 120_000);
+
+  it('limita los intentos de inicio de sesión por IP', async () => {
+    const server = app.getHttpServer();
+    const statuses: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      const res = await request(server)
+        .post('/api/auth/login')
+        // Mismo cliente aunque cambie el puerto (así lo manda el proxy de App Service).
+        .set('X-Forwarded-For', `198.51.100.9:${40000 + i}`)
+        .send({ email, password: 'incorrecta' });
+      statuses.push(res.status);
+    }
+    expect(statuses.slice(0, 5)).toEqual([401, 401, 401, 401, 401]);
+    expect(statuses[5]).toBe(429);
+  }, 120_000);
 });

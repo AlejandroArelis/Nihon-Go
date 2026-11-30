@@ -41,11 +41,16 @@ foreach ($name in $vars.Keys) {
   if ($LASTEXITCODE -ne 0) { throw "No se pudo guardar la variable $name" }
 }
 
-Write-Host 'Secrets del repo (se leen de Azure y no se muestran)...'
-# La cadena de conexión vive en la configuración de la App Service.
-$dbUrl = Invoke-Az webapp config appsettings list -g $ResourceGroup -n $WebApp --query "[?name=='DATABASE_URL'].value | [0]" -o tsv
-$dbUrl | gh secret set DATABASE_URL --repo $Repo
-if ($LASTEXITCODE -ne 0) { throw 'No se pudo guardar DATABASE_URL' }
+Write-Host 'Secrets del repo (no se muestran)...'
+# DATABASE_URL del repo es la del administrador de SQL (las migraciones necesitan crear tablas).
+# La API ya no usa contraseña (managed identity), así que esta cadena no está en Azure:
+# pásala en la variable de entorno NIHONGO_ADMIN_DATABASE_URL o el secret actual se conserva.
+if ($env:NIHONGO_ADMIN_DATABASE_URL) {
+  $env:NIHONGO_ADMIN_DATABASE_URL | gh secret set DATABASE_URL --repo $Repo
+  if ($LASTEXITCODE -ne 0) { throw 'No se pudo guardar DATABASE_URL' }
+} else {
+  Write-Host '  DATABASE_URL: sin cambios (define NIHONGO_ADMIN_DATABASE_URL para reemplazarlo)'
+}
 
 $swaToken = Invoke-Az staticwebapp secrets list -g $ResourceGroup -n $StaticWebApp --query properties.apiKey -o tsv
 $swaToken | gh secret set AZURE_STATIC_WEB_APPS_API_TOKEN --repo $Repo
