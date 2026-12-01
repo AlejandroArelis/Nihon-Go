@@ -153,6 +153,11 @@ puntaje 0-100 de exactitud, fluidez y completitud contra la lectura en kana. La 
   Azure rechaza hasta el mes siguiente y la app muestra «No se pudo evaluar…». Solo se permite
   un recurso F0 de Speech por suscripción.
 
+El mismo recurso genera los **audios pregrabados** (Azure TTS, voz `ja-JP-NanamiNeural`) con
+`npm run data:audio`: unos 560 MP3 en `apps/web/public/audio/`, servidos por Static Web Apps
+(sin costo en tiempo de ejecución). La capa F0 incluye 0.5 M de caracteres de voz neural al
+mes; generar todos usa ~1,500.
+
 Para rotar la clave:
 
 ```powershell

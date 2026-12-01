@@ -293,11 +293,14 @@ Funciona en navegadores con micrófono (Chrome, Edge, Safari, Firefox) y necesit
 
 ### 4.3 Escuchar la pronunciación
 
-El botón 🔊 lee la palabra en japonés con la voz de tu navegador o teléfono. Está en la ficha
-de cada kanji, en la presentación de los kanji nuevos y después de responder cada quiz. Si tu
-dispositivo no tiene voz en japonés, el botón no aparece o suena con otra voz: en Windows se
-agrega en *Configuración → Hora e idioma → Voz*, y en iPhone y Android en los ajustes de texto
-a voz.
+El botón 🔊 reproduce la palabra en japonés. Está en la ficha de cada kanji y de cada kana, en
+la presentación de lo nuevo, en el dictado y después de responder cada quiz. Mientras suena, el
+icono se anima.
+
+Los audios están **pregrabados** con una voz neural japonesa de Azure, así que suenan igual en
+computadora, Android e iPhone, aunque el dispositivo no tenga voces en japonés. En iPhone el
+audio solo arranca al tocar el botón (iOS no deja reproducir sonido automáticamente); en el
+dictado toca **Escuchar**.
 
 #### ¿Cuándo un kanji está dominado?
 
@@ -425,6 +428,24 @@ kanji (el seed actualiza cada kanji sin borrar el progreso de los usuarios).
 > La columna `Kanji.character` usa la colación `Latin1_General_100_BIN2` (está en la
 > migración inicial): la colación por defecto de SQL Server puede considerar iguales algunos
 > kanji.
+
+### Audios: `npm run data:audio`
+
+Los MP3 de `apps/web/public/audio/` se generan con Azure TTS (voz `ja-JP-NanamiNeural`, un
+poco más lenta de lo normal): un archivo por kana, por palabra de kana y por lectura de cada
+ejemplo de kanji. El nombre del archivo son los códigos de sus caracteres (`ひとつ` →
+`3072-3068-3064.mp3`, ver `audioFileName` en `packages/shared/src/audio.ts`).
+
+Después de agregar palabras o ejemplos, compila shared y genera los que faltan (usa
+`SPEECH_KEY`/`SPEECH_REGION` de `apps/api/.env`; la capa gratuita limita a ~20 por minuto, así
+que el script va despacio):
+
+```powershell
+npm run build -w @nihon-go/shared
+npm run data:audio
+```
+
+Si un texto no tiene MP3, la app usa la voz del navegador como respaldo.
 
 ### Editar las palabras de kana: `npm run data:kana`
 
