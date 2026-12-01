@@ -1,7 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { buildSession, type KanaInfo, type KanaScript } from '@nihon-go/shared';
+import { buildSession, nextNew, type KanaInfo, type KanaScript } from '@nihon-go/shared';
 import { ProgressStore } from '../review/progress-store';
 import { faArrowLeft, faCircleCheck } from '../study/icons';
 import { ProgressBars } from '../study/progress-bars';
@@ -53,7 +53,7 @@ export class KanaCell {
           </div>
           <div class="flex flex-wrap gap-2">
             <a [routerLink]="['/kana', s, 'repaso']" class="btn-primary" [class.pointer-events-none]="!today().due && !today().fresh" [class.opacity-40]="!today().due && !today().fresh">
-              Empezar repaso
+              {{ progress().seen && next() && today().fresh ? 'Continuar desde ' + next() : 'Empezar repaso' }}
             </a>
             @if (progress().seen) {
               <a [routerLink]="['/kana', s, 'refuerzo']" class="btn-secondary">Refuerzo</a>
@@ -119,6 +119,8 @@ export class KanaListPage {
 
   protected readonly studied = (c: string) => isStudied(this.store.cards())(c);
   protected readonly progress = computed(() => kanaProgress(this.order(), this.store.cards()));
+  /** Siguiente kana nuevo, para el botón "Continuar desde…". */
+  protected readonly next = computed(() => nextNew(this.order(), this.store.cards()));
   protected readonly hiraganaDone = computed(() => scriptOrder('hiragana').every(isStudied(this.store.cards())));
   protected readonly today = computed(() => {
     const session = buildSession(this.order(), this.store.cards(), { newPerDay: NEW_KANA_PER_DAY, kinds: kanaKinds });

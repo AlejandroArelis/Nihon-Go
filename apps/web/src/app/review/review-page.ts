@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faTrophy } from '../study/icons';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
@@ -107,6 +107,8 @@ export class ReviewPage {
   protected readonly done = signal(0);
   protected readonly correctCount = signal(0);
   private readonly listReady = signal(false);
+  /** Query param ?desde=食: "Estudiar desde aquí". */
+  readonly desde = input<string>();
   protected readonly started = signal(false);
   /** Kanji nuevos ya presentados en esta sesión. */
   protected readonly introduced = signal(new Set<string>());
@@ -135,7 +137,9 @@ export class ReviewPage {
   constructor() {
     this.api.list().subscribe({
       next: (list) => {
-        this.queue.set(buildSession(list.map((k) => k.character), this.store.cards(), { newPerDay: NEW_KANJI_PER_DAY }));
+        const order = list.map((k) => k.character);
+        const startFrom = this.desde() && order.includes(this.desde()!) ? this.desde() : undefined;
+        this.queue.set(buildSession(order, this.store.cards(), { newPerDay: NEW_KANJI_PER_DAY, startFrom }));
         this.listReady.set(true);
       },
       error: () => this.listReady.set(true),

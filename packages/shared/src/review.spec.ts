@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSession, cardKey, newCard, progressSummary, reviewCard, type ProgressCard } from './review.js';
+import { buildSession, cardKey, newCard, nextNew, progressSummary, reviewCard, type ProgressCard } from './review.js';
 
 const day = (d: number) => new Date(2026, 0, d, 9, 0, 0);
 
@@ -50,3 +50,28 @@ describe('progressSummary', () => {
     expect(progressSummary(['一', '二'], cards, day(2))).toEqual({ total: 2, seen: 1, mastered: 0, due: 1 });
   });
 });
+
+describe('buildSession con startFrom', () => {
+  const order = ['一', '二', '三', '四', '五', '六'];
+  it('empieza los nuevos en el carácter elegido y los pone antes de los vencidos', () => {
+    const now = day(3);
+    const cards = { [cardKey('一', 'meaning')]: newCard('一', 'meaning', day(1)) };
+    const s = buildSession(order, cards, { newPerDay: 2, now, startFrom: '四' });
+    expect([...new Set(s.filter((i) => i.isNew).map((i) => i.kanji))]).toEqual(['四', '五']);
+    expect(s[0].isNew).toBe(true);
+    expect(s.at(-1)).toEqual({ kanji: '一', kind: 'meaning', isNew: false });
+  });
+
+  it('no cuenta contra el límite de hoy', () => {
+    const now = day(3);
+    const cards = { [cardKey('一', 'meaning')]: newCard('一', 'meaning', now) };
+    expect(buildSession(order, cards, { newPerDay: 1, now }).filter((i) => i.isNew)).toHaveLength(0);
+    expect(buildSession(order, cards, { newPerDay: 1, now, startFrom: '三' }).filter((i) => i.isNew).length).toBeGreaterThan(0);
+  });
+
+  it('nextNew devuelve el primer carácter sin estudiar', () => {
+    const cards = { [cardKey('一', 'meaning')]: newCard('一', 'meaning', day(1)) };
+    expect(nextNew(order, cards)).toBe('二');
+  });
+});
+

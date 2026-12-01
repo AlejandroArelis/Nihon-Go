@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { buildSession, cardKey, progressSummary } from '@nihon-go/shared';
+import { buildSession, cardKey, nextNew, progressSummary } from '@nihon-go/shared';
 import { catchError, of } from 'rxjs';
 import { NEW_KANJI_PER_DAY, ProgressStore } from '../review/progress-store';
 import { faArrowLeft, faCircleCheck } from '../study/icons';
@@ -37,7 +37,7 @@ import { KanjiApi } from './kanji-api';
             </div>
             <div class="flex flex-wrap gap-2">
               <a routerLink="/repaso" class="btn-primary" [class.pointer-events-none]="!today().due && !today().fresh" [class.opacity-40]="!today().due && !today().fresh">
-                Empezar repaso
+                {{ summary().seen && next() && today().fresh ? 'Continuar desde ' + next() : 'Empezar repaso' }}
               </a>
               @if (summary().seen) {
                 <a routerLink="/refuerzo" class="btn-secondary">Refuerzo</a>
@@ -84,6 +84,8 @@ export class KanjiList {
 
   private readonly order = computed(() => (this.kanji() ?? []).map((k) => k.character));
   protected readonly summary = computed(() => progressSummary(this.order(), this.store.cards()));
+  /** Siguiente kanji nuevo, para el botón "Continuar desde…". */
+  protected readonly next = computed(() => nextNew(this.order(), this.store.cards()));
   protected readonly today = computed(() => {
     const session = buildSession(this.order(), this.store.cards(), { newPerDay: NEW_KANJI_PER_DAY });
     const fresh = new Set(session.filter((i) => i.isNew).map((i) => i.kanji)).size;

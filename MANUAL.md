@@ -60,8 +60,13 @@ teléfono) abre tu cuenta, **Salir** cierra la sesión y el logo **日本 Nihon 
 
 **Repaso de hoy.** Una tarjeta arriba muestra cuántas tarjetas tienes pendientes y cuántos
 kanji nuevos toca aprender hoy, por ejemplo `12 pendientes · 5 kanji nuevos`. El botón
-**Empezar repaso** abre la sesión. Si no hay nada, verás «¡Al día! Vuelve más tarde.» y el
-botón aparece desactivado.
+**Empezar repaso** abre la sesión. Si ya estudiaste algunos, el botón dice **Continuar desde 四**
+(el siguiente kanji nuevo): los nuevos siempre siguen el orden de la lista desde donde te
+quedaste. Si no hay nada, verás «¡Al día! Vuelve más tarde.» y el botón aparece desactivado.
+
+**Estudiar desde aquí.** En la ficha de un kanji que aún no estudias, este botón empieza el
+repaso con ese kanji como el siguiente nuevo (salta los anteriores sin estudiar). Estos
+kanji no cuentan contra el límite de nuevos del día.
 
 Debajo están las barras de avance **Estudiado** y **Dominado** de los 79 kanji.
 
@@ -280,7 +285,11 @@ refuerzo. Te recomendamos empezar por hiragana, pero puedes estudiar katakana cu
   ver su ficha: sonido, orden de trazos, un lienzo para practicar (con guía y animación) y
   palabras de ejemplo.
 - **Repaso de hoy:** funciona igual que el repaso de kanji. Cada día entran hasta **10 kana
-  nuevos** de ese silabario, fila por fila.
+  nuevos** de ese silabario, fila por fila; el botón dice **Continuar desde お** con el
+  siguiente kana que toca. En la ficha de un kana que aún no estudias, **Estudiar desde aquí**
+  empieza el repaso con ese kana.
+- **Práctica en la ficha:** después de **Terminar** ves el porcentaje y el botón **Intentar
+  de nuevo** (limpia el lienzo).
 - **Tarjetas de cada kana:**
 
 | Tarjeta | Fácil | Difícil |

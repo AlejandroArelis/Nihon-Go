@@ -106,6 +106,11 @@ export interface SessionOptions {
   now?: Date;
   /** Tarjetas de cada carácter (por defecto las de kanji). */
   kinds?: (character: string) => CardKind[];
+  /**
+   * "Estudiar desde aquí": los nuevos empiezan en este carácter (los anteriores sin estudiar se
+   * saltan), van antes que los vencidos y no cuentan contra el límite de hoy.
+   */
+  startFrom?: string;
 }
 
 /**
@@ -116,7 +121,7 @@ export interface SessionOptions {
 export function buildSession(
   kanjiOrder: string[],
   cards: Record<string, ProgressCard>,
-  { newPerDay, now = new Date(), kinds = () => CARD_KINDS }: SessionOptions,
+  { newPerDay, now = new Date(), kinds = () => CARD_KINDS, startFrom }: SessionOptions,
 ): SessionItem[] {
   const inDeck = new Set(kanjiOrder);
   const all = Object.values(cards).filter((c) => inDeck.has(c.kanji));
@@ -127,13 +132,21 @@ export function buildSession(
 
   const studied = new Set(all.map((c) => c.kanji));
   const introducedToday = new Set(all.filter((c) => sameDay(new Date(c.introducedAt), now)).map((c) => c.kanji));
-  const remaining = Math.max(0, newPerDay - introducedToday.size);
+  const from = startFrom ? Math.max(0, kanjiOrder.indexOf(startFrom)) : 0;
+  const remaining = startFrom ? newPerDay : Math.max(0, newPerDay - introducedToday.size);
   const fresh = kanjiOrder
+    .slice(from)
     .filter((k) => !studied.has(k))
     .slice(0, remaining)
     .flatMap((kanji) => kinds(kanji).map((kind) => ({ kanji, kind, isNew: true })));
 
-  return [...due, ...fresh];
+  return startFrom ? [...fresh, ...due] : [...due, ...fresh];
+}
+
+/** Primer carácter que se introduciría como nuevo en la próxima sesión (null si ninguno). */
+export function nextNew(kanjiOrder: string[], cards: Record<string, ProgressCard>): string | null {
+  const studied = new Set(Object.values(cards).map((c) => c.kanji));
+  return kanjiOrder.find((k) => !studied.has(k)) ?? null;
 }
 
 /** Resumen del avance: vistos y dominados (todas sus tarjetas en repaso con estabilidad ≥ 21 días). */
