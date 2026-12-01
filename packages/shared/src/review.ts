@@ -10,7 +10,7 @@ import type { CardKind } from './kanji.js';
 /** Tarjetas de cada kanji. */
 export const CARD_KINDS: CardKind[] = ['meaning', 'reading', 'stroke'];
 /** Todos los tipos de tarjeta (kanji y kana). */
-export const ALL_CARD_KINDS: CardKind[] = ['meaning', 'reading', 'stroke', 'sound'];
+export const ALL_CARD_KINDS: CardKind[] = ['meaning', 'reading', 'stroke', 'sound', 'grammar'];
 
 /** 1 olvidado, 2 difícil, 3 bien, 4 fácil (igual que Rating de FSRS). */
 export type ReviewRating = 1 | 2 | 3 | 4;

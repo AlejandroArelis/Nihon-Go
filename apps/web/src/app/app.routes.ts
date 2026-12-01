@@ -20,6 +20,10 @@ export const routes: Routes = [
     children: [
       { path: '', loadComponent: () => import('./home/home-page').then((m) => m.HomePage) },
       { path: 'n5', loadComponent: () => import('./kanji/kanji-list').then((m) => m.KanjiList) },
+      { path: 'n5/gramatica', loadComponent: () => import('./grammar/grammar-list').then((m) => m.GrammarListPage) },
+      { path: 'n5/gramatica/repaso', loadComponent: () => import('./grammar/grammar-review').then((m) => m.GrammarReviewPage) },
+      { path: 'n5/gramatica/refuerzo', loadComponent: () => import('./grammar/grammar-reinforce').then((m) => m.GrammarReinforcePage) },
+      { path: 'n5/gramatica/:id', loadComponent: () => import('./grammar/grammar-detail').then((m) => m.GrammarDetailPage) },
       {
         path: 'kanji/:character',
         loadComponent: () => import('./kanji/kanji-detail').then((m) => m.KanjiDetailPage),

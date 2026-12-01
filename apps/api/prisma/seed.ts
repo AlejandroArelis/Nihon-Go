@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import { PrismaMssql } from '@prisma/adapter-mssql';
 import { N5_KANJI } from '@nihon-go/shared';
 import { KANA } from '@nihon-go/shared/kana-data';
+import { GRAMMAR_N5 } from '@nihon-go/shared/grammar-data';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
@@ -49,6 +50,15 @@ async function main() {
     await prisma.kanji.upsert({ where: { character: k.character }, update: data, create: { character: k.character, ...data } });
   }
   console.log(`${KANA.length} kana cargados`);
+
+  // Gramática: una fila por punto (script = grammar, character = "g:<id>") para sus tarjetas.
+  // El contenido completo vive en @nihon-go/shared/grammar-data.
+  for (const g of GRAMMAR_N5) {
+    const character = `g:${g.id}`;
+    const data = { script: 'grammar', jlpt: 5, strokeCount: 0, meanings: JSON.stringify([g.meaning]), strokes: '[]' };
+    await prisma.kanji.upsert({ where: { character }, update: data, create: { character, ...data } });
+  }
+  console.log(`${GRAMMAR_N5.length} puntos de gramática cargados`);
 }
 
 main()

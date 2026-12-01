@@ -21,7 +21,7 @@ import { faTrophy } from '../study/icons';
 import { KANA, KANA_BY_CHAR, KANA_WORDS, NEW_KANA_PER_DAY, SCRIPT_LABEL, isScript, isStudied, kanaAsStrokeTarget, kanaKinds, scriptOrder } from './kana-data';
 import { KanaQuizCard } from './kana-quiz-card';
 
-const KIND_LABEL = { reading: 'Lectura', sound: 'Sonido', stroke: 'Trazo', meaning: 'Significado' } as const;
+const KIND_LABEL = { reading: 'Lectura', sound: 'Sonido', stroke: 'Trazo', meaning: 'Significado', grammar: 'Gramática' } as const;
 /** En difícil, la tarjeta de sonido se pregunta como dictado. */
 const DICTATION_LABEL = 'Dictado';
 const REQUEUE_MS = 15 * 60 * 1000;

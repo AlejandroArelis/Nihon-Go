@@ -13,6 +13,10 @@
     "./kana-data": {
       "types": "./dist/data/kana.d.ts",
       "default": "./dist/data/kana.js"
+    },
+    "./grammar-data": {
+      "types": "./dist/data/grammar.d.ts",
+      "default": "./dist/data/grammar.js"
     }
   },
   "scripts": {

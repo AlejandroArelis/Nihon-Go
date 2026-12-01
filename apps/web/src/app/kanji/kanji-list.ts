@@ -5,7 +5,8 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { buildSession, cardKey, nextNew, progressSummary } from '@nihon-go/shared';
 import { catchError, of } from 'rxjs';
 import { NEW_KANJI_PER_DAY, ProgressStore } from '../review/progress-store';
-import { faArrowLeft, faCircleCheck } from '../study/icons';
+import { GRAMMAR_N5, grammarProgress } from '../grammar/grammar-data';
+import { faArrowLeft, faArrowRight, faCircleCheck } from '../study/icons';
 import { ProgressBars } from '../study/progress-bars';
 import { KanaWarning } from './kana-warning';
 import { KanjiApi } from './kanji-api';
@@ -20,6 +21,15 @@ import { KanjiApi } from './kanji-api';
       <fa-icon [icon]="back" /> Inicio
     </a>
     <h1 class="mt-2 text-2xl font-bold">JLPT N5</h1>
+
+    <a routerLink="/n5/gramatica" class="mt-4 flex items-center gap-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-shu-500 hover:shadow">
+      <span class="font-jp text-3xl text-shu-600">文法</span>
+      <span class="flex-1">
+        <span class="block text-lg font-bold">Gramática</span>
+        <span class="block text-sm text-stone-600">{{ grammar().seen }} de {{ grammarTotal }} puntos estudiados</span>
+      </span>
+      <fa-icon [icon]="arrow" class="text-stone-400" />
+    </a>
 
     @if (kanji(); as list) {
       @if (list.length) {
@@ -81,6 +91,9 @@ export class KanjiList {
   protected readonly kanji = toSignal(inject(KanjiApi).list().pipe(catchError(() => of([]))));
   protected readonly back = faArrowLeft;
   protected readonly check = faCircleCheck;
+  protected readonly arrow = faArrowRight;
+  protected readonly grammarTotal = GRAMMAR_N5.length;
+  protected readonly grammar = computed(() => grammarProgress(this.store.cards()));
 
   private readonly order = computed(() => (this.kanji() ?? []).map((k) => k.character));
   protected readonly summary = computed(() => progressSummary(this.order(), this.store.cards()));

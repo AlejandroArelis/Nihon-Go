@@ -335,6 +335,32 @@ refuerzo. Te recomendamos empezar por hiragana, pero puedes estudiar katakana cu
 - **Refuerzo de kana:** preguntas al azar de los kana que ya aprendiste. Igual que en kanji, un
   fallo devuelve la tarjeta al repaso de hoy y la pregunta se repite al final.
 
+### 4.5 Gramática N5 (piloto)
+
+En **JLPT N5**, la tarjeta **Gramática** (`文法`) abre la lista de puntos de gramática (el piloto
+tiene 10: は〜です, じゃありません, か, の, これ/それ/あれ, を, に/へ, で, 〜ました, 〜たい). Un
+**check verde** marca los que ya estudiaste.
+
+- **Ficha de un punto:** el significado, la estructura (`[tema] は [sustantivo] です`), la
+  explicación, notas y ejemplos con furigana, botón 🔊 y botón **Pronunciar**. Abajo,
+  **Practicar** da ejercicios sueltos de ese punto que no cambian tu repaso. Si aún no lo
+  estudias, **Estudiar desde aquí** empieza el repaso con ese punto.
+- **Repaso de hoy:** entran hasta **2 puntos nuevos** por día. Un punto nuevo se presenta
+  primero con su explicación (**Entendido, practícalo**) y luego se pregunta. Cada repaso es
+  **un ejercicio al azar** de ese punto: acertar cuenta como **Bien** y fallar como **Otra vez**.
+- **Tipos de ejercicio:**
+
+| Ejercicio | Fácil | Difícil |
+| --- | --- | --- |
+| **Completar** | Eliges la partícula o palabra que falta entre opciones | La **escribes** en kana con teclado japonés |
+| **Ordenar** | Tocas las fichas en el orden correcto | Igual |
+| **Traducir** | Ves la oración (con 🔊) y eliges su traducción | Igual |
+| **Escuchar** | Oyes la oración y eliges su traducción | **Dictado**: la escribes en kana |
+| **Pronunciar** | Dices la oración en voz alta (solo en Refuerzo y en la ficha; se puede saltar) | Igual |
+
+- **Refuerzo de gramática:** 10, 20 o 30 ejercicios al azar de los puntos que ya estudiaste.
+  Un fallo devuelve el punto al repaso de hoy y el ejercicio se repite al final.
+
 ### 5. Dónde se guarda tu progreso
 
 El progreso se guarda **en tu cuenta**, en la base de datos del servidor:
@@ -433,7 +459,7 @@ kanji (el seed actualiza cada kanji sin borrar el progreso de los usuarios).
 
 Los MP3 de `apps/web/public/audio/` se generan con Azure TTS (voz `ja-JP-NanamiNeural`, un
 poco más lenta de lo normal): un archivo por kana, por palabra de kana y por lectura de cada
-ejemplo de kanji. El nombre del archivo son los códigos de sus caracteres (`ひとつ` →
+ejemplo de kanji, y por cada oración de gramática (ejemplos y ejercicios). El nombre del archivo son los códigos de sus caracteres (`ひとつ` →
 `3072-3068-3064.mp3`, ver `audioFileName` en `packages/shared/src/audio.ts`).
 
 Después de agregar palabras o ejemplos, compila shared y genera los que faltan (usa
@@ -446,6 +472,31 @@ npm run data:audio
 ```
 
 Si un texto no tiene MP3, la app usa la voz del navegador como respaldo.
+
+### Editar la gramática: `npm run data:grammar`
+
+Los puntos de gramática están en `data/grammar/n5-es.json`. En los textos, los kanji llevan su
+lectura con la notación `[漢字:かんじ]` (se muestra como furigana). Cada punto tiene `id`,
+`title`, `meaning`, `pattern`, `explanation`, `notes`, `examples` (`["oración", "traducción"]`)
+y `exercises`:
+
+- `{"type": "fill", "sentence": "パン＿[食:た]べます。", "answer": "を", "options": [...], "translation": "..."}`:
+  un solo hueco `＿`; la respuesta en kana y dentro de las opciones.
+- `{"type": "order", "tokens": ["[田中:たなか]さん", "は", ...], "translation": "..."}`: las
+  fichas en el orden correcto.
+
+Después de editar:
+
+```powershell
+npm run data:grammar
+npm run build -w @nihon-go/shared
+npm run data:audio
+```
+
+El script valida la notación y los ejercicios y escribe `packages/shared/src/data/grammar.ts`
+(se importa desde `@nihon-go/shared/grammar-data`). En la base, cada punto es una fila de la
+tabla `Kanji` con `script = grammar` y `character = g:<id>`; al hacer push a `main`, el seed los
+carga.
 
 ### Editar las palabras de kana: `npm run data:kana`
 

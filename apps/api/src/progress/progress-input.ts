@@ -29,8 +29,9 @@ function date(o: Record<string, unknown>, key: string, nullable = false): string
 
 function kanji(o: Record<string, unknown>): string {
   const v = o['kanji'];
-  // Un kanji o kana; las combinaciones de kana (きゃ) tienen dos caracteres.
-  if (typeof v !== 'string' || [...v].length < 1 || [...v].length > 2) fail('Carácter no es válido');
+  // Un kanji o kana (las combinaciones como きゃ tienen dos caracteres) o un punto de gramática "g:<id>".
+  const ok = typeof v === 'string' && (([...v].length >= 1 && [...v].length <= 2) || /^g:[a-z0-9-]{1,40}$/.test(v));
+  if (!ok) fail('Carácter no es válido');
   return v;
 }
 

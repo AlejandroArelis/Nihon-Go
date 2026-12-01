@@ -2,12 +2,18 @@ import { Component, input, output, signal } from '@angular/core';
 import { PronounceButton } from './pronounce-button';
 import { PASS_SCORE, type PronunciationResult } from './pronunciation';
 import { SpeakButton } from './speech';
+import { Furigana } from './furigana';
+import type { Ruby } from '@nihon-go/shared';
 
 export interface PronounceTarget {
   /** Lo que se muestra: palabra con kanji o kana. */
   text: string;
   /** Lectura en kana (referencia para la evaluación). */
   reading: string;
+  /** Texto con furigana (oraciones). */
+  segments?: Ruby[];
+  /** Texto del audio pregrabado, si difiere de `reading` (p. ej. con el 。 final). */
+  audio?: string;
   romaji?: string;
   meaning?: string;
 }
@@ -18,11 +24,17 @@ export interface PronounceTarget {
  */
 @Component({
   selector: 'app-pronounce-card',
-  imports: [PronounceButton, SpeakButton],
+  imports: [PronounceButton, SpeakButton, Furigana],
   template: `
     @let t = target();
     <p class="text-center text-sm text-stone-500">Dilo en voz alta</p>
-    <p class="font-jp mt-2 text-center text-6xl">{{ t.text }}</p>
+    <p class="font-jp mt-2 text-center" [class]="t.text.length > 6 ? 'text-3xl' : 'text-6xl'">
+      @if (t.segments) {
+        <app-furigana [segments]="t.segments" />
+      } @else {
+        {{ t.text }}
+      }
+    </p>
     @if (t.meaning) {
       <p class="mt-1 text-center text-stone-600">{{ t.meaning }}</p>
     }
@@ -42,7 +54,7 @@ export interface PronounceTarget {
           @if (t.romaji) {
             <span class="text-sm text-stone-500">{{ t.romaji }}</span>
           }
-          <app-speak [text]="t.reading" />
+          <app-speak [text]="t.audio ?? t.reading" />
         </p>
         @if (!r.passed) {
           <p class="mt-1 text-sm text-stone-600">Escucha la pronunciación con el altavoz y vuelve a intentarlo, o continúa.</p>
