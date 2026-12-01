@@ -1,7 +1,7 @@
 import { Component, ElementRef, computed, effect, inject, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { checkGrammarTyped, isKana, type GrammarExercise, type GrammarSentence, type QuizMode } from '@nihon-go/shared';
+import { checkGrammarSentence, checkGrammarTyped, hasLatin, type GrammarExercise, type GrammarSentence, type QuizMode } from '@nihon-go/shared';
 import { Furigana } from '../study/furigana';
 import { faVolumeHigh } from '../study/icons';
 import { PronounceCard, type PronounceTarget } from '../study/pronounce-card';
@@ -86,7 +86,7 @@ const PROMPT: Record<GrammarExercise['kind'], string> = {
         @if (typed()) {
           <form class="mt-5" (ngSubmit)="checkTyped()">
             <label class="block text-sm font-medium" for="grammar-input">
-              {{ ex.kind === 'listen' ? 'Escribe lo que oíste en kana (teclado japonés)' : 'Escribe la respuesta en kana' }}
+              {{ ex.kind === 'listen' ? 'Escribe lo que oíste (teclado japonés, en kana o kanji)' : 'Escribe la respuesta en kana' }}
             </label>
             <input
               #answerInput
@@ -100,7 +100,7 @@ const PROMPT: Record<GrammarExercise['kind'], string> = {
               class="font-jp mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-xl"
             />
             @if (needsKana()) {
-              <p class="mt-1 text-xs text-red-700" role="alert">Escribe en kana con el teclado japonés, no en letras latinas.</p>
+              <p class="mt-1 text-xs text-red-700" role="alert">Escribe con el teclado japonés, no en letras latinas.</p>
             }
             @if (!checked()) {
               <button type="submit" class="btn-primary mt-3 w-full" [disabled]="!text.trim()">Comprobar</button>
@@ -230,12 +230,13 @@ export class GrammarExerciseCard {
 
   protected checkTyped() {
     if (this.checked() || !this.text.trim()) return;
-    if (!isKana(this.text.replace(/[\s、。？！?!]/g, ''))) {
+    if (hasLatin(this.text)) {
       this.needsKana.set(true);
       return;
     }
     this.needsKana.set(false);
-    this.finish(checkGrammarTyped(this.answer(), this.text));
+    const ex = this.exercise();
+    this.finish(ex.kind === 'listen' ? checkGrammarSentence(ex.sentence.segments, this.text) : checkGrammarTyped(this.answer(), this.text));
   }
 
   protected pick(i: number) {

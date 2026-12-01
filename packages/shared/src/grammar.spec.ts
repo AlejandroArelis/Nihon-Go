@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GRAMMAR_N5 } from './data/grammar.js';
-import { buildGrammarExercise, checkGrammarTyped, grammarIdFromKey, grammarKey, rubyKana, rubyText } from './grammar.js';
+import { buildGrammarExercise, checkGrammarSentence, checkGrammarTyped, hasLatin, grammarIdFromKey, grammarKey, rubyKana, rubyText } from './grammar.js';
 
 function seeded(seed = 1) {
   let s = seed;
@@ -70,5 +70,29 @@ describe('checkGrammarTyped', () => {
     expect(checkGrammarTyped('は', 'は')).toBe(true);
     expect(checkGrammarTyped('は', 'wa')).toBe(false);
     expect(rubyKana([{ text: '私', reading: 'わたし' }, { text: 'は' }])).toBe('わたしは');
+  });
+});
+
+describe('checkGrammarSentence', () => {
+  const segments = [{ text: 'これは' }, { text: '本', reading: 'ほん' }, { text: 'です。' }];
+  it('acepta kanji, kana o una mezcla (lo que deje el teclado japonés)', () => {
+    expect(checkGrammarSentence(segments, 'これは本です')).toBe(true);
+    expect(checkGrammarSentence(segments, 'これはほんです。')).toBe(true);
+    expect(checkGrammarSentence(segments, 'これは 本です')).toBe(true);
+  });
+  it('rechaza otra oración', () => {
+    expect(checkGrammarSentence(segments, 'これはほんだ')).toBe(false);
+    expect(checkGrammarSentence(segments, 'それは本です')).toBe(false);
+  });
+  it('todos los ejemplos valen escritos en kanji o en kana', () => {
+    for (const g of GRAMMAR_N5)
+      for (const e of g.examples) {
+        expect(checkGrammarSentence(e.segments, e.text)).toBe(true);
+        expect(checkGrammarSentence(e.segments, e.kana)).toBe(true);
+      }
+  });
+  it('detecta letras latinas', () => {
+    expect(hasLatin('kore')).toBe(true);
+    expect(hasLatin('これは本です')).toBe(false);
   });
 });
