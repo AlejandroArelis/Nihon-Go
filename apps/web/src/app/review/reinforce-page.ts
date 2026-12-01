@@ -82,7 +82,7 @@ const cardFor = (kind: ItemKind): CardKind => (kind === 'stroke' ? 'stroke' : QU
           </div>
           <p class="mt-4 text-sm font-medium">Dificultad</p>
           <div class="mt-1"><app-mode-picker /></div>
-          <button type="button" class="btn-primary mt-5 w-full" (click)="start()">Empezar</button>
+          <button type="button" class="btn-primary mt-5 w-full" (click)="start()" [disabled]="!study.canStart()">Empezar</button>
         </section>
       } @else if (current(); as item) {
         <div class="mb-3 flex items-center justify-between text-sm text-stone-500">

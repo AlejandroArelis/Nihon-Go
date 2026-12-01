@@ -117,3 +117,26 @@ describe('checkKanaTyped', () => {
     expect(checkKanaTyped(w, w.answer + 'x')).toBe(false);
   });
 });
+
+describe('dictado (modo difícil)', () => {
+  it('pide el kana o una palabra con kana conocidos, sin opciones', () => {
+    const rng = seeded(3);
+    const seen = new Set<string>();
+    for (let i = 0; i < 30; i++) {
+      const q = buildKanaQuestion('dictation', K('と'), KANA, KANA_WORDS, 'hard', () => true, rng);
+      expect(q.options).toEqual([]);
+      expect(q.audio).toBe(q.answer);
+      seen.add(q.word ? 'palabra' : 'kana');
+    }
+    expect(seen).toEqual(new Set(['palabra', 'kana']));
+  });
+
+  it('solo acepta el kana exacto (sin romaji ni el otro silabario)', () => {
+    const q = buildKanaQuestion('dictation', K('か'), KANA, KANA_WORDS, 'hard', () => false, seeded(1));
+    expect(q.answer).toBe('か');
+    expect(checkKanaTyped(q, 'か')).toBe(true);
+    expect(checkKanaTyped(q, ' か ')).toBe(true);
+    expect(checkKanaTyped(q, 'ka')).toBe(false);
+    expect(checkKanaTyped(q, 'カ')).toBe(false);
+  });
+});

@@ -99,8 +99,11 @@ function fill<T>(first: T[], rest: T[], n: number, key: (t: T) => string, exclud
 // Preguntas
 // ---------------------------------------------------------------------------
 
-/** reading: kana -> romaji. word: palabra -> romaji. sound: romaji/audio -> kana. */
-export type KanaQuizKind = 'reading' | 'word' | 'sound';
+/**
+ * reading: kana -> romaji. word: palabra -> romaji. sound: romaji/audio -> elegir el kana.
+ * dictation (modo difícil): oyes el kana o una palabra y lo escribes con teclado japonés.
+ */
+export type KanaQuizKind = 'reading' | 'word' | 'sound' | 'dictation';
 
 export interface KanaQuestion {
   kind: KanaQuizKind;
@@ -117,7 +120,12 @@ export interface KanaQuestion {
 }
 
 /** Tarjeta que evalúa cada tipo de pregunta. */
-export const KANA_QUIZ_CARD: Record<KanaQuizKind, CardKind> = { reading: 'reading', word: 'reading', sound: 'sound' };
+export const KANA_QUIZ_CARD: Record<KanaQuizKind, CardKind> = {
+  reading: 'reading',
+  word: 'reading',
+  sound: 'sound',
+  dictation: 'sound',
+};
 
 /** Palabras de ejemplo del kana en las que ya se conocen todos sus kana. */
 export function wordsFor(k: KanaInfo, words: KanaWord[], known: (character: string) => boolean): KanaWord[] {
@@ -136,6 +144,13 @@ export function buildKanaQuestion(
   const sameScript = all.filter((x) => x.script === k.script);
   const similar = similarTo(k, sameScript);
   const sameGroup = sameScript.filter((x) => x.group === k.group || (k.group !== 'combo' && x.group !== 'combo'));
+
+  if (kind === 'dictation') {
+    // La mitad de las veces, una palabra con kana ya conocidos (si hay); si no, el kana solo.
+    const candidates_ = wordsFor(k, words, known);
+    const word = candidates_.length && rng() < 0.5 ? pick(candidates_, rng) : undefined;
+    return { kind, kana: k, word, answer: word?.word ?? k.character, options: [], audio: word?.word ?? k.character };
+  }
 
   if (kind === 'sound') {
     const count = mode === 'easy' ? 4 : 8;
@@ -188,6 +203,10 @@ const normalizeRomaji = (s: string) => s.trim().toLowerCase().replace(/[\s'-]/g,
 
 /** Revisa una lectura tecleada (modo difícil). Acepta variantes: si/shi, tu/tsu, ja/jya, o kana. */
 export function checkKanaTyped(q: KanaQuestion, input: string): boolean {
+  if (q.kind === 'dictation') {
+    // Se escribe con teclado japonés y en el silabario correcto (katakana no vale por hiragana).
+    return input.replace(/\s/g, '') === q.answer;
+  }
   const given = normalizeRomaji(input);
   if (!given) return false;
   const accepted = q.kind === 'word' ? [q.answer] : [q.answer, ...q.kana.alternatives];

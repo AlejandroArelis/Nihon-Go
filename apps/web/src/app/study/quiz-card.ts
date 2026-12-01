@@ -1,11 +1,9 @@
 import { Component, ElementRef, afterNextRender, computed, effect, input, output, signal, viewChild } from '@angular/core';
-import { RomajiInfo } from './romaji-info';
 import { FormsModule } from '@angular/forms';
 import {
   checkTyped,
   isKana,
   isTyped,
-  romajiToHiragana,
   wordKana,
   type QuizMode,
   type QuizQuestion,
@@ -24,7 +22,7 @@ const PROMPT = {
  */
 @Component({
   selector: 'app-quiz-card',
-  imports: [FormsModule, SpeakButton, RomajiInfo],
+  imports: [FormsModule, SpeakButton],
   template: `
     @let q = question();
     <p class="text-center text-sm text-stone-500">{{ prompt[q.kind] }}</p>
@@ -63,10 +61,10 @@ const PROMPT = {
     @if (typed()) {
       <form class="mt-5" (ngSubmit)="check()">
         <label class="block text-sm font-medium" [attr.for]="'quiz-input'">
-          {{ q.kind === 'reading' ? 'Lectura (romaji o kana)' : 'Significado en español' }}
+          {{ q.kind === 'reading' ? 'Lectura en kana (teclado japonés)' : 'Significado en español' }}
         </label>
         @if (q.kind === 'reading') {
-          <app-romaji-info [compact]="true" />
+          <p class="mt-1 text-xs text-stone-500">Escribe con hiragana, p. ej. <span class="font-jp">ひと</span>. Para <span class="font-jp">っ</span> repite la consonante (<code>yottsu</code> → <span class="font-jp">よっつ</span>).</p>
         }
         <input
           #answerInput
@@ -80,8 +78,8 @@ const PROMPT = {
           class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-lg"
           [class.font-jp]="q.kind === 'reading'"
         />
-        @if (q.kind === 'reading' && preview()) {
-          <p class="font-jp mt-1 text-sm text-stone-500">→ {{ preview() }}</p>
+        @if (needsKana()) {
+          <p class="mt-1 text-xs text-red-700" role="alert">Escribe la lectura en kana con el teclado japonés, no en letras latinas.</p>
         }
         @if (!checked()) {
           <button type="submit" class="btn-primary mt-3 w-full" [disabled]="!text.trim()">Comprobar</button>
@@ -146,6 +144,8 @@ export class QuizCard {
   protected readonly chosen = signal<string | null>(null);
   protected readonly checked = signal(false);
   protected readonly correct = signal(false);
+  /** Se escribió una lectura con letras latinas. */
+  protected readonly needsKana = signal(false);
 
   private readonly answerInput = viewChild<ElementRef<HTMLInputElement>>('answerInput');
   private readonly continueButton = viewChild<ElementRef<HTMLButtonElement>>('continueButton');
@@ -159,6 +159,7 @@ export class QuizCard {
     effect(() => {
       this.question();
       this.text = '';
+      this.needsKana.set(false);
       this.chosen.set(null);
       this.checked.set(false);
       this.correct.set(false);
@@ -167,10 +168,6 @@ export class QuizCard {
     afterNextRender(() => this.answerInput()?.nativeElement.focus());
   }
 
-  protected preview(): string {
-    const t = this.text.trim();
-    return t && !isKana(t) ? romajiToHiragana(t) : '';
-  }
 
   protected choose(option: string) {
     if (this.checked()) return;
@@ -180,6 +177,12 @@ export class QuizCard {
 
   protected check() {
     if (this.checked() || !this.text.trim()) return;
+    // En difícil, la lectura se escribe en kana: el romaji no se califica, se pide corregir.
+    if (this.question().kind === 'reading' && !isKana(this.text.trim().replace(/\s/g, ''))) {
+      this.needsKana.set(true);
+      return;
+    }
+    this.needsKana.set(false);
     this.finish(checkTyped(this.question(), this.text));
   }
 

@@ -73,7 +73,7 @@ Debajo están las barras de avance **Estudiado** y **Dominado** de los 79 kanji.
 **Kanji.** La cuadrícula con los 79 kanji y su significado principal. Los que ya estudiaste
 llevan un **check verde** en la esquina. Toca cualquiera para abrir su ficha.
 
-> La primera vez que abres la app en un rato puede tardar **de 10 a 60 segundos** en cargar:
+> Mientras carga verás «Cargando…» arriba. La primera vez que abres la app en un rato puede tardar **de 10 a 60 segundos** en cargar:
 > el servidor y la base de datos de desarrollo se apagan solos cuando nadie los usa. Si sale
 > «La base de datos no está disponible…», espera un minuto e intenta de nuevo. Si sigue igual
 > todo el día, se agotó el límite gratuito del mes y la app vuelve el día 1.
@@ -211,10 +211,23 @@ Se elige al empezar el Repaso o el Refuerzo y se recuerda en ese dispositivo.
 
 | | Fácil | Difícil |
 | --- | --- | --- |
-| Lectura | Eliges entre 4 opciones | **Tecleas** la lectura en romaji (`hito`) o en kana (`ひと`); debajo ves cómo se convierte el romaji |
+| Lectura | Eliges entre 4 opciones | **Escribes** la lectura en kana con teclado japonés (`ひと`); el romaji no se acepta |
 | Significado | Eliges entre 4 opciones | **Tecleas** el significado en español |
 | Elige el kanji | 4 opciones | 8 opciones |
 | Trazo | Puedes tocar **Ver guía** (cuenta como fallo) | **Sin guía** |
+
+**Teclado japonés.** El modo difícil se responde en hiragana y katakana, así que al elegirlo
+la app pide activar el teclado japonés y escribir **あいう** como prueba; hasta entonces no se
+puede empezar. Trae instrucciones para Windows, Mac, Android e iPhone. Se recuerda en ese
+dispositivo (puedes repetir la prueba con «Volver a probar»). Trucos con teclado romaji:
+
+| Para escribir | Teclea |
+| --- | --- |
+| っ pequeña | La consonante doble: `tte` → って, `yottsu` → よっつ. Sola: `ltu` o `xtu` |
+| ゃ ゅ ょ pequeñas | `kya` → きゃ, o solas con `lya`, `xyu`… |
+| ん | `nn` |
+| ー (katakana) | La tecla `-` |
+| Katakana | Windows: `F7` antes de Enter. Mac: `Ctrl`+`K` |
 
 En el modo difícil, el significado no tiene que ser idéntico: se ignoran mayúsculas,
 acentos, artículos («un año» = «año») y lo que va entre paréntesis, y se tolera un error de
@@ -295,8 +308,8 @@ refuerzo. Te recomendamos empezar por hiragana, pero puedes estudiar katakana cu
 
 | Tarjeta | Fácil | Difícil |
 | --- | --- | --- |
-| **Lectura** | Ves el kana (o una palabra con kana que ya conoces) y eliges su romaji | Tecleas el romaji (`shi` o `si`, `tsu` o `tu`…) |
-| **Sonido** | Ves el romaji, oyes el sonido y eliges el kana entre 4 | Solo oyes el sonido y eliges entre 8 |
+| **Lectura** | Ves el kana (o una palabra con kana que ya conoces) y eliges su romaji | Igual, con opciones |
+| **Sonido / dictado** | Ves el romaji, oyes el sonido y eliges el kana entre 4 | **Dictado**: solo oyes el sonido (un kana o una palabra con kana que ya conoces) y lo **escribes** con teclado japonés en el silabario que toca |
 | **Trazo** | Dibujas el kana; puedes ver la guía (cuenta como fallo) | Sin guía |
 
   Las combinaciones (きゃ…) no tienen trazo propio: se escriben con き y un ゃ pequeño.
