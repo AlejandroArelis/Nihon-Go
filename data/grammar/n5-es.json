@@ -1,0 +1,230 @@
+{
+  "_nota": "Gramática N5 (piloto de 10 puntos). Notación: [漢字:かな] pone la lectura sobre el kanji. En 'fill', ＿ marca el hueco. Revisa explicaciones y traducciones aquí y corre npm run data:grammar.",
+  "points": [
+    {
+      "id": "wa-desu",
+      "title": "AはBです",
+      "meaning": "A es B",
+      "pattern": "［tema］は［sustantivo］です",
+      "explanation": [
+        "La oración más básica del japonés. は marca el tema: de qué se está hablando. です al final dice «es / soy / son» de forma cortés.",
+        "El tema va primero y lo que se dice de él va después: [私:わたし]は[学生:がくせい]です = «En cuanto a mí, (soy) estudiante»."
+      ],
+      "notes": [
+        "La partícula は se escribe con は pero se pronuncia «wa».",
+        "No hace falta repetir el sujeto si ya se sabe de quién se habla: [学生:がくせい]です = «(Soy) estudiante»."
+      ],
+      "examples": [
+        ["[私:わたし]は[学生:がくせい]です。", "Yo soy estudiante."],
+        ["[田中:たなか]さんは[先生:せんせい]です。", "Tanaka es profesor."],
+        ["これは[本:ほん]です。", "Esto es un libro."],
+        ["[今日:きょう]は[月曜日:げつようび]です。", "Hoy es lunes."],
+        ["[山田:やまだ]さんは[日本人:にほんじん]です。", "Yamada es japonés."]
+      ],
+      "exercises": [
+        { "type": "fill", "sentence": "[私:わたし]＿[学生:がくせい]です。", "answer": "は", "options": ["は", "を", "に", "で"], "translation": "Yo soy estudiante." },
+        { "type": "fill", "sentence": "これは[本:ほん]＿＿。", "answer": "です", "options": ["です", "ます", "か", "の"], "translation": "Esto es un libro." },
+        { "type": "order", "tokens": ["[田中:たなか]さん", "は", "[先生:せんせい]", "です"], "translation": "Tanaka es profesor." }
+      ]
+    },
+    {
+      "id": "ja-arimasen",
+      "title": "AはBじゃありません",
+      "meaning": "A no es B",
+      "pattern": "［tema］は［sustantivo］じゃありません",
+      "explanation": [
+        "Es la forma negativa de です. Se usa para decir que algo no es lo que se dice.",
+        "じゃありません es la forma más común al hablar; ではありません significa lo mismo y suena un poco más formal."
+      ],
+      "notes": ["También se oye じゃないです, más informal."],
+      "examples": [
+        ["[私:わたし]は[先生:せんせい]じゃありません。", "Yo no soy profesor."],
+        ["これは[水:みず]じゃありません。", "Esto no es agua."],
+        ["[今日:きょう]は[日曜日:にちようび]じゃありません。", "Hoy no es domingo."],
+        ["[山田:やまだ]さんは[学生:がくせい]ではありません。", "Yamada no es estudiante."]
+      ],
+      "exercises": [
+        { "type": "fill", "sentence": "これは[水:みず]＿＿ありません。", "answer": "じゃ", "options": ["じゃ", "は", "を", "か"], "translation": "Esto no es agua." },
+        { "type": "order", "tokens": ["[私:わたし]", "は", "[先生:せんせい]", "じゃありません"], "translation": "Yo no soy profesor." }
+      ]
+    },
+    {
+      "id": "ka",
+      "title": "～か",
+      "meaning": "Pregunta",
+      "pattern": "［oración］か",
+      "explanation": [
+        "Para hacer una pregunta basta con agregar か al final de la oración. No se usa signo de interrogación: el punto 。 es suficiente.",
+        "Con palabras interrogativas como [何:なん] (qué), だれ (quién) o どこ (dónde) también se termina con か."
+      ],
+      "notes": ["Al hablar, la voz sube al final, igual que en español."],
+      "examples": [
+        ["[学生:がくせい]ですか。", "¿Eres estudiante?"],
+        ["これは[何:なん]ですか。", "¿Qué es esto?"],
+        ["[田中:たなか]さんは[先生:せんせい]ですか。", "¿Tanaka es profesor?"],
+        ["あの[人:ひと]はだれですか。", "¿Quién es esa persona?"],
+        ["トイレはどこですか。", "¿Dónde está el baño?"]
+      ],
+      "exercises": [
+        { "type": "fill", "sentence": "これは[何:なん]です＿。", "answer": "か", "options": ["か", "は", "の", "を"], "translation": "¿Qué es esto?" },
+        { "type": "order", "tokens": ["トイレ", "は", "どこ", "ですか"], "translation": "¿Dónde está el baño?" }
+      ]
+    },
+    {
+      "id": "no",
+      "title": "AのB",
+      "meaning": "B de A (posesión y relación)",
+      "pattern": "［sustantivo］の［sustantivo］",
+      "explanation": [
+        "の une dos sustantivos: el primero describe o es dueño del segundo. Es como «de» en español, pero en orden inverso: [私:わたし]の[本:ほん] = «el libro de mí» → «mi libro».",
+        "También indica origen o tipo: [日本:にほん]の[車:くるま] = «carro de Japón», «carro japonés»."
+      ],
+      "notes": ["だれの = «de quién»: だれのかさですか = «¿De quién es el paraguas?»."],
+      "examples": [
+        ["[私:わたし]の[本:ほん]です。", "Es mi libro."],
+        ["[田中:たなか]さんの[車:くるま]です。", "Es el carro de Tanaka."],
+        ["[日本:にほん]の[車:くるま]です。", "Es un carro japonés."],
+        ["[友:とも]だちの[名前:なまえ]は[山田:やまだ]です。", "El nombre de mi amigo es Yamada."],
+        ["これはだれのかさですか。", "¿De quién es este paraguas?"]
+      ],
+      "exercises": [
+        { "type": "fill", "sentence": "これは[私:わたし]＿[本:ほん]です。", "answer": "の", "options": ["の", "は", "を", "に"], "translation": "Este es mi libro." },
+        { "type": "order", "tokens": ["これ", "は", "[田中:たなか]さん", "の", "[車:くるま]", "です"], "translation": "Este es el carro de Tanaka." }
+      ]
+    },
+    {
+      "id": "kore-sore-are",
+      "title": "これ・それ・あれ・どれ",
+      "meaning": "Esto, eso, aquello, ¿cuál?",
+      "pattern": "これ／それ／あれ は［sustantivo］です",
+      "explanation": [
+        "Indican cosas según la distancia: これ = esto (cerca de quien habla), それ = eso (cerca de quien escucha), あれ = aquello (lejos de los dos). どれ pregunta «¿cuál?».",
+        "Antes de un sustantivo se usan この、その、あの、どの: この[本:ほん] = «este libro»."
+      ],
+      "notes": ["これ・それ・あれ van solos; この・その・あの siempre llevan un sustantivo después."],
+      "examples": [
+        ["これは[水:みず]です。", "Esto es agua."],
+        ["それは[何:なん]ですか。", "¿Qué es eso?"],
+        ["あれは[山:やま]です。", "Aquello es una montaña."],
+        ["[私:わたし]のかばんはどれですか。", "¿Cuál es mi bolsa?"],
+        ["この[本:ほん]は[高:たか]いです。", "Este libro es caro."]
+      ],
+      "exercises": [
+        { "type": "fill", "sentence": "＿は[山:やま]です。", "answer": "あれ", "options": ["これ", "それ", "あれ", "どれ"], "hint": "La montaña está lejos de los dos.", "translation": "Aquello es una montaña." },
+        { "type": "fill", "sentence": "＿[本:ほん]は[高:たか]いです。", "answer": "この", "options": ["この", "これ", "その", "どの"], "hint": "Tengo el libro en mi mano.", "translation": "Este libro es caro." },
+        { "type": "order", "tokens": ["それ", "は", "[何:なん]", "ですか"], "translation": "¿Qué es eso?" }
+      ]
+    },
+    {
+      "id": "o",
+      "title": "［objeto］を［verbo］ます",
+      "meaning": "Objeto directo",
+      "pattern": "［objeto］を［verbo］ます",
+      "explanation": [
+        "を marca el objeto: lo que recibe la acción del verbo. [水:みず]を[飲:の]みます = «tomo agua».",
+        "El verbo va siempre al final. La forma ～ます es la forma cortés del presente y del futuro: [飲:の]みます = «tomo» o «voy a tomar»."
+      ],
+      "notes": ["を se pronuncia «o»; solo se usa como partícula."],
+      "examples": [
+        ["[水:みず]を[飲:の]みます。", "Tomo agua."],
+        ["パンを[食:た]べます。", "Como pan."],
+        ["[本:ほん]を[読:よ]みます。", "Leo un libro."],
+        ["[日本語:にほんご]を[話:はな]します。", "Hablo japonés."],
+        ["テレビを[見:み]ます。", "Veo la tele."]
+      ],
+      "exercises": [
+        { "type": "fill", "sentence": "パン＿[食:た]べます。", "answer": "を", "options": ["を", "は", "に", "で"], "translation": "Como pan." },
+        { "type": "order", "tokens": ["[日本語:にほんご]", "を", "[話:はな]します"], "translation": "Hablo japonés." }
+      ]
+    },
+    {
+      "id": "ni-he",
+      "title": "［lugar］に／へ［verbo de movimiento］・［hora］に",
+      "meaning": "Destino y momento",
+      "pattern": "［lugar］に／へ　行きます・来ます・帰ります",
+      "explanation": [
+        "Con verbos de movimiento (ir, venir, regresar), に o へ marcan el destino: [学校:がっこう]に[行:い]きます = «voy a la escuela». へ se pronuncia «e» y significa lo mismo.",
+        "に también marca un momento exacto: [七時:しちじ]に = «a las siete», [日曜日:にちようび]に = «el domingo»."
+      ],
+      "notes": ["Con palabras relativas como [今日:きょう] (hoy) o [明日:あした] (mañana) no se usa に."],
+      "examples": [
+        ["[学校:がっこう]に[行:い]きます。", "Voy a la escuela."],
+        ["[日本:にほん]へ[行:い]きます。", "Voy a Japón."],
+        ["[七時:しちじ]におきます。", "Me levanto a las siete."],
+        ["[日曜日:にちようび]に[友:とも]だちに[会:あ]います。", "El domingo veo a un amigo."],
+        ["うちに[帰:かえ]ります。", "Regreso a casa."]
+      ],
+      "exercises": [
+        { "type": "fill", "sentence": "[学校:がっこう]＿[行:い]きます。", "answer": "に", "options": ["に", "を", "で", "の"], "translation": "Voy a la escuela." },
+        { "type": "fill", "sentence": "[七時:しちじ]＿おきます。", "answer": "に", "options": ["に", "を", "で", "は"], "translation": "Me levanto a las siete." },
+        { "type": "order", "tokens": ["うち", "に", "[帰:かえ]ります"], "translation": "Regreso a casa." }
+      ]
+    },
+    {
+      "id": "de",
+      "title": "［lugar／medio］で",
+      "meaning": "Dónde ocurre algo y con qué",
+      "pattern": "［lugar］で［acción］ます・［medio］で",
+      "explanation": [
+        "で marca el lugar donde se hace una acción: [家:いえ]でテレビを[見:み]ます = «veo la tele en casa».",
+        "También marca el medio o instrumento: バスで = «en autobús», [日本語:にほんご]で = «en japonés»."
+      ],
+      "notes": ["Compara: [学校:がっこう]に[行:い]きます (destino) / [学校:がっこう]で[勉強:べんきょう]します (lugar de la acción)."],
+      "examples": [
+        ["[図書館:としょかん]で[本:ほん]を[読:よ]みます。", "Leo libros en la biblioteca."],
+        ["[家:いえ]でテレビを[見:み]ます。", "Veo la tele en casa."],
+        ["バスで[学校:がっこう]に[行:い]きます。", "Voy a la escuela en autobús."],
+        ["[日本語:にほんご]で[話:はな]します。", "Hablo en japonés."],
+        ["レストランで[食:た]べます。", "Como en un restaurante."]
+      ],
+      "exercises": [
+        { "type": "fill", "sentence": "レストラン＿[食:た]べます。", "answer": "で", "options": ["で", "に", "を", "は"], "translation": "Como en un restaurante." },
+        { "type": "fill", "sentence": "バス＿[学校:がっこう]に[行:い]きます。", "answer": "で", "options": ["で", "に", "を", "の"], "translation": "Voy a la escuela en autobús." },
+        { "type": "order", "tokens": ["[家:いえ]", "で", "テレビ", "を", "[見:み]ます"], "translation": "Veo la tele en casa." }
+      ]
+    },
+    {
+      "id": "mashita",
+      "title": "～ました・～ませんでした",
+      "meaning": "Pasado cortés",
+      "pattern": "［verbo］ます → ました（afirmativo）・ませんでした（negativo）",
+      "explanation": [
+        "Para hablar del pasado se cambia ～ます por ～ました: [見:み]ます (veo) → [見:み]ました (vi).",
+        "Para el pasado negativo, ～ませんでした: [食:た]べませんでした = «no comí»."
+      ],
+      "notes": ["Presente negativo: ～ません ([飲:の]みません = «no tomo»)."],
+      "examples": [
+        ["[昨日:きのう]、[映画:えいが]を[見:み]ました。", "Ayer vi una película."],
+        ["[朝:あさ]ごはんを[食:た]べませんでした。", "No desayuné."],
+        ["[先週:せんしゅう]、[京都:きょうと]に[行:い]きました。", "La semana pasada fui a Kioto."],
+        ["[昨日:きのう]は[勉強:べんきょう]しませんでした。", "Ayer no estudié."]
+      ],
+      "exercises": [
+        { "type": "fill", "sentence": "[昨日:きのう]、テレビを[見:み]＿＿。", "answer": "ました", "options": ["ました", "ます", "ません", "ませんでした"], "hint": "Pasado afirmativo.", "translation": "Ayer vi la tele." },
+        { "type": "fill", "sentence": "[朝:あさ]ごはんを[食:た]べ＿＿。", "answer": "ませんでした", "options": ["ませんでした", "ました", "ません", "ます"], "hint": "Pasado negativo.", "translation": "No desayuné." },
+        { "type": "order", "tokens": ["[昨日:きのう]", "[映画:えいが]", "を", "[見:み]ました"], "translation": "Ayer vi una película." }
+      ]
+    },
+    {
+      "id": "tai",
+      "title": "～たいです",
+      "meaning": "Querer hacer algo",
+      "pattern": "［verbo sin ます］＋たいです",
+      "explanation": [
+        "Para decir que quieres hacer algo, quita ます al verbo y agrega たいです: [行:い]きます → [行:い]きたいです = «quiero ir».",
+        "Negativo: ～たくないです ([行:い]きたくないです = «no quiero ir»). Para preguntar: ～たいですか."
+      ],
+      "notes": ["Con ～たい, el objeto puede marcarse con を o con が: [水:みず]が[飲:の]みたいです."],
+      "examples": [
+        ["[日本:にほん]に[行:い]きたいです。", "Quiero ir a Japón."],
+        ["[水:みず]が[飲:の]みたいです。", "Quiero tomar agua."],
+        ["[何:なに]を[食:た]べたいですか。", "¿Qué quieres comer?"],
+        ["[今日:きょう]は[何:なに]もしたくないです。", "Hoy no quiero hacer nada."]
+      ],
+      "exercises": [
+        { "type": "fill", "sentence": "[日本:にほん]に[行:い]き＿＿です。", "answer": "たい", "options": ["たい", "ます", "ました", "ない"], "translation": "Quiero ir a Japón." },
+        { "type": "order", "tokens": ["[何:なに]", "を", "[食:た]べたい", "ですか"], "translation": "¿Qué quieres comer?" }
+      ]
+    }
+  ]
+}

@@ -14,7 +14,8 @@
     "test": "npm run build -w @nihon-go/shared && npm test -w @nihon-go/shared && npm test -w api && npm test -w web -- --watch=false",
     "data:n5": "node data/scripts/build-n5.mjs",
     "data:kana": "node data/scripts/build-kana.mjs",
-    "data:audio": "node data/scripts/build-audio.mjs"
+    "data:audio": "node data/scripts/build-audio.mjs",
+    "data:grammar": "node data/scripts/build-grammar.mjs"
   },
   "engines": {
     "node": ">=22.22.3"

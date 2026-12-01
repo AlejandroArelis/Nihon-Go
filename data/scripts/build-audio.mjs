@@ -2,7 +2,8 @@
 // Genera con Azure TTS (voz ja-JP-NanamiNeural) los MP3 que reproduce la web:
 //   - cada kana (あ, きゃ, ア...),
 //   - cada palabra de ejemplo de kana (data/kana/palabras-es.json),
-//   - la lectura en kana de cada ejemplo de kanji (ひとつ, いちがつ...).
+//   - la lectura en kana de cada ejemplo de kanji (ひとつ, いちがつ...),
+//   - cada oración de gramática (ejemplos y ejercicios, en kana).
 // Se guardan en apps/web/public/audio/<código>.mp3 (ver audioFileName en @nihon-go/shared).
 // Solo genera los que faltan, así que se puede volver a correr tras editar los datos.
 //
@@ -20,6 +21,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const outDir = join(root, 'apps', 'web', 'public', 'audio');
 const { N5_KANJI, wordKana, audioFileName } = await import(new URL('../../packages/shared/dist/index.js', import.meta.url));
 const { KANA, KANA_WORDS } = await import(new URL('../../packages/shared/dist/data/kana.js', import.meta.url));
+const { GRAMMAR_N5 } = await import(new URL('../../packages/shared/dist/data/grammar.js', import.meta.url));
 
 function loadEnv() {
   const file = join(root, 'apps', 'api', '.env');
@@ -44,6 +46,7 @@ const texts = [
     ...KANA.map((k) => k.character),
     ...KANA_WORDS.map((w) => w.word),
     ...N5_KANJI.flatMap((k) => k.examples.map((e) => wordKana(e))),
+    ...GRAMMAR_N5.flatMap((g) => [...g.examples.map((e) => e.kana), ...g.exercises.map((x) => x.full.kana)]),
   ]),
 ];
 

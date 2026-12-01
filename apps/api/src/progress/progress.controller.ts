@@ -1,11 +1,12 @@
 import { Body, Controller, Delete, Get, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
 import { ALL_CARD_KINDS, N5_KANJI, type ProgressResponse } from '@nihon-go/shared';
 import { KANA } from '@nihon-go/shared/kana-data';
+import { GRAMMAR_N5 } from '@nihon-go/shared/grammar-data';
 import { AuthGuard, type AuthedRequest } from '../auth/auth.guard.js';
 import { parseCard, parseList, parseLog } from './progress-input.js';
 import { ProgressService } from './progress.service.js';
 
-const MAX_CARDS = (N5_KANJI.length + KANA.length) * ALL_CARD_KINDS.length;
+const MAX_CARDS = (N5_KANJI.length + KANA.length + GRAMMAR_N5.length) * ALL_CARD_KINDS.length;
 const MAX_LOGS = 2000;
 
 @Controller('progress')
