@@ -61,7 +61,7 @@ const REQUEUE_MS = 15 * 60 * 1000;
               } @else if (item.kind === 'stroke') {
                 <app-stroke-card [kanji]="strokeTarget()!" [mode]="study.mode()" [isNew]="item.isNew" prompt="Dibuja el kana que se lee" (done)="rateStroke($event)" />
               } @else if (question(); as q) {
-                <app-kana-quiz-card [question]="q" [mode]="study.mode()" (answered)="rate($event ? 3 : 1)" />
+                <app-kana-quiz-card [question]="q" [mode]="study.mode()" (answered)="rate($event.rating, $event.score)" />
               }
             }
           }

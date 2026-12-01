@@ -5,6 +5,7 @@
  */
 import type { CardKind } from './kanji.js';
 import { pick, shuffle, type QuizMode, type Rng } from './quiz.js';
+import { scoreDictation, type DictationScore } from './dictation.js';
 
 /** Fragmento de texto; si trae `reading`, se muestra como furigana sobre `text`. */
 export interface Ruby {
@@ -162,3 +163,16 @@ export const hasLatin = (s: string) => /[A-Za-zＡ-Ｚａ-ｚ]/.test(s);
 export const rubyText = (r: Ruby[]) => r.map((s) => s.text).join('');
 /** Lectura en kana de una lista de fragmentos. */
 export const rubyKana = (r: Ruby[]) => r.map((s) => s.reading ?? s.text).join('');
+
+/**
+ * Puntaje del dictado de una oración: pasa a kana lo escrito en kanji (según la furigana de la
+ * oración) y compara letra por letra con la lectura, sin puntuación.
+ */
+export function scoreGrammarDictation(sentence: GrammarSentence, input: string): DictationScore {
+  const expected = normalizeJapanese(sentence.kana);
+  if (checkGrammarSentence(sentence.segments, input)) return scoreDictation(expected, expected);
+  let given = normalizeJapanese(input);
+  const withReading = sentence.segments.filter((s) => s.reading).sort((x, y) => y.text.length - x.text.length);
+  for (const s of withReading) given = given.split(normalizeJapanese(s.text)).join(normalizeJapanese(s.reading!));
+  return scoreDictation(expected, given);
+}

@@ -93,7 +93,7 @@ const cardFor = (kind: ItemKind): CardKind | null => (kind === 'pronounce' ? nul
                 <app-pronounce-card [target]="t" (done)="$event === null ? skip() : result($event)" />
               }
             } @else if (question(); as q) {
-              <app-kana-quiz-card [question]="q" [mode]="study.mode()" (answered)="result($event)" />
+              <app-kana-quiz-card [question]="q" [mode]="study.mode()" (answered)="result($event.correct)" />
             }
           }
         </section>

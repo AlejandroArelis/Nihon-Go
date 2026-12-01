@@ -1,7 +1,17 @@
 import { Component, ElementRef, afterNextRender, computed, effect, inject, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { checkKanaTyped, isKana, type KanaQuestion, type QuizMode } from '@nihon-go/shared';
+import {
+  DICTATION_PASS,
+  checkKanaTyped,
+  dictationRating,
+  isKana,
+  scoreDictation,
+  type DictationScore,
+  type KanaQuestion,
+  type QuizMode,
+} from '@nihon-go/shared';
+import { DictationMarks, answerFrom, feedbackClass, feedbackTitle, type QuizAnswer } from '../study/dictation-marks';
 import { faVolumeHigh } from '../study/icons';
 import { AudioPlayer, SpeakButton, canSpeak } from '../study/speech';
 import { SCRIPT_LABEL } from './kana-data';
@@ -15,7 +25,7 @@ import { SCRIPT_LABEL } from './kana-data';
  */
 @Component({
   selector: 'app-kana-quiz-card',
-  imports: [FormsModule, SpeakButton, FaIconComponent],
+  imports: [FormsModule, SpeakButton, FaIconComponent, DictationMarks],
   template: `
     @let q = question();
     <p class="text-center text-sm text-stone-500">{{ promptText() }}</p>
@@ -100,14 +110,19 @@ import { SCRIPT_LABEL } from './kana-data';
       </div>
     }
 
-    @if (checked()) {
-      <div class="mt-5 rounded-xl p-4" [class]="correct() ? 'bg-emerald-50' : 'bg-red-50'" role="status">
-        <p class="font-bold" [class]="correct() ? 'text-emerald-700' : 'text-red-700'">
-          {{ correct() ? '¡Correcto!' : 'No es correcto' }}
-          @if (!correct()) {
+    @if (result(); as r) {
+      <div class="mt-5 rounded-xl p-4" [class]="feedbackClass(r).box" role="status">
+        <p class="font-bold" [class]="feedbackClass(r).title">
+          {{ feedbackTitle(r) }}
+          @if (r.rating < 3) {
             <span class="font-normal">· la respuesta es <span [class.font-jp]="q.kind === 'sound' || q.kind === 'dictation'">{{ q.answer }}</span></span>
           }
         </p>
+        @if (dictation(); as d) {
+          @if (d.score < 100 && d.marks.length > 1) {
+            <app-dictation-marks [result]="d" />
+          }
+        }
         <p class="mt-2 flex items-center gap-2">
           <span class="font-jp text-2xl">{{ q.word?.word ?? q.kana.character }}</span>
           <span class="text-stone-600">{{ q.word?.romaji ?? q.kana.romaji }}</span>
@@ -117,7 +132,7 @@ import { SCRIPT_LABEL } from './kana-data';
           <p class="text-stone-700">{{ q.word.meaning }}</p>
         }
       </div>
-      <button #continueButton type="button" class="btn-primary mt-4 w-full" (click)="answered.emit(correct())">Continuar</button>
+      <button #continueButton type="button" class="btn-primary mt-4 w-full" (click)="answered.emit(r)">Continuar</button>
     }
   `,
 })
@@ -125,7 +140,7 @@ export class KanaQuizCard {
   protected readonly speaker = faVolumeHigh;
   readonly question = input.required<KanaQuestion>();
   readonly mode = input<QuizMode>('easy');
-  readonly answered = output<boolean>();
+  readonly answered = output<QuizAnswer>();
 
   protected readonly speakAvailable = canSpeak();
   private readonly player = inject(AudioPlayer);
@@ -134,7 +149,11 @@ export class KanaQuizCard {
   protected text = '';
   protected readonly chosen = signal<string | null>(null);
   protected readonly checked = signal(false);
-  protected readonly correct = signal(false);
+  protected readonly result = signal<QuizAnswer | null>(null);
+  /** Puntaje por letras del dictado de una palabra. */
+  protected readonly dictation = signal<DictationScore | null>(null);
+  protected readonly feedbackTitle = feedbackTitle;
+  protected readonly feedbackClass = feedbackClass;
   protected readonly needsKana = signal(false);
 
   private readonly answerInput = viewChild<ElementRef<HTMLInputElement>>('answerInput');
@@ -157,7 +176,8 @@ export class KanaQuizCard {
       this.needsKana.set(false);
       this.chosen.set(null);
       this.checked.set(false);
-      this.correct.set(false);
+      this.result.set(null);
+      this.dictation.set(null);
       setTimeout(() => {
         this.answerInput()?.nativeElement.focus();
         if (q.kind === 'sound' || q.kind === 'dictation') this.play();
@@ -173,7 +193,7 @@ export class KanaQuizCard {
   protected choose(option: string) {
     if (this.checked()) return;
     this.chosen.set(option);
-    this.finish(option === this.question().answer);
+    this.finish(answerFrom(option === this.question().answer));
   }
 
   protected check() {
@@ -183,7 +203,15 @@ export class KanaQuizCard {
       return;
     }
     this.needsKana.set(false);
-    this.finish(checkKanaTyped(this.question(), this.text));
+    const q = this.question();
+    if (q.kind === 'dictation') {
+      // Se puntúa por letras (en el silabario correcto): 100% = Bien, >=80% = Difícil.
+      const d = scoreDictation(q.answer, this.text.replace(/\s/g, ''));
+      this.dictation.set(d);
+      this.finish({ correct: d.score >= DICTATION_PASS, rating: dictationRating(d.score), score: d.score });
+      return;
+    }
+    this.finish(answerFrom(checkKanaTyped(q, this.text)));
   }
 
   protected optionClass(o: string): string {
@@ -193,8 +221,8 @@ export class KanaQuizCard {
     return 'border-stone-200 bg-white text-stone-400';
   }
 
-  private finish(ok: boolean) {
-    this.correct.set(ok);
+  private finish(answer: QuizAnswer) {
+    this.result.set(answer);
     this.checked.set(true);
     setTimeout(() => this.continueButton()?.nativeElement.focus());
   }

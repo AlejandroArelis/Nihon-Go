@@ -7,4 +7,5 @@ export * from './audio.js';
 export * from './quiz.js';
 export * from './kana-quiz.js';
 export * from './grammar.js';
+export * from './dictation.js';
 export * from './data/n5.js';

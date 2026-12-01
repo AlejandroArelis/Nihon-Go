@@ -17,6 +17,7 @@ import { ModePicker, StudyMode } from '../study/study-mode';
 import { GrammarExerciseCard } from './grammar-exercise-card';
 import { GRAMMAR_BY_ID, GRAMMAR_N5, GRAMMAR_ORDER, NEW_GRAMMAR_PER_DAY, grammarKinds } from './grammar-data';
 import { GrammarLesson } from './grammar-lesson';
+import { answerFrom, type QuizAnswer } from '../study/dictation-marks';
 
 const REQUEUE_MS = 15 * 60 * 1000;
 
@@ -56,7 +57,7 @@ const REQUEUE_MS = 15 * 60 * 1000;
               <app-grammar-lesson [point]="point()!" [pronounce]="false" />
               <button type="button" class="btn-primary mt-5 w-full" (click)="markIntroduced(item.kanji)">Entendido, practícalo</button>
             } @else if (exercise(); as ex) {
-              <app-grammar-exercise-card [exercise]="ex" [mode]="study.mode()" (answered)="rate($event === true)" />
+              <app-grammar-exercise-card [exercise]="ex" [mode]="study.mode()" (answered)="rate($event ?? answerFrom(false))" />
             }
           }
         </section>
@@ -102,6 +103,8 @@ export class GrammarReviewPage {
   protected readonly attempt = signal(0);
   private readonly seen = new Set<string>();
 
+  protected readonly answerFrom = answerFrom;
+
   protected readonly needsIntro = computed(() => {
     const item = this.current();
     return !!item && item.isNew && !this.introduced().has(item.kanji);
@@ -118,19 +121,19 @@ export class GrammarReviewPage {
     this.attempt.update((n) => n + 1);
   }
 
-  protected rate(correct: boolean) {
+  protected rate(answer: QuizAnswer) {
     const item = this.current();
     if (!item) return;
     const now = new Date();
     const key = cardKey(item.kanji, item.kind);
     if (!this.seen.has(key)) {
       this.seen.add(key);
-      if (correct) this.correctCount.update((n) => n + 1);
+      if (answer.rating >= 3) this.correctCount.update((n) => n + 1);
     }
-    const rating = correct ? 3 : 1;
+    const rating = answer.rating;
     const card = this.store.cards()[key] ?? newCard(item.kanji, item.kind, now);
     const next = reviewCard(card, rating, now);
-    this.store.save(next, { kanji: item.kanji, kind: item.kind, rating, reviewedAt: now.toISOString() });
+    this.store.save(next, { kanji: item.kanji, kind: item.kind, rating, score: answer.score, reviewedAt: now.toISOString() });
     const rest = this.items().slice(1);
     const again = new Date(next.due).getTime() - now.getTime() < REQUEUE_MS;
     this.queue.set(again ? [...rest, { ...item, isNew: false }] : rest);

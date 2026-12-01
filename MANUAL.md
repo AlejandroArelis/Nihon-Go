@@ -355,9 +355,14 @@ tiene 10: は〜です, じゃありません, か, の, これ/それ/あれ, �
 | **Completar** | Eliges la partícula o palabra que falta entre opciones | La **escribes** en kana con teclado japonés |
 | **Ordenar** | Tocas las fichas en el orden correcto | Igual |
 | **Traducir** | Ves la oración (con 🔊) y eliges su traducción | Igual |
-| **Escuchar** | Oyes la oración y eliges su traducción | **Dictado**: la escribes en kana |
+| **Escuchar** | Oyes la oración y eliges su traducción | **Dictado**: la escribes con teclado japonés (en kana o kanji) |
 | **Pronunciar** | Dices la oración en voz alta (solo en Refuerzo y en la ficha; se puede saltar) | Igual |
 
+- **Dictados con puntaje:** en los dictados (de gramática y de palabras de kana) se cuentan las
+  letras bien escritas y se marcan en rojo las que fallaste. **100%** cuenta como **Bien**, de
+  **80% a 99%** es **¡Casi!** (cuenta como **Difícil**: aprobado, pero vuelve antes) y menos de
+  **80%** es **Otra vez**. Lo escrito en kanji se compara con su lectura: 学生 vale lo mismo que
+  がくせい.
 - **Refuerzo de gramática:** 10, 20 o 30 ejercicios al azar de los puntos que ya estudiaste.
   Un fallo devuelve el punto al repaso de hoy y el ejercicio se repite al final.
 
