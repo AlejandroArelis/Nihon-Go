@@ -1,4 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { PronounceButton } from '../study/pronounce-button';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { ProgressStore } from '../review/progress-store';
 import { faArrowLeft, faPen, faPlay } from '../study/icons';
@@ -19,7 +20,7 @@ function romajiParts(romaji: string) {
 
 @Component({
   selector: 'app-kanji-detail',
-  imports: [RouterLink, StrokeOrder, SpeakButton, FaIconComponent],
+  imports: [RouterLink, StrokeOrder, SpeakButton, FaIconComponent, PronounceButton],
   template: `
     <a routerLink="/n5" class="inline-flex items-center gap-1 text-sm text-stone-500 hover:text-shu-600"><fa-icon [icon]="icons.back" /> JLPT N5</a>
     @if (kanji.value(); as k) {
@@ -58,6 +59,7 @@ function romajiParts(romaji: string) {
               <span class="flex items-center gap-1">
                 <span class="font-jp text-2xl">{{ e.word }}</span>
                 <app-speak [text]="e.kana" />
+                <app-pronounce [reading]="e.kana" [compact]="true" />
               </span>
               <span class="rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-600">
                 {{ e.readingType === 'on' ? "on'yomi" : "kun'yomi" }}

@@ -20,6 +20,7 @@
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@nihon-go/shared": "*",
+    "microsoft-cognitiveservices-speech-sdk": "^1.53.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

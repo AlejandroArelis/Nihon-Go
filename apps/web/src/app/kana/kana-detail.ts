@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
+import { PronounceButton } from '../study/pronounce-button';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { scoreKanji, type Point } from '@nihon-go/shared';
@@ -13,7 +14,7 @@ import { KANA_BY_CHAR, KANA_WORDS, SCRIPT_LABEL, isStudied } from './kana-data';
 /** /kana/:character: el kana, su sonido, orden de trazos, práctica y palabras de ejemplo. */
 @Component({
   selector: 'app-kana-detail',
-  imports: [RouterLink, FaIconComponent, StrokeOrder, StrokeAnimation, DrawingPad, SpeakButton],
+  imports: [RouterLink, FaIconComponent, StrokeOrder, StrokeAnimation, DrawingPad, SpeakButton, PronounceButton],
   template: `
     <a [routerLink]="backLink()" class="inline-flex items-center gap-1 text-sm text-stone-500 hover:text-shu-600">
       <fa-icon [icon]="back" /> {{ backLabel() }}
@@ -30,6 +31,7 @@ import { KANA_BY_CHAR, KANA_WORDS, SCRIPT_LABEL, isStudied } from './kana-data';
             }
           </p>
           <app-speak [text]="k.character" />
+          <div class="mt-2"><app-pronounce [reading]="k.character" /></div>
         </div>
       </section>
       @if (!studied()) {
@@ -81,6 +83,7 @@ import { KANA_BY_CHAR, KANA_WORDS, SCRIPT_LABEL, isStudied } from './kana-data';
           @for (w of words(); track w.word) {
             <li class="flex items-center gap-2 rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
               <app-speak [text]="w.word" />
+              <app-pronounce [reading]="w.word" [compact]="true" />
               <span class="font-jp text-2xl">{{ w.word }}</span>
               <span class="text-stone-600">{{ w.romaji }}</span>
               <span class="ml-auto text-right text-sm">{{ w.meaning }}</span>

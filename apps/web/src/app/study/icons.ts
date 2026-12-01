@@ -9,6 +9,7 @@ export {
   faCircleInfo,
   faDumbbell,
   faKeyboard,
+  faMicrophone,
   faPen,
   faPlay,
   faRotateRight,

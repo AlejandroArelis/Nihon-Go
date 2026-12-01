@@ -14,15 +14,18 @@ import {
   type CardKind,
   type QuizKind,
   type QuizQuestion,
+  wordKana,
 } from '@nihon-go/shared';
 import { catchError, of } from 'rxjs';
 import { KanjiApi } from '../kanji/kanji-api';
 import { QuizCard } from '../study/quiz-card';
+import { PronounceCard, type PronounceTarget } from '../study/pronounce-card';
+import { canRecord } from '../study/pronunciation';
 import { StrokeCard, type StrokeResult } from '../study/stroke-card';
 import { ModePicker, StudyMode } from '../study/study-mode';
 import { ProgressStore } from './progress-store';
 
-type ItemKind = QuizKind | 'stroke';
+type ItemKind = QuizKind | 'stroke' | 'pronounce';
 
 interface Item {
   kanji: string;
@@ -36,11 +39,13 @@ const KIND_LABEL: Record<ItemKind, string> = {
   meaning: 'Significado',
   kanji: 'Elige el kanji',
   stroke: 'Trazo',
+  pronounce: 'Pronunciación',
 };
 
 const SIZES = [10, 20, 30];
 
-const cardFor = (kind: ItemKind): CardKind => (kind === 'stroke' ? 'stroke' : QUIZ_CARD[kind]);
+/** Tarjeta de repaso de cada pregunta (la pronunciación no tiene tarjeta propia). */
+const cardFor = (kind: ItemKind): CardKind | null => (kind === 'pronounce' ? null : kind === 'stroke' ? 'stroke' : QUIZ_CARD[kind]);
 
 /**
  * Refuerzo: preguntas al azar de kanji ya aprendidos, les toque repaso o no.
@@ -49,7 +54,7 @@ const cardFor = (kind: ItemKind): CardKind => (kind === 'stroke' ? 'stroke' : QU
  */
 @Component({
   selector: 'app-reinforce-page',
-  imports: [RouterLink, QuizCard, StrokeCard, ModePicker, FaIconComponent],
+  imports: [RouterLink, QuizCard, StrokeCard, PronounceCard, ModePicker, FaIconComponent],
   template: `
     <div class="mx-auto max-w-md">
       @if (quizData() === undefined) {
@@ -107,6 +112,10 @@ const cardFor = (kind: ItemKind): CardKind => (kind === 'stroke' ? 'stroke' : QU
               } @else {
                 <p class="text-stone-500">Cargando…</p>
               }
+            } @else if (item.kind === 'pronounce') {
+              @if (pronounceTarget(); as t) {
+                <app-pronounce-card [target]="t" (done)="$event === null ? skip() : result($event)" />
+              }
             } @else if (question(); as q) {
               <app-quiz-card [question]="q" [mode]="study.mode()" (answered)="result($event)" />
             }
@@ -153,6 +162,8 @@ export class ReinforcePage {
   protected readonly queue = signal<Item[]>([]);
   protected readonly current = computed(() => this.queue()[0] ?? null);
   protected readonly question = signal<QuizQuestion | null>(null);
+  /** Palabra que hay que pronunciar (pregunta de pronunciación). */
+  protected readonly pronounceTarget = signal<PronounceTarget | null>(null);
   /** Cambia con cada pregunta para recrear la tarjeta. */
   protected readonly attempt = signal(0);
   protected readonly answered = signal(0);
@@ -175,6 +186,7 @@ export class ReinforcePage {
       const k = pick(learned);
       const kinds: ItemKind[] = ['reading', 'meaning', 'kanji'];
       if (cards[cardKey(k.character, 'stroke')]) kinds.push('stroke');
+      if (canRecord()) kinds.push('pronounce');
       const kind = pick(kinds);
       const key = `${k.character}:${kind}`;
       // Evita repetir la misma pregunta salvo que haya pocos kanji aprendidos.
@@ -209,9 +221,19 @@ export class ReinforcePage {
     this.prepare();
   }
 
+  /** Saltar (por ejemplo, sin poder hablar): no cuenta como acierto ni como fallo. */
+  protected skip() {
+    const item = this.current();
+    if (!item) return;
+    if (!item.retry) this.answered.update((n) => n + 1);
+    this.queue.set(this.queue().slice(1));
+    this.prepare();
+  }
+
   /** Marca la tarjeta como olvidada (una vez por ronda) para que vuelva al repaso de hoy. */
   private sendToReview(item: Item) {
     const kind = cardFor(item.kind);
+    if (!kind) return;
     const key = cardKey(item.kanji, kind);
     if (this.sentToReview.has(key)) return;
     this.sentToReview.add(key);
@@ -227,6 +249,13 @@ export class ReinforcePage {
     const item = this.current();
     const data = this.quizData() ?? [];
     const k = item && item.kind !== 'stroke' ? data.find((d) => d.character === item.kanji) : undefined;
+    if (item?.kind === 'pronounce') {
+      // Una palabra de ejemplo del kanji, evaluada contra su lectura en kana.
+      const e = k ? pick(k.examples) : undefined;
+      this.pronounceTarget.set(e ? { text: e.word, reading: wordKana(e), romaji: e.romaji.replace(/[[\]]/g, ''), meaning: e.meaning } : null);
+      this.question.set(null);
+      return;
+    }
     this.question.set(item && k && item.kind !== 'stroke' ? buildQuestion(item.kind, k, data, this.study.mode()) : null);
   }
 }
