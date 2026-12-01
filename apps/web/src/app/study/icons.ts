@@ -6,6 +6,7 @@ export {
   faArrowLeft,
   faArrowRight,
   faCircleCheck,
+  faCircleInfo,
   faDumbbell,
   faPen,
   faRotateRight,

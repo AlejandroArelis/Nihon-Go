@@ -16,6 +16,7 @@ import { KANA_WORDS, SCRIPT_LABEL } from './kana-data';
       <app-speak [text]="k.character" />
     </div>
     <p class="mt-1 text-center text-3xl font-bold">{{ k.romaji }}</p>
+    <p class="text-center text-xs text-stone-500">romaji: cómo suena, escrito con letras latinas</p>
     @if (k.strokes.length) {
       <div class="mt-4"><app-stroke-order [strokes]="k.strokes" /></div>
     } @else {

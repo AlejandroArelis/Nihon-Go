@@ -69,7 +69,8 @@ export class KanaCell {
       </section>
 
       @let t = table();
-      <h2 class="mb-2 font-bold">Básicos</h2>
+      <h2 class="mb-1 font-bold">Básicos</h2>
+      <p class="mb-2 text-xs text-stone-500">Debajo de cada kana está su <strong>romaji</strong>: cómo suena, escrito con letras latinas.</p>
       <div class="grid grid-cols-5 gap-1.5 sm:gap-2">
         @for (r of t.basic; track r.row) {
           @for (k of columns(r.row, r.items); track $index) {

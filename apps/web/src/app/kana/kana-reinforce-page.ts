@@ -83,7 +83,7 @@ const cardFor = (kind: ItemKind): CardKind => (kind === 'stroke' ? 'stroke' : KA
         <section class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
           @for (a of [attempt()]; track a) {
             @if (item.kind === 'stroke') {
-              <app-stroke-card [kanji]="strokeTarget(item.kana)" [mode]="study.mode()" prompt="Dibuja el kana que se lee" (done)="strokeDone($event)" />
+              <app-stroke-card [kanji]="strokeTarget()!" [mode]="study.mode()" prompt="Dibuja el kana que se lee" (done)="strokeDone($event)" />
             } @else if (question(); as q) {
               <app-kana-quiz-card [question]="q" [mode]="study.mode()" (answered)="result($event)" />
             }
@@ -133,9 +133,11 @@ export class KanaReinforcePage {
   protected readonly failed = signal<string[]>([]);
   private readonly sentToReview = new Set<string>();
 
-  protected strokeTarget(c: string) {
-    return kanaAsStrokeTarget(KANA_BY_CHAR.get(c)!);
-  }
+  /** Objeto estable para la tarjeta de trazo (uno por kana, no uno por redibujo). */
+  protected readonly strokeTarget = computed(() => {
+    const k = this.current() && KANA_BY_CHAR.get(this.current()!.kana);
+    return k ? kanaAsStrokeTarget(k) : null;
+  });
 
   protected start() {
     const cards = this.store.cards();
