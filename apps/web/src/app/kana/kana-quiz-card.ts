@@ -1,20 +1,21 @@
 import { Component, ElementRef, afterNextRender, computed, effect, input, output, signal, viewChild } from '@angular/core';
-import { RomajiInfo } from '../study/romaji-info';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faVolumeHigh } from '../study/icons';
 import { FormsModule } from '@angular/forms';
-import { checkKanaTyped, type KanaQuestion, type QuizMode } from '@nihon-go/shared';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { checkKanaTyped, isKana, type KanaQuestion, type QuizMode } from '@nihon-go/shared';
+import { faVolumeHigh } from '../study/icons';
 import { SpeakButton, canSpeak, speakJapanese } from '../study/speech';
+import { SCRIPT_LABEL } from './kana-data';
 
 /**
  * Pregunta de kana.
- * - reading: ves el kana y respondes su romaji (fácil: opciones; difícil: tecleas).
- * - word: lees una palabra escrita con kana ya aprendidos.
- * - sound: oyes el sonido (y en fácil ves el romaji) y eliges el kana.
+ * - reading: ves el kana y eliges su romaji.
+ * - word: lees una palabra escrita con kana ya aprendidos y eliges su romaji.
+ * - sound (fácil): ves el romaji, oyes el sonido y eliges el kana.
+ * - dictation (difícil): solo oyes el sonido (kana o palabra) y lo escribes con teclado japonés.
  */
 @Component({
   selector: 'app-kana-quiz-card',
-  imports: [FormsModule, SpeakButton, FaIconComponent, RomajiInfo],
+  imports: [FormsModule, SpeakButton, FaIconComponent],
   template: `
     @let q = question();
     <p class="text-center text-sm text-stone-500">{{ promptText() }}</p>
@@ -22,11 +23,20 @@ import { SpeakButton, canSpeak, speakJapanese } from '../study/speech';
     @switch (q.kind) {
       @case ('sound') {
         <div class="mt-3 flex flex-col items-center gap-2">
-          @if (showRomaji()) {
-            <p class="text-5xl font-bold tracking-wide">{{ q.kana.romaji }}</p>
-          }
+          <p class="text-5xl font-bold tracking-wide">{{ q.kana.romaji }}</p>
           @if (speakAvailable) {
             <button type="button" class="btn-secondary" (click)="play()"><fa-icon [icon]="speaker" /> Escuchar</button>
+          }
+        </div>
+      }
+      @case ('dictation') {
+        <div class="mt-3 flex flex-col items-center gap-2">
+          @if (speakAvailable) {
+            <button type="button" class="btn-secondary px-6 py-3 text-lg" (click)="play()"><fa-icon [icon]="speaker" /> Escuchar otra vez</button>
+          } @else {
+            <!-- Sin voz en el navegador no hay dictado posible: se muestra el romaji. -->
+            <p class="text-5xl font-bold tracking-wide">{{ q.word?.romaji ?? q.kana.romaji }}</p>
+            <p class="text-xs text-stone-500">Tu navegador no tiene voz en japonés; se muestra el romaji.</p>
           }
         </div>
       }
@@ -40,10 +50,15 @@ import { SpeakButton, canSpeak, speakJapanese } from '../study/speech';
       }
     }
 
-    @if (typed()) {
+    @if (q.kind === 'dictation') {
       <form class="mt-5" (ngSubmit)="check()">
-        <label class="block text-sm font-medium" for="kana-input">Lectura en romaji</label>
-        <app-romaji-info [compact]="true" />
+        <label class="block text-sm font-medium" for="kana-input">Escribe en {{ scriptLabel() }} con el teclado japonés</label>
+        <p class="mt-1 text-xs text-stone-500">
+          @if (q.kana.script === 'katakana') {
+            Para katakana: <kbd>F7</kbd> en Windows o <kbd>Ctrl</kbd>+<kbd>K</kbd> en Mac antes de <kbd>Enter</kbd>.
+          }
+          Para <span class="font-jp">っ</span> repite la consonante (<code>tte</code> → <span class="font-jp">って</span>).
+        </p>
         <input
           #answerInput
           id="kana-input"
@@ -53,8 +68,11 @@ import { SpeakButton, canSpeak, speakJapanese } from '../study/speech';
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
-          class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-lg"
+          class="font-jp mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-2xl"
         />
+        @if (needsKana()) {
+          <p class="mt-1 text-xs text-red-700" role="alert">Escribe en kana con el teclado japonés, no en letras latinas.</p>
+        }
         @if (!checked()) {
           <button type="submit" class="btn-primary mt-3 w-full" [disabled]="!text.trim()">Comprobar</button>
         }
@@ -83,7 +101,7 @@ import { SpeakButton, canSpeak, speakJapanese } from '../study/speech';
         <p class="font-bold" [class]="correct() ? 'text-emerald-700' : 'text-red-700'">
           {{ correct() ? '¡Correcto!' : 'No es correcto' }}
           @if (!correct()) {
-            <span class="font-normal">· la respuesta es <span [class.font-jp]="q.kind === 'sound'">{{ q.answer }}</span></span>
+            <span class="font-normal">· la respuesta es <span [class.font-jp]="q.kind === 'sound' || q.kind === 'dictation'">{{ q.answer }}</span></span>
           }
         </p>
         <p class="mt-2 flex items-center gap-2">
@@ -110,32 +128,32 @@ export class KanaQuizCard {
   protected readonly chosen = signal<string | null>(null);
   protected readonly checked = signal(false);
   protected readonly correct = signal(false);
+  protected readonly needsKana = signal(false);
 
   private readonly answerInput = viewChild<ElementRef<HTMLInputElement>>('answerInput');
   private readonly continueButton = viewChild<ElementRef<HTMLButtonElement>>('continueButton');
 
-  /** En difícil, lectura y palabra se teclean; el sonido siempre es con opciones. */
-  protected readonly typed = computed(() => this.mode() === 'hard' && this.question().kind !== 'sound');
-  /** En difícil el sonido va sin romaji (solo audio), salvo que el navegador no tenga voz. */
-  protected readonly showRomaji = computed(() => this.mode() === 'easy' || !this.speakAvailable || this.checked());
+  protected readonly scriptLabel = computed(() => SCRIPT_LABEL[this.question().kana.script].toLowerCase());
 
   protected readonly promptText = computed(() => {
     const q = this.question();
     if (q.kind === 'word') return '¿Cómo se lee esta palabra?';
     if (q.kind === 'reading') return '¿Cómo se lee este kana?';
-    return this.showRomaji() && this.mode() === 'easy' ? '¿Qué kana suena así?' : 'Escucha: ¿qué kana suena así?';
+    if (q.kind === 'dictation') return q.word ? 'Escucha y escribe la palabra' : 'Escucha y escribe el kana';
+    return '¿Qué kana suena así?';
   });
 
   constructor() {
     effect(() => {
       const q = this.question();
       this.text = '';
+      this.needsKana.set(false);
       this.chosen.set(null);
       this.checked.set(false);
       this.correct.set(false);
       setTimeout(() => {
         this.answerInput()?.nativeElement.focus();
-        if (q.kind === 'sound') this.play();
+        if (q.kind === 'sound' || q.kind === 'dictation') this.play();
       });
     });
     afterNextRender(() => this.answerInput()?.nativeElement.focus());
@@ -153,6 +171,11 @@ export class KanaQuizCard {
 
   protected check() {
     if (this.checked() || !this.text.trim()) return;
+    if (!isKana(this.text.replace(/\s/g, ''))) {
+      this.needsKana.set(true);
+      return;
+    }
+    this.needsKana.set(false);
     this.finish(checkKanaTyped(this.question(), this.text));
   }
 

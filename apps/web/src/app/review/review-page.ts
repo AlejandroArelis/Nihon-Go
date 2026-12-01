@@ -42,7 +42,7 @@ const ratingFor = (correct: boolean): ReviewRating => (correct ? 3 : 1);
           <h1 class="text-xl font-bold">Repaso de hoy</h1>
           <p class="mt-1 text-sm text-stone-600">{{ queue().length }} tarjetas. Elige la dificultad:</p>
           <div class="mt-4"><app-mode-picker /></div>
-          <button type="button" class="btn-primary mt-5 w-full" (click)="start()">Empezar</button>
+          <button type="button" class="btn-primary mt-5 w-full" (click)="start()" [disabled]="!study.canStart()">Empezar</button>
         </section>
       } @else if (current(); as item) {
         <div class="mb-3 flex items-center justify-between text-sm text-stone-500">

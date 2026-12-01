@@ -1,34 +1,14 @@
-import { Component, Injectable, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import type { QuizMode } from '@nihon-go/shared';
+import { KeyboardCheck } from './keyboard-check';
+import { StudyMode } from './study-mode.service';
 
-const KEY = 'nihon-go.mode.v1';
+export { StudyMode } from './study-mode.service';
 
-/** Dificultad elegida al empezar una sesión; se recuerda en este dispositivo. */
-@Injectable({ providedIn: 'root' })
-export class StudyMode {
-  readonly mode = signal<QuizMode>(this.load());
-
-  set(mode: QuizMode) {
-    this.mode.set(mode);
-    try {
-      localStorage.setItem(KEY, mode);
-    } catch {
-      // Sin almacenamiento: se usa solo en esta sesión.
-    }
-  }
-
-  private load(): QuizMode {
-    try {
-      return localStorage.getItem(KEY) === 'hard' ? 'hard' : 'easy';
-    } catch {
-      return 'easy';
-    }
-  }
-}
-
-/** Selector Fácil / Difícil. */
+/** Selector Fácil / Difícil; en difícil pide probar el teclado japonés. */
 @Component({
   selector: 'app-mode-picker',
+  imports: [KeyboardCheck],
   template: `
     <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Dificultad">
       @for (m of modes; track m.value) {
@@ -45,12 +25,15 @@ export class StudyMode {
         </button>
       }
     </div>
+    @if (study.mode() === 'hard') {
+      <div class="mt-3"><app-keyboard-check /></div>
+    }
   `,
 })
 export class ModePicker {
   protected readonly study = inject(StudyMode);
   protected readonly modes: { value: QuizMode; label: string; help: string }[] = [
     { value: 'easy', label: 'Fácil', help: 'Eliges entre opciones. Puedes ver la guía de trazos.' },
-    { value: 'hard', label: 'Difícil', help: 'Tecleas la respuesta en romaji (letras latinas, p. ej. ka) o kana. Sin guía de trazos.' },
+    { value: 'hard', label: 'Difícil', help: 'Escribes en hiragana o katakana con teclado japonés y oyes dictados. Sin guía de trazos.' },
   ];
 }

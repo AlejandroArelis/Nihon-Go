@@ -2,7 +2,8 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { AuthService } from './auth/auth.service';
-import { faRotateRight } from './study/icons';
+import { faRotateRight, faSpinner } from './study/icons';
+import { NavigationStatus } from './study/navigation-status';
 import { UpdateCheck } from './study/update-check';
 
 @Component({
@@ -42,6 +43,25 @@ import { UpdateCheck } from './study/update-check';
       </div>
     </header>
     <main class="mx-auto max-w-4xl px-4 py-6">
+      @if (nav.loading()) {
+        <div class="mb-4 flex items-center gap-3 rounded-xl border border-stone-200 bg-white p-4 text-sm text-stone-600" role="status">
+          <fa-icon [icon]="spinnerIcon" animation="spin" class="text-shu-600" />
+          <span>
+            Cargando…
+            @if (nav.slow()) {
+              El servidor está despertando después de un rato sin uso; puede tardar hasta un minuto.
+            }
+          </span>
+        </div>
+      }
+      @if (nav.failed()) {
+        <div class="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+          <p>No se pudo abrir esta página. Puede que haya una versión nueva o que se haya cortado la conexión.</p>
+          <button type="button" class="btn-primary mt-3 inline-flex items-center gap-1.5" (click)="updates.reload()">
+            <fa-icon [icon]="reloadIcon" /> Recargar
+          </button>
+        </div>
+      }
       <router-outlet />
     </main>
     <footer class="mx-auto max-w-4xl px-4 pb-8 text-xs text-stone-400">
@@ -55,6 +75,8 @@ export class App {
   protected readonly auth = inject(AuthService);
   protected readonly updates = inject(UpdateCheck);
   protected readonly reloadIcon = faRotateRight;
+  protected readonly spinnerIcon = faSpinner;
+  protected readonly nav = inject(NavigationStatus);
   private readonly router = inject(Router);
 
   constructor() {

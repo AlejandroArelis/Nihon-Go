@@ -28,7 +28,7 @@ interface Item {
   retry: boolean;
 }
 
-const KIND_LABEL: Record<ItemKind, string> = { reading: 'Lectura', word: 'Palabra', sound: 'Sonido', stroke: 'Trazo' };
+const KIND_LABEL: Record<ItemKind, string> = { reading: 'Lectura', word: 'Palabra', sound: 'Sonido', dictation: 'Dictado', stroke: 'Trazo' };
 const SIZES = [10, 20, 30];
 const cardFor = (kind: ItemKind): CardKind => (kind === 'stroke' ? 'stroke' : KANA_QUIZ_CARD[kind]);
 
@@ -64,12 +64,12 @@ const cardFor = (kind: ItemKind): CardKind => (kind === 'stroke' ? 'stroke' : KA
           </div>
           <p class="mt-4 text-sm font-medium">Dificultad</p>
           <div class="mt-1"><app-mode-picker /></div>
-          <button type="button" class="btn-primary mt-5 w-full" (click)="start()">Empezar</button>
+          <button type="button" class="btn-primary mt-5 w-full" (click)="start()" [disabled]="!study.canStart()">Empezar</button>
         </section>
       } @else if (current(); as item) {
         <div class="mb-3 flex items-center justify-between text-sm text-stone-500">
           <span>
-            {{ kindLabel[item.kind] }}
+            {{ item.kind === 'sound' && study.mode() === 'hard' ? kindLabel.dictation : kindLabel[item.kind] }}
             @if (item.retry) {
               <span class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">otra vez</span>
             }
@@ -200,6 +200,8 @@ export class KanaReinforcePage {
       this.question.set(null);
       return;
     }
-    this.question.set(buildKanaQuestion(item.kind, k, KANA, KANA_WORDS, this.study.mode(), isStudied(this.store.cards())));
+    // En difícil, sonido se pregunta como dictado (escribir lo que oyes).
+    const kind = item.kind === 'sound' && this.study.mode() === 'hard' ? 'dictation' : item.kind;
+    this.question.set(buildKanaQuestion(kind, k, KANA, KANA_WORDS, this.study.mode(), isStudied(this.store.cards())));
   }
 }

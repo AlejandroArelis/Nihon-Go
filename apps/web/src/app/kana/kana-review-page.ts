@@ -22,6 +22,8 @@ import { KANA, KANA_BY_CHAR, KANA_WORDS, NEW_KANA_PER_DAY, SCRIPT_LABEL, isScrip
 import { KanaQuizCard } from './kana-quiz-card';
 
 const KIND_LABEL = { reading: 'Lectura', sound: 'Sonido', stroke: 'Trazo', meaning: 'Significado' } as const;
+/** En difícil, la tarjeta de sonido se pregunta como dictado. */
+const DICTATION_LABEL = 'Dictado';
 const REQUEUE_MS = 15 * 60 * 1000;
 
 /** /kana/repaso: repaso del día de hiragana y katakana (FSRS, igual que los kanji). */
@@ -35,12 +37,12 @@ const REQUEUE_MS = 15 * 60 * 1000;
           <h1 class="text-xl font-bold">{{ label() }}: repaso de hoy</h1>
           <p class="mt-1 text-sm text-stone-600">{{ items().length }} tarjetas. Elige la dificultad:</p>
           <div class="mt-4"><app-mode-picker /></div>
-          <button type="button" class="btn-primary mt-5 w-full" (click)="start()">Empezar</button>
+          <button type="button" class="btn-primary mt-5 w-full" (click)="start()" [disabled]="!study.canStart()">Empezar</button>
         </section>
       } @else if (current(); as item) {
         <div class="mb-3 flex items-center justify-between text-sm text-stone-500">
           <span>
-            {{ kindLabel[item.kind] }}
+            {{ item.kind === 'sound' && study.mode() === 'hard' ? dictationLabel : kindLabel[item.kind] }}
             @if (item.isNew) {
               <span class="ml-1 rounded-full bg-shu-600 px-2 py-0.5 text-xs text-white">nuevo</span>
             }
@@ -84,6 +86,7 @@ export class KanaReviewPage {
   private readonly store = inject(ProgressStore);
   protected readonly study = inject(StudyMode);
   protected readonly kindLabel = KIND_LABEL;
+  protected readonly dictationLabel = DICTATION_LABEL;
   /** Objeto estable para la tarjeta de trazo (uno por kana, no uno por redibujo). */
   protected readonly strokeTarget = computed(() => {
     const k = this.current() && KANA_BY_CHAR.get(this.current()!.kanji);
@@ -166,7 +169,8 @@ export class KanaReviewPage {
       return;
     }
     const known = isStudied(this.store.cards());
-    const kind = item.kind === 'sound' ? 'sound' : !item.isNew && Math.random() < 0.5 ? 'word' : 'reading';
+    const sound = this.study.mode() === 'hard' ? 'dictation' : 'sound';
+    const kind = item.kind === 'sound' ? sound : !item.isNew && Math.random() < 0.5 ? 'word' : 'reading';
     this.question.set(buildKanaQuestion(kind, k, KANA, KANA_WORDS, this.study.mode(), known));
   }
 }
