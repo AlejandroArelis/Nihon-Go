@@ -46,6 +46,11 @@ import { AuthService, apiErrorMessage } from './auth.service';
         <button type="submit" class="btn-primary w-full" [disabled]="busy()">
           {{ busy() ? 'Un momento…' : isRegister() ? 'Crear cuenta' : 'Entrar' }}
         </button>
+        @if (slow()) {
+          <p class="text-center text-xs text-stone-500" role="status">
+            El servidor está despertando después de un rato sin uso. La primera vez puede tardar hasta un minuto.
+          </p>
+        }
       </form>
 
       <p class="mt-4 text-center text-sm text-stone-600">
@@ -70,6 +75,8 @@ export class AuthPage {
   protected readonly isRegister = computed(() => this.mode() === 'register');
   protected readonly minPassword = MIN_PASSWORD_LENGTH;
   protected readonly busy = signal(false);
+  /** La petición lleva más de 5 s. */
+  protected readonly slow = signal(false);
   protected readonly error = signal('');
 
   protected name = '';
@@ -84,6 +91,8 @@ export class AuthPage {
       return;
     }
     this.busy.set(true);
+    // Si tarda, avisar: la API (plan gratuito) y la base se apagan cuando nadie las usa.
+    const slowTimer = setTimeout(() => this.slow.set(true), 5000);
     try {
       if (this.isRegister()) {
         await this.auth.register({ name: this.name, email: this.email, password: this.password });
@@ -95,7 +104,9 @@ export class AuthPage {
     } catch (err) {
       this.error.set(apiErrorMessage(err, 'No se pudo completar. Intenta de nuevo.'));
     } finally {
+      clearTimeout(slowTimer);
       this.busy.set(false);
+      this.slow.set(false);
     }
   }
 }

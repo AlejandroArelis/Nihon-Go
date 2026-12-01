@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { DatabaseUnavailableFilter } from './database-unavailable.filter.js';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller.js';
 import { AuthModule } from './auth/auth.module.js';
@@ -21,6 +22,9 @@ import { RateLimitGuard } from './rate-limit/rate-limit.guard.js';
     ProgressModule,
   ],
   controllers: [AppController],
-  providers: [{ provide: APP_GUARD, useClass: RateLimitGuard }],
+  providers: [
+    { provide: APP_GUARD, useClass: RateLimitGuard },
+    { provide: APP_FILTER, useClass: DatabaseUnavailableFilter },
+  ],
 })
 export class AppModule {}
