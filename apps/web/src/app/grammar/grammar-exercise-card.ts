@@ -1,7 +1,18 @@
 import { Component, ElementRef, computed, effect, inject, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { checkGrammarSentence, checkGrammarTyped, hasLatin, type GrammarExercise, type GrammarSentence, type QuizMode } from '@nihon-go/shared';
+import {
+  checkGrammarTyped,
+  dictationRating,
+  DICTATION_PASS,
+  hasLatin,
+  scoreGrammarDictation,
+  type DictationScore,
+  type GrammarExercise,
+  type GrammarSentence,
+  type QuizMode,
+} from '@nihon-go/shared';
+import { DictationMarks, answerFrom, feedbackClass, feedbackTitle, type QuizAnswer } from '../study/dictation-marks';
 import { Furigana } from '../study/furigana';
 import { faVolumeHigh } from '../study/icons';
 import { PronounceCard, type PronounceTarget } from '../study/pronounce-card';
@@ -17,16 +28,16 @@ const PROMPT: Record<GrammarExercise['kind'], string> = {
 };
 
 /**
- * Un ejercicio de gramática. `answered` emite true/false al continuar, o null si se salta
- * (solo en pronunciación).
+ * Un ejercicio de gramática. `answered` emite el resultado al continuar (el dictado se puntúa
+ * por letras: 100% = Bien, >=80% = Difícil), o null si se salta (solo en pronunciación).
  */
 @Component({
   selector: 'app-grammar-exercise-card',
-  imports: [FormsModule, FaIconComponent, Furigana, SpeakButton, PronounceCard],
+  imports: [FormsModule, FaIconComponent, Furigana, SpeakButton, PronounceCard, DictationMarks],
   template: `
     @let ex = exercise();
     @if (ex.kind === 'pronounce') {
-      <app-pronounce-card [target]="pronounceTarget()!" (done)="answered.emit($event)" />
+      <app-pronounce-card [target]="pronounceTarget()!" (done)="answered.emit($event === null ? null : answerFrom($event))" />
     } @else {
       <p class="text-center text-sm text-stone-500">{{ prompt[ex.kind] }}</p>
 
@@ -126,9 +137,14 @@ const PROMPT: Record<GrammarExercise['kind'], string> = {
         }
       }
 
-      @if (checked()) {
-        <div class="mt-5 rounded-xl p-4" [class]="correct() ? 'bg-emerald-50' : 'bg-red-50'" role="status">
-          <p class="font-bold" [class]="correct() ? 'text-emerald-700' : 'text-red-700'">{{ correct() ? '¡Correcto!' : 'No es correcto' }}</p>
+      @if (result(); as r) {
+        <div class="mt-5 rounded-xl p-4" [class]="feedbackClass(r).box" role="status">
+          <p class="font-bold" [class]="feedbackClass(r).title">{{ feedbackTitle(r) }}</p>
+          @if (dictation(); as d) {
+            @if (d.score < 100) {
+              <app-dictation-marks [result]="d" />
+            }
+          }
           @if (sentence(); as s) {
             <p class="mt-2 flex flex-wrap items-center gap-1 text-xl">
               <app-furigana [segments]="s.segments" />
@@ -137,7 +153,7 @@ const PROMPT: Record<GrammarExercise['kind'], string> = {
             <p class="text-stone-700">{{ s.translation }}</p>
           }
         </div>
-        <button #continueButton type="button" class="btn-primary mt-4 w-full" (click)="answered.emit(correct())">Continuar</button>
+        <button #continueButton type="button" class="btn-primary mt-4 w-full" (click)="answered.emit(r)">Continuar</button>
       }
     }
   `,
@@ -145,7 +161,7 @@ const PROMPT: Record<GrammarExercise['kind'], string> = {
 export class GrammarExerciseCard {
   readonly exercise = input.required<GrammarExercise>();
   readonly mode = input<QuizMode>('easy');
-  readonly answered = output<boolean | null>();
+  readonly answered = output<QuizAnswer | null>();
 
   protected readonly prompt = PROMPT;
   protected readonly speaker = faVolumeHigh;
@@ -153,7 +169,12 @@ export class GrammarExerciseCard {
 
   protected text = '';
   protected readonly checked = signal(false);
-  protected readonly correct = signal(false);
+  protected readonly result = signal<QuizAnswer | null>(null);
+  /** Puntaje por letras del dictado (Escuchar en Difícil). */
+  protected readonly dictation = signal<DictationScore | null>(null);
+  protected readonly feedbackTitle = feedbackTitle;
+  protected readonly feedbackClass = feedbackClass;
+  protected readonly answerFrom = answerFrom;
   protected readonly chosen = signal<string | null>(null);
   protected readonly picked = signal<number[]>([]);
   protected readonly needsKana = signal(false);
@@ -206,7 +227,8 @@ export class GrammarExerciseCard {
       const ex = this.exercise();
       this.text = '';
       this.checked.set(false);
-      this.correct.set(false);
+      this.result.set(null);
+      this.dictation.set(null);
       this.chosen.set(null);
       this.picked.set([]);
       this.needsKana.set(false);
@@ -225,7 +247,7 @@ export class GrammarExerciseCard {
   protected choose(o: string) {
     if (this.checked()) return;
     this.chosen.set(o);
-    this.finish(o === this.answer());
+    this.finish(answerFrom(o === this.answer()));
   }
 
   protected checkTyped() {
@@ -236,7 +258,13 @@ export class GrammarExerciseCard {
     }
     this.needsKana.set(false);
     const ex = this.exercise();
-    this.finish(ex.kind === 'listen' ? checkGrammarSentence(ex.sentence.segments, this.text) : checkGrammarTyped(this.answer(), this.text));
+    if (ex.kind === 'listen') {
+      const d = scoreGrammarDictation(ex.sentence, this.text);
+      this.dictation.set(d);
+      this.finish({ correct: d.score >= DICTATION_PASS, rating: dictationRating(d.score), score: d.score });
+      return;
+    }
+    this.finish(answerFrom(checkGrammarTyped(this.answer(), this.text)));
   }
 
   protected pick(i: number) {
@@ -253,7 +281,7 @@ export class GrammarExerciseCard {
     // Correcto si el texto armado coincide (por si hay fichas repetidas).
     const built = this.picked().map((i) => ex.order.tokens[i].text).join('');
     const expected = ex.order.tokens.map((t) => t.text).join('');
-    this.finish(built === expected);
+    this.finish(answerFrom(built === expected));
   }
 
   protected optionClass(o: string): string {
@@ -263,8 +291,8 @@ export class GrammarExerciseCard {
     return 'border-stone-200 bg-white text-stone-400';
   }
 
-  private finish(ok: boolean) {
-    this.correct.set(ok);
+  private finish(answer: QuizAnswer) {
+    this.result.set(answer);
     this.checked.set(true);
     const s = this.sentence();
     // Al responder, se oye la oración completa (refuerza la escucha).

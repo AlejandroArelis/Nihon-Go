@@ -64,7 +64,7 @@ const SIZES = [10, 20, 30];
         <section class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
           @for (a of [attempt()]; track a) {
             @if (exercise(); as ex) {
-              <app-grammar-exercise-card [exercise]="ex" [mode]="study.mode()" (answered)="$event === null ? skip() : result($event)" />
+              <app-grammar-exercise-card [exercise]="ex" [mode]="study.mode()" (answered)="$event === null ? skip() : result($event.correct)" />
             }
           }
         </section>
