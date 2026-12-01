@@ -7,7 +7,7 @@ export class KanjiService {
   constructor(private readonly prisma: PrismaService) {}
 
   async list(): Promise<KanjiSummary[]> {
-    const rows = await this.prisma.kanji.findMany({ orderBy: { id: 'asc' } });
+    const rows = await this.prisma.kanji.findMany({ where: { script: 'kanji' }, orderBy: { id: 'asc' } });
     return rows.map((k) => ({
       character: k.character,
       jlpt: k.jlpt,
@@ -19,6 +19,7 @@ export class KanjiService {
   /** Todos los kanji con lecturas y ejemplos (sin trazos): opciones de los quizzes. */
   async quizData(): Promise<QuizKanji[]> {
     const rows = await this.prisma.kanji.findMany({
+      where: { script: 'kanji' },
       orderBy: { id: 'asc' },
       select: { character: true, meanings: true, readings: true, examples: true },
     });
@@ -41,7 +42,7 @@ export class KanjiService {
       where: { character },
       include: { readings: true, examples: true },
     });
-    if (!k) return null;
+    if (!k || k.script !== 'kanji') return null;
     return {
       character: k.character,
       jlpt: k.jlpt,

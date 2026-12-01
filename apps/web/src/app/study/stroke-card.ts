@@ -17,9 +17,13 @@ export interface StrokeResult {
   imports: [DrawingPad],
   template: `
     @let k = kanji();
-    <p class="text-center text-sm text-stone-500">Dibuja el kanji que significa</p>
+    <p class="text-center text-sm text-stone-500">{{ prompt() }}</p>
     <p class="text-center text-2xl font-bold">{{ k.meanings.join(', ') }}</p>
-    <p class="font-jp mb-3 text-center text-stone-600">{{ readings() }}</p>
+    @if (readings()) {
+      <p class="font-jp mb-3 text-center text-stone-600">{{ readings() }}</p>
+    } @else {
+      <div class="mb-3"></div>
+    }
     @if (score() === null) {
       <app-drawing-pad [(strokes)]="strokes" [guide]="isNew() || showGuide() ? k.strokes : []" />
       <div class="mt-3 flex items-center gap-2">
@@ -50,6 +54,8 @@ export class StrokeCard {
   readonly kanji = input.required<KanjiDetail>();
   readonly mode = input<QuizMode>('easy');
   readonly isNew = input(false);
+  /** Texto sobre lo que se dibuja (kanji o kana). */
+  readonly prompt = input('Dibuja el kanji que significa');
   readonly done = output<StrokeResult>();
 
   protected readonly strokes = signal<Point[][]>([]);

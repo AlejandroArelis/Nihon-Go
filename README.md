@@ -49,6 +49,24 @@ npm run data:n5
 El script valida las lecturas contra KANJIDIC2, calcula el romaji, detecta si cada ejemplo
 usa on'yomi o kun'yomi y escribe `packages/shared/src/data/n5.ts`.
 
+## Hiragana y katakana
+
+La sección **Kana** (`/kana`, enlace かな en la barra) enseña los 104 hiragana y 104 katakana:
+46 básicos, 25 con dakuten/handakuten y 33 combinaciones (きゃ, しゅ…). Tiene su propio
+repaso diario (10 kana nuevos por día, por filas; el katakana se habilita al terminar el
+hiragana) y su propio Refuerzo, con las mismas dificultades Fácil/Difícil.
+
+Tarjetas de cada kana: **lectura** (kana → romaji; cuando ya conoces los kana de una palabra
+de ejemplo, a veces se pregunta la palabra), **sonido** (🔊 o romaji → elegir el kana; en
+Difícil solo audio) y **trazo** (las combinaciones no tienen trazo propio). Las opciones
+incorrectas salen de kana parecidos (シ/ツ, ぬ/め, ね/れ/わ…).
+
+Los kana y sus trazos se generan con `npm run data:kana` (`data/scripts/build-kana.mjs`, trazos
+de KanjiVG) a partir de `data/kana/palabras-es.json` (palabras de ejemplo con su significado,
+para revisar y ampliar). Se importan desde `@nihon-go/shared/kana-data` para que solo los
+carguen las páginas de kana. En la base de datos los kana viven en la tabla `Kanji` con
+`script = hiragana | katakana`, así comparten el sistema de tarjetas y progreso.
+
 ## Práctica de trazos
 
 En la ficha de cada kanji, **Practicar trazos** abre un lienzo donde puedes dibujar con el

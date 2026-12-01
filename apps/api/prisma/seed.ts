@@ -4,6 +4,7 @@
 import { existsSync } from 'node:fs';
 import { PrismaMssql } from '@prisma/adapter-mssql';
 import { N5_KANJI } from '@nihon-go/shared';
+import { KANA } from '@nihon-go/shared/kana-data';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
@@ -34,6 +35,20 @@ async function main() {
     ]);
   }
   console.log(`${N5_KANJI.length} kanji cargados`);
+
+  // Kana: misma tabla (script = hiragana/katakana) para compartir tarjetas y progreso.
+  // El contenido completo vive en @nihon-go/shared; aquí basta lo necesario para las tarjetas.
+  for (const k of KANA) {
+    const data = {
+      script: k.script,
+      jlpt: 0,
+      strokeCount: k.strokes.length,
+      meanings: JSON.stringify([k.romaji]),
+      strokes: JSON.stringify(k.strokes),
+    };
+    await prisma.kanji.upsert({ where: { character: k.character }, update: data, create: { character: k.character, ...data } });
+  }
+  console.log(`${KANA.length} kana cargados`);
 }
 
 main()

@@ -9,6 +9,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./kana-data": {
+      "types": "./dist/data/kana.d.ts",
+      "default": "./dist/data/kana.js"
     }
   },
   "scripts": {

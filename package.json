@@ -12,7 +12,8 @@
     "dev:web": "npm run start -w web",
     "db:setup": "npm run db:generate -w api && npm run db:migrate -w api && npm run db:seed -w api",
     "test": "npm run build -w @nihon-go/shared && npm test -w @nihon-go/shared && npm test -w api && npm test -w web -- --watch=false",
-    "data:n5": "node data/scripts/build-n5.mjs"
+    "data:n5": "node data/scripts/build-n5.mjs",
+    "data:kana": "node data/scripts/build-kana.mjs"
   },
   "engines": {
     "node": ">=22.22.3"

@@ -136,6 +136,17 @@ abre.
 50 % y 100 % del gasto real y al 100 % del pronosticado. Cámbialo en el portal en
 *Cost Management → Budgets*. El gasto se actualiza con unas horas de retraso.
 
+### Alerta del límite gratuito de Azure SQL
+
+`alerta-limite-gratuito-sql` (Azure Monitor) avisa por correo a la cuenta de Azure, mediante el
+grupo de acciones `ag-nihongo-dev`, cuando la métrica *Free amount remaining* de la base
+`nihongo` baja de **10 000 vCore-segundos** (10 % del límite mensual). Se evalúa cada hora
+sobre las últimas 6 horas. Cuesta unos US$0.10 al mes.
+
+```powershell
+az monitor metrics alert show -g rg-nihongo-dev -n alerta-limite-gratuito-sql -o table
+```
+
 ### Repositorio
 
 - **Rama `main` protegida:** exige PR y que pase "Build y pruebas" antes del merge; no se

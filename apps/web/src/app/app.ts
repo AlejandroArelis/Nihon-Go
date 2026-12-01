@@ -16,6 +16,7 @@ import { AuthService } from './auth/auth.service';
           @if (auth.user(); as user) {
             <a routerLink="/repaso" class="font-medium text-stone-600 hover:text-shu-600">Repaso</a>
             <a routerLink="/refuerzo" class="font-medium text-stone-600 hover:text-shu-600">Refuerzo</a>
+            <a routerLink="/kana" class="font-jp font-medium text-stone-600 hover:text-shu-600" aria-label="Kana">かな</a>
             <a routerLink="/cuenta" class="font-medium text-stone-600 hover:text-shu-600 sm:hidden">Cuenta</a>
             <a routerLink="/cuenta" class="hidden text-stone-500 hover:text-shu-600 sm:inline">{{ user.name }}</a>
             <!-- En pantallas chicas "Salir" está en la página Cuenta -->

@@ -1,8 +1,11 @@
 /** Tipo de lectura de un kanji. */
 export type ReadingType = 'on' | 'kun';
 
-/** Tipo de repaso: cada kanji tiene una tarjeta por cada uno. */
-export type CardKind = 'meaning' | 'reading' | 'stroke';
+/**
+ * Tipo de repaso. Kanji: significado, lectura y trazo. Kana: lectura, sonido (elegir el kana
+ * que suena) y trazo (las combinaciones como きゃ no tienen trazo propio).
+ */
+export type CardKind = 'meaning' | 'reading' | 'stroke' | 'sound';
 
 /**
  * Un fragmento de una palabra de ejemplo.

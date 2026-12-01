@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { CARD_KINDS, type CardKind, type ProgressCard, type ReviewLogEntry } from '@nihon-go/shared';
+import { ALL_CARD_KINDS, type CardKind, type ProgressCard, type ReviewLogEntry } from '@nihon-go/shared';
 
 /** Validación del progreso que manda el navegador (no se confía en el cliente). */
 
@@ -29,13 +29,14 @@ function date(o: Record<string, unknown>, key: string, nullable = false): string
 
 function kanji(o: Record<string, unknown>): string {
   const v = o['kanji'];
-  if (typeof v !== 'string' || [...v].length !== 1) fail('Kanji no es válido');
+  // Un kanji o kana; las combinaciones de kana (きゃ) tienen dos caracteres.
+  if (typeof v !== 'string' || [...v].length < 1 || [...v].length > 2) fail('Carácter no es válido');
   return v;
 }
 
 function kind(o: Record<string, unknown>): CardKind {
   const v = o['kind'];
-  if (!CARD_KINDS.includes(v as CardKind)) fail('Tipo de tarjeta no es válido');
+  if (!ALL_CARD_KINDS.includes(v as CardKind)) fail('Tipo de tarjeta no es válido');
   return v as CardKind;
 }
 

@@ -240,6 +240,29 @@ a voz.
 Cuando sus **tres tarjetas** están en fase de repaso y FSRS estima que las recordarás por
 **21 días o más**.
 
+### 4.3 Hiragana y katakana
+
+En la barra superior, **かな** abre la sección de kana (también hay un acceso en el inicio).
+
+- **Tabla:** pestañas *Hiragana* y *Katakana* con los básicos (en orden a-i-u-e-o), los de
+  dakuten/handakuten (が, ぱ…) y las combinaciones (きゃ, しゅ…). Un punto rojo marca los que
+  ya estudiaste. Toca uno para ver su ficha: sonido 🔊, orden de trazos, un lienzo para
+  practicar (con guía y animación) y palabras de ejemplo.
+- **Kana de hoy:** funciona igual que el repaso de kanji. Cada día entran hasta **10 kana
+  nuevos**, fila por fila. Primero aprendes todo el hiragana; cuando terminas, se suma el
+  katakana.
+- **Tarjetas de cada kana:**
+
+| Tarjeta | Fácil | Difícil |
+| --- | --- | --- |
+| **Lectura** | Ves el kana (o una palabra con kana que ya conoces) y eliges su romaji | Tecleas el romaji (`shi` o `si`, `tsu` o `tu`…) |
+| **Sonido** | Ves el romaji, oyes el sonido y eliges el kana entre 4 | Solo oyes el sonido y eliges entre 8 |
+| **Trazo** | Dibujas el kana; puedes ver la guía (cuenta como fallo) | Sin guía |
+
+  Las combinaciones (きゃ…) no tienen trazo propio: se escriben con き y un ゃ pequeño.
+- **Refuerzo de kana:** preguntas al azar de los kana que ya aprendiste. Igual que en kanji, un
+  fallo devuelve la tarjeta al repaso de hoy y la pregunta se repite al final.
+
 ### 5. Dónde se guarda tu progreso
 
 El progreso se guarda **en tu cuenta**, en la base de datos del servidor:
@@ -268,6 +291,8 @@ packages/shared   Tipos, datos de los kanji y lógica compartida:
                     src/kana.ts           romaji -> hiragana para el modo difícil
 data/n5/kanji-es.json   fuente editable: significados, lecturas y ejemplos en español
 data/scripts/build-n5.mjs   genera packages/shared/src/data/n5.ts
+data/kana/palabras-es.json   palabras de ejemplo de kana (editable)
+data/scripts/build-kana.mjs  genera packages/shared/src/data/kana.ts (kana, trazos y palabras)
 infra/            infraestructura en Azure y configuración del repo (ver infra/README.md)
 scripts/package-api.mjs   arma el paquete de la API para App Service
 .github/workflows/deploy.yml   pruebas en cada PR y despliegue en cada push a main
@@ -330,6 +355,20 @@ kanji (el seed actualiza cada kanji sin borrar el progreso de los usuarios).
 > La columna `Kanji.character` usa la colación `Latin1_General_100_BIN2` (está en la
 > migración inicial): la colación por defecto de SQL Server puede considerar iguales algunos
 > kanji.
+
+### Editar las palabras de kana: `npm run data:kana`
+
+Las palabras de ejemplo de la sección de kana están en `data/kana/palabras-es.json`, en dos
+listas (`hiragana` y `katakana`) de pares `["palabra", "significado"]`. Después de editar:
+
+```powershell
+npm run data:kana
+```
+
+El script calcula el romaji (っ dobla la consonante, ー alarga la vocal), valida que cada
+carácter esté en la tabla de kana, descarga los trazos de KanjiVG la primera vez y escribe
+`packages/shared/src/data/kana.ts`. Al final lista los kana que aún no tienen palabra de
+ejemplo. Al hacer push a `main`, el seed carga los kana en la base.
 
 ### Editar los datos de los kanji: `npm run data:n5`
 
