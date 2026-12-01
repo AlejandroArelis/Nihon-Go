@@ -40,7 +40,9 @@ En la barra superior, **Repaso** te lleva directo a la sesión del día, **Salir
 sesión y el logo **日本 Nihon Go** te regresa al inicio.
 
 > La primera vez que abres la app en un rato puede tardar **de 10 a 60 segundos** en cargar:
-> el servidor y la base de datos de desarrollo se apagan solos cuando nadie los usa.
+> el servidor y la base de datos de desarrollo se apagan solos cuando nadie los usa. Si sale
+> «La base de datos no está disponible…», espera un minuto e intenta de nuevo. Si sigue igual
+> todo el día, se agotó el límite gratuito del mes y la app vuelve el día 1.
 
 ### 2. Ficha del kanji
 

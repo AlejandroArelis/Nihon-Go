@@ -20,9 +20,20 @@ región solo guarda metadatos, el contenido se sirve desde la red global.
 
 - **App Service F1:** 60 minutos de CPU al día y sin *Always On*. Tras unos 20 minutos sin
   uso la API se apaga; la primera petición tarda de 10 a 30 segundos en despertarla.
-- **Azure SQL gratis:** 100 000 vCore-segundos y 32 GB al mes. Se pausa sola tras 1 hora sin
-  uso (la primera consulta tarda alrededor de 1 minuto). Si se agota el límite mensual, la base
-  **se pausa hasta el mes siguiente** (`AutoPause`) en lugar de cobrar.
+- **Azure SQL gratis:** 100 000 vCore-segundos y 32 GB al mes. Se pausa sola tras unos 15
+  minutos sin uso (la primera consulta después tarda alrededor de 1 minuto). Si se agota el
+  límite mensual, la base **queda en pausa hasta el día 1 del mes siguiente** (`AutoPause`) en
+  lugar de cobrar: la app no funciona hasta entonces. Cada vez que despierta consume al menos
+  15 minutos, y las conexiones abiertas (VS Code, SSMS, el editor de consultas del portal) la
+  mantienen despierta. Mira lo que queda en el portal: base `nihongo` → *Overview* → *Free
+  monthly vCore amount* (métrica *Free amount remaining*).
+
+  > Pasó el 30 de noviembre de 2026, el primer día de la base: a las 09:23 UTC se pausó y no
+  > volvió hasta el 1 de diciembre, y los inicios de sesión de ese rato fallaron con 500.
+
+- **Si la base no responde**, la API devuelve `503` con un mensaje claro
+  (`apps/api/src/database-unavailable.filter.ts`) y registra el error en los logs; la web lo
+  muestra, y si el inicio de sesión tarda más de 5 s avisa que el servidor está despertando.
 - **Static Web Apps Free:** 100 GB de transferencia al mes, sin SLA.
 
 ## Configuración de la API (App Settings de `app-nihongo-api-zyfi6`)
@@ -35,6 +46,14 @@ región solo guarda metadatos, el contenido se sirve desde la red global.
 | `SCM_DO_BUILD_DURING_DEPLOYMENT` | `false` (el paquete ya trae `node_modules`) |
 
 Comando de inicio: `node dist/main.js`.
+
+**Logs:** la salida de la API se guarda en el sistema de archivos de la App Service (3 días).
+Para verlos:
+
+```powershell
+az webapp log tail -g rg-nihongo-dev -n app-nihongo-api-zyfi6
+az webapp log download -g rg-nihongo-dev -n app-nihongo-api-zyfi6 --log-file logs.zip
+```
 
 ## Seguridad
 
