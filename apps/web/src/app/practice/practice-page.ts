@@ -1,4 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faArrowLeft, faArrowRight } from '../study/icons';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { scoreKanji, type KanjiScore, type Point, type StrokeScore } from '@nihon-go/shared';
@@ -27,9 +29,9 @@ function hint(s: StrokeScore): string {
 
 @Component({
   selector: 'app-practice-page',
-  imports: [RouterLink, DrawingPad, StrokeAnimation],
+  imports: [RouterLink, DrawingPad, StrokeAnimation, FaIconComponent],
   template: `
-    <a [routerLink]="['/kanji', character()]" class="text-sm text-stone-500 hover:text-shu-600">← Volver a la ficha</a>
+    <a [routerLink]="['/kanji', character()]" class="inline-flex items-center gap-1 text-sm text-stone-500 hover:text-shu-600"><fa-icon [icon]="icons.back" /> Volver a la ficha</a>
 
     @if (kanji.value(); as k) {
       <div class="mt-3 flex items-baseline justify-between gap-2">
@@ -123,7 +125,7 @@ function hint(s: StrokeScore): string {
             class="mt-6 block text-center text-sm text-stone-500 hover:text-shu-600"
             (click)="retry()"
           >
-            Siguiente kanji: <span class="font-jp text-base">{{ n }}</span> →
+            Siguiente kanji: <span class="font-jp text-base">{{ n }}</span> <fa-icon [icon]="icons.next" />
           </a>
         }
       </div>
@@ -135,6 +137,7 @@ function hint(s: StrokeScore): string {
   `,
 })
 export class PracticePage {
+  protected readonly icons = { back: faArrowLeft, next: faArrowRight };
   private readonly api = inject(KanjiApi);
   readonly character = input.required<string>();
 

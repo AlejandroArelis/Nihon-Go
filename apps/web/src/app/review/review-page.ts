@@ -1,4 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faTrophy } from '../study/icons';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
@@ -30,7 +32,7 @@ const ratingFor = (correct: boolean): ReviewRating => (correct ? 3 : 1);
 
 @Component({
   selector: 'app-review-page',
-  imports: [RouterLink, QuizCard, StrokeCard, KanjiIntro, ModePicker],
+  imports: [RouterLink, QuizCard, StrokeCard, KanjiIntro, ModePicker, FaIconComponent],
   template: `
     <div class="mx-auto max-w-md">
       @if (!ready()) {
@@ -76,7 +78,7 @@ const ratingFor = (correct: boolean): ReviewRating => (correct ? 3 : 1);
         }
       } @else {
         <section class="rounded-2xl border border-stone-200 bg-white p-6 text-center shadow-sm">
-          <p class="text-4xl">🎉</p>
+          <fa-icon [icon]="trophy" class="text-4xl text-amber-500" />
           <h1 class="mt-2 text-xl font-bold">
             {{ done() ? '¡Terminaste el repaso de hoy!' : 'No tienes repasos pendientes' }}
           </h1>
@@ -84,7 +86,7 @@ const ratingFor = (correct: boolean): ReviewRating => (correct ? 3 : 1);
             <p class="mt-1 text-stone-600">Repasaste {{ done() }} tarjetas, {{ correctCount() }} correctas a la primera.</p>
           }
           <div class="mt-4 flex justify-center gap-2">
-            <a routerLink="/" class="btn-secondary">Inicio</a>
+            <a routerLink="/n5" class="btn-secondary">JLPT N5</a>
             <a routerLink="/refuerzo" class="btn-primary">Reforzar lo aprendido</a>
           </div>
         </section>
@@ -93,6 +95,7 @@ const ratingFor = (correct: boolean): ReviewRating => (correct ? 3 : 1);
   `,
 })
 export class ReviewPage {
+  protected readonly trophy = faTrophy;
   private readonly api = inject(KanjiApi);
   private readonly store = inject(ProgressStore);
   protected readonly study = inject(StudyMode);

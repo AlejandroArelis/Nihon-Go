@@ -1,4 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faDumbbell, faTrophy } from '../study/icons';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
@@ -47,7 +49,7 @@ const cardFor = (kind: ItemKind): CardKind => (kind === 'stroke' ? 'stroke' : QU
  */
 @Component({
   selector: 'app-reinforce-page',
-  imports: [RouterLink, QuizCard, StrokeCard, ModePicker],
+  imports: [RouterLink, QuizCard, StrokeCard, ModePicker, FaIconComponent],
   template: `
     <div class="mx-auto max-w-md">
       @if (quizData() === undefined) {
@@ -112,7 +114,7 @@ const cardFor = (kind: ItemKind): CardKind => (kind === 'stroke' ? 'stroke' : QU
         </section>
       } @else {
         <section class="rounded-2xl border border-stone-200 bg-white p-6 text-center shadow-sm">
-          <p class="text-4xl">{{ failed().length ? '💪' : '🎉' }}</p>
+          <fa-icon [icon]="failed().length ? icons.again : icons.done" class="text-4xl" [class]="failed().length ? 'text-stone-500' : 'text-amber-500'" />
           <h1 class="mt-2 text-xl font-bold">Refuerzo terminado</h1>
           <p class="mt-1 text-stone-600">{{ firstTry() }} de {{ size() }} correctas a la primera.</p>
           @if (failed().length) {
@@ -121,7 +123,7 @@ const cardFor = (kind: ItemKind): CardKind => (kind === 'stroke' ? 'stroke' : QU
           }
           <div class="mt-4 flex justify-center gap-2">
             <button type="button" class="btn-secondary" (click)="started.set(false)">Otra ronda</button>
-            <a [routerLink]="failed().length ? '/repaso' : '/'" class="btn-primary">{{ failed().length ? 'Ir al repaso' : 'Inicio' }}</a>
+            <a [routerLink]="failed().length ? '/repaso' : '/n5'" class="btn-primary">{{ failed().length ? 'Ir al repaso' : 'JLPT N5' }}</a>
           </div>
         </section>
       }
@@ -129,6 +131,7 @@ const cardFor = (kind: ItemKind): CardKind => (kind === 'stroke' ? 'stroke' : QU
   `,
 })
 export class ReinforcePage {
+  protected readonly icons = { again: faDumbbell, done: faTrophy };
   private readonly api = inject(KanjiApi);
   private readonly store = inject(ProgressStore);
   protected readonly study = inject(StudyMode);

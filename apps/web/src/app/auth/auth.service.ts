@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import type { AuthResponse, AuthUser, LoginRequest, RegisterRequest } from '@nihon-go/shared';
+import type { AuthResponse, AuthUser, LoginRequest, RegisterRequest, UserPreferences } from '@nihon-go/shared';
 import { firstValueFrom } from 'rxjs';
 
 const KEY = 'nihon-go.session.v1';
@@ -39,6 +39,13 @@ export class AuthService {
     } catch {
       // Sin conexión: se conserva la sesión actual y se reintentará la próxima vez.
     }
+  }
+
+  /** Cambia preferencias de la cuenta y actualiza la sesión guardada. */
+  async updatePreferences(prefs: Partial<UserPreferences>): Promise<void> {
+    const user = await firstValueFrom(this.http.patch<AuthUser>('/api/auth/preferences', prefs));
+    const current = this.session();
+    if (current) this.set({ token: current.token, user });
   }
 
   /** Cierra la sesión en todos los dispositivos (invalida todos los tokens). */

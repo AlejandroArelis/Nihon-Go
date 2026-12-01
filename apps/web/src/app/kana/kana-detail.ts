@@ -1,18 +1,22 @@
 import { Component, computed, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { scoreKanji, type Point } from '@nihon-go/shared';
 import { StrokeOrder } from '../kanji/stroke-order';
 import { DrawingPad } from '../practice/drawing-pad';
 import { StrokeAnimation } from '../practice/stroke-animation';
+import { faArrowLeft } from '../study/icons';
 import { SpeakButton } from '../study/speech';
 import { KANA_BY_CHAR, KANA_WORDS, SCRIPT_LABEL } from './kana-data';
 
 /** /kana/:character: el kana, su sonido, orden de trazos, práctica y palabras de ejemplo. */
 @Component({
   selector: 'app-kana-detail',
-  imports: [RouterLink, StrokeOrder, StrokeAnimation, DrawingPad, SpeakButton],
+  imports: [RouterLink, FaIconComponent, StrokeOrder, StrokeAnimation, DrawingPad, SpeakButton],
   template: `
-    <a routerLink="/kana" class="text-sm text-stone-500 hover:text-shu-600">← Kana</a>
+    <a [routerLink]="backLink()" class="inline-flex items-center gap-1 text-sm text-stone-500 hover:text-shu-600">
+      <fa-icon [icon]="back" /> {{ backLabel() }}
+    </a>
     @if (kana(); as k) {
       <section class="mt-3 flex items-center gap-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
         <span class="font-jp text-8xl leading-none">{{ k.character }}</span>
@@ -83,7 +87,10 @@ import { KANA_BY_CHAR, KANA_WORDS, SCRIPT_LABEL } from './kana-data';
 export class KanaDetailPage {
   readonly character = input.required<string>();
   protected readonly label = SCRIPT_LABEL;
+  protected readonly back = faArrowLeft;
   protected readonly kana = computed(() => KANA_BY_CHAR.get(this.character()) ?? null);
+  protected readonly backLink = computed(() => ['/kana', this.kana()?.script ?? '']);
+  protected readonly backLabel = computed(() => (this.kana() ? SCRIPT_LABEL[this.kana()!.script] : 'Kana'));
   protected readonly words = computed(() => KANA_WORDS.filter((w) => w.units.includes(this.character())));
 
   protected readonly strokes = signal<Point[][]>([]);

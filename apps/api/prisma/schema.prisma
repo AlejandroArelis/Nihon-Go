@@ -67,6 +67,8 @@ model User {
   passwordHash String
   /// Se incrementa para invalidar todas las sesiones (JWT con otra versión)
   tokenVersion Int      @default(0)
+  /// Preferencia: no mostrar el aviso de aprender kana antes de JLPT N5
+  hideKanaWarning Boolean @default(false)
   createdAt    DateTime @default(now())
   cards        Card[]
 }

@@ -1,10 +1,11 @@
-import { BadRequestException, Body, Controller, Get, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, HttpCode, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import {
   MIN_PASSWORD_LENGTH,
   type AuthResponse,
   type AuthUser,
   type LoginRequest,
   type RegisterRequest,
+  type UserPreferences,
 } from '@nihon-go/shared';
 import { Throttle } from '@nestjs/throttler';
 import { AuthGuard, type AuthedRequest } from './auth.guard.js';
@@ -56,6 +57,16 @@ export class AuthController {
   @UseGuards(AuthGuard)
   me(@Req() req: AuthedRequest): Promise<AuthUser> {
     return this.auth.me(req.userId);
+  }
+
+  /** Cambia preferencias de la cuenta. */
+  @Patch('preferences')
+  @UseGuards(AuthGuard)
+  preferences(@Req() req: AuthedRequest, @Body() body: Partial<UserPreferences>): Promise<AuthUser> {
+    if (body?.hideKanaWarning !== undefined && typeof body.hideKanaWarning !== 'boolean') {
+      throw new BadRequestException('hideKanaWarning debe ser true o false');
+    }
+    return this.auth.updatePreferences(req.userId, { hideKanaWarning: body?.hideKanaWarning });
   }
 
   /** Renueva el token (la web lo llama al abrir la app). */

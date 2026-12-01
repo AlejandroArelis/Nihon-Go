@@ -1,0 +1,15 @@
+/**
+ * Iconos de Font Awesome Free (solid), CC BY 4.0 / licencia Font Awesome Free:
+ * https://fontawesome.com/license/free. Solo se incluyen en el bundle los que se importan aquí.
+ */
+export {
+  faArrowLeft,
+  faArrowRight,
+  faCircleCheck,
+  faDumbbell,
+  faPen,
+  faRotateRight,
+  faTriangleExclamation,
+  faTrophy,
+  faVolumeHigh,
+} from '@fortawesome/free-solid-svg-icons';

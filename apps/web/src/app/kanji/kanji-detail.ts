@@ -1,4 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faArrowLeft, faPen } from '../study/icons';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { wordKana, type Example } from '@nihon-go/shared';
@@ -16,9 +18,9 @@ function romajiParts(romaji: string) {
 
 @Component({
   selector: 'app-kanji-detail',
-  imports: [RouterLink, StrokeOrder, SpeakButton],
+  imports: [RouterLink, StrokeOrder, SpeakButton, FaIconComponent],
   template: `
-    <a routerLink="/" class="text-sm text-stone-500 hover:text-shu-600">← Volver</a>
+    <a routerLink="/n5" class="inline-flex items-center gap-1 text-sm text-stone-500 hover:text-shu-600"><fa-icon [icon]="icons.back" /> JLPT N5</a>
     @if (kanji.value(); as k) {
       <section class="mt-4 flex flex-col gap-6 sm:flex-row">
         <div
@@ -29,7 +31,7 @@ function romajiParts(romaji: string) {
         <div class="space-y-3">
           <p class="text-2xl font-bold">{{ k.meanings.join(', ') }}</p>
           <p class="text-sm text-stone-500">{{ k.strokeCount }} trazos · JLPT N{{ k.jlpt }}</p>
-          <a [routerLink]="['/kanji', k.character, 'practicar']" class="btn-primary inline-block">✎ Practicar trazos</a>
+          <a [routerLink]="['/kanji', k.character, 'practicar']" class="btn-primary inline-flex items-center gap-1.5"><fa-icon [icon]="icons.pen" /> Practicar trazos</a>
           <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
             @for (r of k.readings; track r.kana) {
               <dt class="font-medium text-stone-500">{{ r.type === 'on' ? "On'yomi" : "Kun'yomi" }}</dt>
@@ -79,6 +81,7 @@ function romajiParts(romaji: string) {
   `,
 })
 export class KanjiDetailPage {
+  protected readonly icons = { back: faArrowLeft, pen: faPen };
   private readonly api = inject(KanjiApi);
   readonly character = input.required<string>();
 

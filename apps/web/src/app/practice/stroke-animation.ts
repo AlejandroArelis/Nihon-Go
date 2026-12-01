@@ -1,8 +1,11 @@
 import { Component, computed, input, signal } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faRotateRight } from '../study/icons';
 
 /** Anima los trazos de KanjiVG uno tras otro, en su orden correcto. */
 @Component({
   selector: 'app-stroke-animation',
+  imports: [FaIconComponent],
   styles: `
     .draw {
       stroke-dasharray: 1;
@@ -43,10 +46,11 @@ import { Component, computed, input, signal } from '@angular/core';
         />
       }
     </svg>
-    <button type="button" class="mt-2 text-sm text-shu-600 hover:underline" (click)="replay()">↻ Repetir animación</button>
+    <button type="button" class="mt-2 text-sm text-shu-600 hover:underline" (click)="replay()"><fa-icon [icon]="replayIcon" /> Repetir animación</button>
   `,
 })
 export class StrokeAnimation {
+  protected readonly replayIcon = faRotateRight;
   readonly strokes = input.required<string[]>();
   /** Segundos por trazo. */
   readonly speed = input(0.7);

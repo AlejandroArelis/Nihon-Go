@@ -1,4 +1,6 @@
 import { Component, ElementRef, afterNextRender, computed, effect, input, output, signal, viewChild } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faVolumeHigh } from '../study/icons';
 import { FormsModule } from '@angular/forms';
 import { checkKanaTyped, type KanaQuestion, type QuizMode } from '@nihon-go/shared';
 import { SpeakButton, canSpeak, speakJapanese } from '../study/speech';
@@ -11,7 +13,7 @@ import { SpeakButton, canSpeak, speakJapanese } from '../study/speech';
  */
 @Component({
   selector: 'app-kana-quiz-card',
-  imports: [FormsModule, SpeakButton],
+  imports: [FormsModule, SpeakButton, FaIconComponent],
   template: `
     @let q = question();
     <p class="text-center text-sm text-stone-500">{{ promptText() }}</p>
@@ -23,7 +25,7 @@ import { SpeakButton, canSpeak, speakJapanese } from '../study/speech';
             <p class="text-5xl font-bold tracking-wide">{{ q.kana.romaji }}</p>
           }
           @if (speakAvailable) {
-            <button type="button" class="btn-secondary" (click)="play()">🔊 Escuchar</button>
+            <button type="button" class="btn-secondary" (click)="play()"><fa-icon [icon]="speaker" /> Escuchar</button>
           }
         </div>
       }
@@ -96,6 +98,7 @@ import { SpeakButton, canSpeak, speakJapanese } from '../study/speech';
   `,
 })
 export class KanaQuizCard {
+  protected readonly speaker = faVolumeHigh;
   readonly question = input.required<KanaQuestion>();
   readonly mode = input<QuizMode>('easy');
   readonly answered = output<boolean>();

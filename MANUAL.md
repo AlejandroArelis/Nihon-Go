@@ -21,23 +21,40 @@ navegador y se renueva cada vez que abres la app, así que solo vence si pasas u
 usarla. En **Cuenta** (tu nombre en la barra superior) puedes **Salir** o **Cerrar sesión en
 todos los dispositivos**, útil si entraste en un equipo ajeno.
 
-### 1. Inicio: lista de kanji y repaso de hoy
+### 1. Inicio: ¿qué quieres estudiar?
 
-La página principal tiene dos partes:
+La página principal ofrece dos caminos, cada uno con dos barras de avance: **Estudiado** (% que
+ya viste al menos una vez) y **Dominado** (% que recuerdas a largo plazo, ver
+[¿Cuándo un kanji está dominado?](#cuándo-un-kanji-está-dominado)).
+
+| Opción | Qué es |
+| --- | --- |
+| **Kana** | Hiragana y katakana, los silabarios del japonés. Empieza aquí si partes de cero. Ver [4.3](#43-hiragana-y-katakana). |
+| **JLPT N5** | Los 79 kanji del primer nivel del examen de japonés. |
+
+En la barra superior, **Kana** y **JLPT N5** llevan a cada sección, tu nombre (o **Cuenta** en el
+teléfono) abre tu cuenta, **Salir** cierra la sesión y el logo **日本 Nihon Go** regresa al inicio.
+
+> **Aviso de kana.** Al entrar a JLPT N5 sin haber estudiado todos los kana, aparece un aviso:
+> los kanji se leen y se preguntan con hiragana y katakana, así que conviene aprenderlos antes.
+> Puedes ir a Kana o continuar. Si marcas **No volver a mostrar este aviso**, se guarda en tu
+> cuenta y no vuelve a salir en ningún dispositivo. Si no lo marcas, sale una vez cada vez que
+> abres la app.
+
+> **Versión nueva.** Si se publica una versión nueva mientras tienes la app abierta, arriba
+> aparece «Hay una versión nueva de Nihon Go» con el botón **Recargar**.
+
+### 1.1 JLPT N5: lista de kanji y repaso de hoy
 
 **Repaso de hoy.** Una tarjeta arriba muestra cuántas tarjetas tienes pendientes y cuántos
 kanji nuevos toca aprender hoy, por ejemplo `12 pendientes · 5 kanji nuevos`. El botón
 **Empezar repaso** abre la sesión. Si no hay nada, verás «¡Al día! Vuelve más tarde.» y el
 botón aparece desactivado.
 
-Debajo hay una barra de avance: `X de 79 kanji estudiados` y cuántos tienes **dominados**
-(ver [¿Cuándo un kanji está dominado?](#cuándo-un-kanji-está-dominado)).
+Debajo están las barras de avance **Estudiado** y **Dominado** de los 79 kanji.
 
 **Kanji.** La cuadrícula con los 79 kanji y su significado principal. Los que ya estudiaste
-llevan un **punto rojo** en la esquina. Toca cualquiera para abrir su ficha.
-
-En la barra superior, **Repaso** te lleva directo a la sesión del día, **Salir** cierra la
-sesión y el logo **日本 Nihon Go** te regresa al inicio.
+llevan un **check verde** en la esquina. Toca cualquiera para abrir su ficha.
 
 > La primera vez que abres la app en un rato puede tardar **de 10 a 60 segundos** en cargar:
 > el servidor y la base de datos de desarrollo se apagan solos cuando nadie los usa. Si sale
@@ -215,7 +232,7 @@ cuántas acertaste a la primera.
 
 ### 4.1 Refuerzo
 
-**Refuerzo** (en la barra superior o junto a «Empezar repaso») te pregunta **al azar** sobre
+**Refuerzo** (junto a «Empezar repaso» en JLPT N5) te pregunta **al azar** sobre
 los kanji que ya aprendiste, les toque repaso o no. Sirve para comprobar que de verdad los
 sabes.
 
@@ -242,15 +259,16 @@ Cuando sus **tres tarjetas** están en fase de repaso y FSRS estima que las reco
 
 ### 4.3 Hiragana y katakana
 
-En la barra superior, **かな** abre la sección de kana (también hay un acceso en el inicio).
+En el inicio, o en **Kana** en la barra superior, eliges **Hiragana** o **Katakana**. Cada uno
+muestra su avance (estudiado y dominado) y se estudia por separado, con su propio repaso y
+refuerzo. Te recomendamos empezar por hiragana, pero puedes estudiar katakana cuando quieras.
 
-- **Tabla:** pestañas *Hiragana* y *Katakana* con los básicos (en orden a-i-u-e-o), los de
-  dakuten/handakuten (が, ぱ…) y las combinaciones (きゃ, しゅ…). Un punto rojo marca los que
-  ya estudiaste. Toca uno para ver su ficha: sonido 🔊, orden de trazos, un lienzo para
-  practicar (con guía y animación) y palabras de ejemplo.
-- **Kana de hoy:** funciona igual que el repaso de kanji. Cada día entran hasta **10 kana
-  nuevos**, fila por fila. Primero aprendes todo el hiragana; cuando terminas, se suma el
-  katakana.
+- **Tabla:** los básicos (en orden a-i-u-e-o), los de dakuten/handakuten (が, ぱ…) y las
+  combinaciones (きゃ, しゅ…). Un **check verde** marca los que ya estudiaste. Toca uno para
+  ver su ficha: sonido, orden de trazos, un lienzo para practicar (con guía y animación) y
+  palabras de ejemplo.
+- **Repaso de hoy:** funciona igual que el repaso de kanji. Cada día entran hasta **10 kana
+  nuevos** de ese silabario, fila por fila.
 - **Tarjetas de cada kana:**
 
 | Tarjeta | Fácil | Difícil |
@@ -298,9 +316,10 @@ scripts/package-api.mjs   arma el paquete de la API para App Service
 .github/workflows/deploy.yml   pruebas en cada PR y despliegue en cada push a main
 ```
 
-Rutas de la web: `/entrar`, `/registro`, `/` (lista), `/kanji/:c` (ficha),
-`/kanji/:c/practicar` (práctica), `/repaso`, `/refuerzo` y `/cuenta`. Todas menos las dos
-primeras piden sesión.
+Rutas de la web: `/entrar`, `/registro`, `/` (inicio), `/n5` (lista de kanji), `/kanji/:c` (ficha),
+`/kanji/:c/practicar` (práctica), `/repaso` y `/refuerzo` (kanji), `/kana`, `/kana/:silabario`,
+`/kana/:silabario/repaso`, `/kana/:silabario/refuerzo`, `/kana/:silabario/:kana` y `/cuenta`.
+Todas menos las dos primeras piden sesión. Iconos: Font Awesome Free (`apps/web/src/app/study/icons.ts`).
 
 ### Correr localmente (Windows)
 
