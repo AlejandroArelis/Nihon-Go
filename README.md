@@ -51,10 +51,13 @@ usa on'yomi o kun'yomi y escribe `packages/shared/src/data/n5.ts`.
 
 ## Hiragana y katakana
 
-La sección **Kana** (`/kana`, enlace かな en la barra) enseña los 104 hiragana y 104 katakana:
-46 básicos, 25 con dakuten/handakuten y 33 combinaciones (きゃ, しゅ…). Tiene su propio
-repaso diario (10 kana nuevos por día, por filas; el katakana se habilita al terminar el
-hiragana) y su propio Refuerzo, con las mismas dificultades Fácil/Difícil.
+El inicio (`/`) ofrece **Kana** y **JLPT N5** (`/n5`), cada uno con su % estudiado y dominado.
+La sección **Kana** (`/kana`) enseña los 104 hiragana y 104 katakana: 46 básicos, 25 con
+dakuten/handakuten y 33 combinaciones (きゃ, しゅ…). Hiragana y katakana se estudian por
+separado (`/kana/hiragana`, `/kana/katakana`), cada uno con su repaso diario (10 kana nuevos
+por día, por filas) y su Refuerzo, con las mismas dificultades Fácil/Difícil. Al entrar a
+JLPT N5 sin haber estudiado todos los kana aparece un aviso; «No volver a mostrar» se guarda en
+la cuenta (`User.hideKanaWarning`, `PATCH /api/auth/preferences`).
 
 Tarjetas de cada kana: **lectura** (kana → romaji; cuando ya conoces los kana de una palabra
 de ejemplo, a veces se pregunta la palabra), **sonido** (🔊 o romaji → elegir el kana; en
@@ -123,6 +126,7 @@ anteriores.
 | `GET /api/auth/me` | Usuario de la sesión |
 | `POST /api/auth/refresh` | Token nuevo con 7 días más |
 | `POST /api/auth/logout-all` | Cierra la sesión en todos los dispositivos |
+| `PATCH /api/auth/preferences` | Cambia preferencias, p. ej. `{ hideKanaWarning: true }` |
 | `GET /api/progress` | Tarjetas del usuario |
 | `POST /api/progress/reviews` | Guarda una calificación `{ card, log }` |
 | `POST /api/progress/import` | Une progreso del navegador `{ cards, logs }` (gana el repaso más reciente) |

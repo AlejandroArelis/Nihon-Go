@@ -2,13 +2,14 @@ import { KANA, KANA_WORDS } from '@nihon-go/shared/kana-data';
 import {
   cardKey,
   kanaCardKinds,
-  kanaStudyOrder,
+  progressSummary,
   type KanaInfo,
+  type KanaScript,
   type KanjiDetail,
   type ProgressCard,
 } from '@nihon-go/shared';
 
-/** Kana nuevos por día (una fila o dos). */
+/** Kana nuevos por día en cada silabario (una fila o dos). */
 export const NEW_KANA_PER_DAY = 10;
 
 export const KANA_BY_CHAR = new Map(KANA.map((k) => [k.character, k]));
@@ -16,14 +17,26 @@ export const kanaKinds = (c: string) => kanaCardKinds(KANA_BY_CHAR.get(c) ?? { s
 
 export { KANA, KANA_WORDS };
 
+export const SCRIPTS: KanaScript[] = ['hiragana', 'katakana'];
+export const SCRIPT_LABEL: Record<KanaScript, string> = { hiragana: 'Hiragana', katakana: 'Katakana' };
+export const SCRIPT_SAMPLE: Record<KanaScript, string> = { hiragana: 'あいう', katakana: 'アイウ' };
+export const isScript = (s: string | undefined): s is KanaScript => s === 'hiragana' || s === 'katakana';
+
+/** Kana de un silabario en orden de estudio (filas: básicos, dakuten, combinaciones). */
+export const scriptOrder = (script: KanaScript) => KANA.filter((k) => k.script === script).map((k) => k.character);
+
+/** Todos los kana. */
+export const ALL_KANA = KANA.map((k) => k.character);
+
 /** ¿Ya se estudió este kana (tiene tarjeta de lectura)? */
 export const isStudied = (cards: Record<string, ProgressCard>) => (c: string) => !!cards[cardKey(c, 'reading')];
 
-/** Orden para kana nuevos: hiragana y, al terminarlo, katakana. */
-export const studyOrder = (cards: Record<string, ProgressCard>) => kanaStudyOrder(KANA, isStudied(cards));
+/** Avance de una lista de kana: vistos, dominados y total. */
+export const kanaProgress = (chars: string[], cards: Record<string, ProgressCard>) =>
+  progressSummary(chars, cards, new Date(), kanaKinds);
 
-/** Todos los kana (para contar repasos vencidos y avance). */
-export const ALL_KANA = KANA.map((k) => k.character);
+/** ¿Ya estudió todos los kana (hiragana y katakana)? */
+export const kanaComplete = (cards: Record<string, ProgressCard>) => ALL_KANA.every(isStudied(cards));
 
 /** Adapta un kana a la forma que usa la tarjeta de trazo. */
 export function kanaAsStrokeTarget(k: KanaInfo): KanjiDetail {
@@ -38,10 +51,8 @@ export function kanaAsStrokeTarget(k: KanaInfo): KanjiDetail {
   };
 }
 
-export const SCRIPT_LABEL = { hiragana: 'Hiragana', katakana: 'Katakana' } as const;
-
 /** Filas de la tabla para mostrar: básicos (a i u e o), dakuten y combinaciones (ya yu yo). */
-export function tableRows(script: 'hiragana' | 'katakana') {
+export function tableRows(script: KanaScript) {
   const rows = new Map<string, KanaInfo[]>();
   for (const k of KANA) {
     if (k.script !== script) continue;

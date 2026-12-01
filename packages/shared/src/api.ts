@@ -1,10 +1,16 @@
 /** Contratos de la API de cuentas y progreso, compartidos por web y api. */
 import type { ProgressCard, ReviewLogEntry } from './review.js';
 
+export interface UserPreferences {
+  /** No mostrar el aviso de aprender kana antes de JLPT N5. */
+  hideKanaWarning: boolean;
+}
+
 export interface AuthUser {
   id: number;
   email: string;
   name: string;
+  preferences: UserPreferences;
 }
 
 export interface AuthResponse {

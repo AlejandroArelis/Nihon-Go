@@ -1,5 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
   KANA_QUIZ_CARD,
   buildKanaQuestion,
@@ -11,11 +12,13 @@ import {
   type CardKind,
   type KanaQuestion,
   type KanaQuizKind,
+  type KanaScript,
 } from '@nihon-go/shared';
 import { ProgressStore } from '../review/progress-store';
 import { StrokeCard, type StrokeResult } from '../study/stroke-card';
 import { ModePicker, StudyMode } from '../study/study-mode';
-import { KANA, KANA_BY_CHAR, KANA_WORDS, isStudied, kanaAsStrokeTarget } from './kana-data';
+import { faDumbbell, faTrophy } from '../study/icons';
+import { KANA, KANA_BY_CHAR, KANA_WORDS, SCRIPT_LABEL, isScript, isStudied, kanaAsStrokeTarget } from './kana-data';
 import { KanaQuizCard } from './kana-quiz-card';
 
 type ItemKind = KanaQuizKind | 'stroke';
@@ -35,18 +38,18 @@ const cardFor = (kind: ItemKind): CardKind => (kind === 'stroke' ? 'stroke' : KA
  */
 @Component({
   selector: 'app-kana-reinforce-page',
-  imports: [RouterLink, KanaQuizCard, StrokeCard, ModePicker],
+  imports: [RouterLink, FaIconComponent, KanaQuizCard, StrokeCard, ModePicker],
   template: `
     <div class="mx-auto max-w-md">
       @if (!learned().length) {
         <section class="rounded-2xl border border-stone-200 bg-white p-6 text-center shadow-sm">
-          <h1 class="text-xl font-bold">Refuerzo de kana</h1>
-          <p class="mt-2 text-stone-600">Todavía no tienes kana aprendidos. Empieza con el repaso de kana.</p>
-          <a routerLink="/kana/repaso" class="btn-primary mt-4 inline-block">Ir al repaso</a>
+          <h1 class="text-xl font-bold">Refuerzo de {{ label().toLowerCase() }}</h1>
+          <p class="mt-2 text-stone-600">Todavía no aprendes {{ label().toLowerCase() }}. Empieza con el repaso.</p>
+          <a [routerLink]="['/kana', script(), 'repaso']" class="btn-primary mt-4 inline-block">Ir al repaso</a>
         </section>
       } @else if (!started()) {
         <section class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-          <h1 class="text-xl font-bold">Refuerzo de kana</h1>
+          <h1 class="text-xl font-bold">Refuerzo de {{ label().toLowerCase() }}</h1>
           <p class="mt-1 text-sm text-stone-600">
             Preguntas al azar de tus {{ learned().length }} kana aprendidos. Si fallas una, esa tarjeta vuelve al repaso
             de hoy y la pregunta se repite al final.
@@ -88,7 +91,7 @@ const cardFor = (kind: ItemKind): CardKind => (kind === 'stroke' ? 'stroke' : KA
         </section>
       } @else {
         <section class="rounded-2xl border border-stone-200 bg-white p-6 text-center shadow-sm">
-          <p class="text-4xl">{{ failed().length ? '💪' : '🎉' }}</p>
+          <fa-icon [icon]="failed().length ? dumbbell : trophy" class="text-4xl" [class]="failed().length ? 'text-stone-500' : 'text-amber-500'" />
           <h1 class="mt-2 text-xl font-bold">Refuerzo terminado</h1>
           <p class="mt-1 text-stone-600">{{ firstTry() }} de {{ size() }} correctas a la primera.</p>
           @if (failed().length) {
@@ -97,7 +100,7 @@ const cardFor = (kind: ItemKind): CardKind => (kind === 'stroke' ? 'stroke' : KA
           }
           <div class="mt-4 flex justify-center gap-2">
             <button type="button" class="btn-secondary" (click)="started.set(false)">Otra ronda</button>
-            <a [routerLink]="failed().length ? '/kana/repaso' : '/kana'" class="btn-primary">{{ failed().length ? 'Ir al repaso' : 'Kana' }}</a>
+            <a [routerLink]="failed().length ? ['/kana', script(), 'repaso'] : ['/kana', script()]" class="btn-primary">{{ failed().length ? 'Ir al repaso' : label() }}</a>
           </div>
         </section>
       }
@@ -112,7 +115,15 @@ export class KanaReinforcePage {
   protected readonly size = signal(10);
   protected readonly started = signal(false);
 
-  protected readonly learned = computed(() => KANA.filter((k) => isStudied(this.store.cards())(k.character)));
+  protected readonly trophy = faTrophy;
+  protected readonly dumbbell = faDumbbell;
+  /** De la ruta: hiragana o katakana. */
+  readonly script = input.required<string>();
+  protected readonly label = computed(() => (isScript(this.script()) ? SCRIPT_LABEL[this.script() as KanaScript] : 'Kana'));
+
+  protected readonly learned = computed(() =>
+    KANA.filter((k) => k.script === this.script() && isStudied(this.store.cards())(k.character)),
+  );
   protected readonly queue = signal<Item[]>([]);
   protected readonly current = computed(() => this.queue()[0] ?? null);
   protected readonly question = signal<KanaQuestion | null>(null);

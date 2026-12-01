@@ -1,4 +1,6 @@
 import { Component, input } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faVolumeHigh } from './icons';
 
 /** Pronuncia texto en japonés con la voz del navegador (Web Speech API). */
 export function speakJapanese(text: string): void {
@@ -18,6 +20,7 @@ export const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis'
 /** Botón 🔊 que pronuncia `text` (se oculta si el navegador no tiene voz). */
 @Component({
   selector: 'app-speak',
+  imports: [FaIconComponent],
   template: `
     @if (available) {
       <button
@@ -27,12 +30,13 @@ export const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis'
         title="Escuchar"
         (click)="$event.stopPropagation(); speak()"
       >
-        🔊
+        <fa-icon [icon]="icon" />
       </button>
     }
   `,
 })
 export class SpeakButton {
+  protected readonly icon = faVolumeHigh;
   /** Texto a pronunciar; conviene pasar la lectura en kana para que la pronunciación sea exacta. */
   readonly text = input.required<string>();
   protected readonly available = canSpeak();

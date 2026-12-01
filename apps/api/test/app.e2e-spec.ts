@@ -62,7 +62,13 @@ describe('API (e2e)', () => {
     await request(server).post('/api/auth/login').send({ email, password: 'incorrecta' }).expect(401);
     const login = await request(server).post('/api/auth/login').send({ email, password: 'contraseña-larga' }).expect(200);
     const auth = { Authorization: `Bearer ${login.body.token}` };
-    await request(server).get('/api/auth/me').set(auth).expect(200, { id: reg.body.user.id, email, name: 'E2E' });
+    await request(server)
+      .get('/api/auth/me')
+      .set(auth)
+      .expect(200, { id: reg.body.user.id, email, name: 'E2E', preferences: { hideKanaWarning: false } });
+    const prefs = await request(server).patch('/api/auth/preferences').set(auth).send({ hideKanaWarning: true }).expect(200);
+    expect(prefs.body.preferences.hideKanaWarning).toBe(true);
+    await request(server).patch('/api/auth/preferences').set(auth).send({ hideKanaWarning: 'si' }).expect(400);
 
     const now = new Date('2026-11-01T10:00:00Z');
     const card = reviewCard(newCard('食', 'meaning', now), 3, now);

@@ -1,11 +1,11 @@
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import type { AuthResponse, AuthUser } from '@nihon-go/shared';
+import type { AuthResponse, AuthUser, UserPreferences } from '@nihon-go/shared';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { JwtPayload } from './auth.guard.js';
 import { hashPassword, verifyPassword } from './password.js';
 
-type SessionUser = AuthUser & { tokenVersion: number };
+type SessionUser = Pick<AuthUser, 'id' | 'email' | 'name'> & { tokenVersion: number; hideKanaWarning: boolean };
 
 @Injectable()
 export class AuthService {
@@ -40,6 +40,14 @@ export class AuthService {
     return this.session(await this.find(userId));
   }
 
+  async updatePreferences(userId: number, prefs: Partial<UserPreferences>): Promise<AuthUser> {
+    const user = await this.prisma.user.update({
+      where: { id: userId },
+      data: { ...(prefs.hideKanaWarning !== undefined && { hideKanaWarning: prefs.hideKanaWarning }) },
+    });
+    return toAuthUser(user);
+  }
+
   /** Invalida todos los tokens emitidos para el usuario, en todos los dispositivos. */
   async logoutAll(userId: number): Promise<void> {
     await this.prisma.user.update({ where: { id: userId }, data: { tokenVersion: { increment: 1 } } });
@@ -57,6 +65,6 @@ export class AuthService {
   }
 }
 
-function toAuthUser(user: AuthUser): AuthUser {
-  return { id: user.id, email: user.email, name: user.name };
+function toAuthUser(user: SessionUser): AuthUser {
+  return { id: user.id, email: user.email, name: user.name, preferences: { hideKanaWarning: user.hideKanaWarning } };
 }
