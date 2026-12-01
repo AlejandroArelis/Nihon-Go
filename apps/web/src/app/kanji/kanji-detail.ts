@@ -1,9 +1,10 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faArrowLeft, faPen } from '../study/icons';
+import { ProgressStore } from '../review/progress-store';
+import { faArrowLeft, faPen, faPlay } from '../study/icons';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { wordKana, type Example } from '@nihon-go/shared';
+import { cardKey, wordKana, type Example } from '@nihon-go/shared';
 import { KanjiApi } from './kanji-api';
 import { SpeakButton } from '../study/speech';
 import { StrokeOrder } from './stroke-order';
@@ -32,6 +33,9 @@ function romajiParts(romaji: string) {
           <p class="text-2xl font-bold">{{ k.meanings.join(', ') }}</p>
           <p class="text-sm text-stone-500">{{ k.strokeCount }} trazos · JLPT N{{ k.jlpt }}</p>
           <a [routerLink]="['/kanji', k.character, 'practicar']" class="btn-primary inline-flex items-center gap-1.5"><fa-icon [icon]="icons.pen" /> Practicar trazos</a>
+          @if (!studied()) {
+            <a routerLink="/repaso" [queryParams]="{ desde: k.character }" class="btn-secondary ml-2 inline-flex items-center gap-1.5"><fa-icon [icon]="icons.play" /> Estudiar desde aquí</a>
+          }
           <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
             @for (r of k.readings; track r.kana) {
               <dt class="font-medium text-stone-500">{{ r.type === 'on' ? "On'yomi" : "Kun'yomi" }}</dt>
@@ -81,9 +85,11 @@ function romajiParts(romaji: string) {
   `,
 })
 export class KanjiDetailPage {
-  protected readonly icons = { back: faArrowLeft, pen: faPen };
+  protected readonly icons = { back: faArrowLeft, pen: faPen, play: faPlay };
   private readonly api = inject(KanjiApi);
   readonly character = input.required<string>();
+  private readonly store = inject(ProgressStore);
+  protected readonly studied = computed(() => !!this.store.cards()[cardKey(this.character(), 'meaning')]);
 
   protected readonly kanji = rxResource({
     params: () => this.character(),

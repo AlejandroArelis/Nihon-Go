@@ -9,6 +9,7 @@ export {
   faCircleInfo,
   faDumbbell,
   faPen,
+  faPlay,
   faRotateRight,
   faTriangleExclamation,
   faTrophy,

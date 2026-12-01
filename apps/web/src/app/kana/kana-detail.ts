@@ -1,13 +1,14 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { scoreKanji, type Point } from '@nihon-go/shared';
 import { StrokeOrder } from '../kanji/stroke-order';
 import { DrawingPad } from '../practice/drawing-pad';
 import { StrokeAnimation } from '../practice/stroke-animation';
-import { faArrowLeft } from '../study/icons';
+import { ProgressStore } from '../review/progress-store';
+import { faArrowLeft, faPlay } from '../study/icons';
 import { SpeakButton } from '../study/speech';
-import { KANA_BY_CHAR, KANA_WORDS, SCRIPT_LABEL } from './kana-data';
+import { KANA_BY_CHAR, KANA_WORDS, SCRIPT_LABEL, isStudied } from './kana-data';
 
 /** /kana/:character: el kana, su sonido, orden de trazos, práctica y palabras de ejemplo. */
 @Component({
@@ -31,6 +32,12 @@ import { KANA_BY_CHAR, KANA_WORDS, SCRIPT_LABEL } from './kana-data';
           <app-speak [text]="k.character" />
         </div>
       </section>
+      @if (!studied()) {
+        <a [routerLink]="['/kana', k.script, 'repaso']" [queryParams]="{ desde: k.character }" class="btn-primary mt-4 inline-flex items-center gap-1.5">
+          <fa-icon [icon]="play" /> Estudiar desde aquí
+        </a>
+        <p class="mt-1 text-xs text-stone-500">Empieza el repaso con este kana como el siguiente nuevo.</p>
+      }
 
       @if (k.strokes.length) {
         <h2 class="mt-8 mb-3 text-lg font-bold">Orden de trazos</h2>
@@ -42,20 +49,22 @@ import { KANA_BY_CHAR, KANA_WORDS, SCRIPT_LABEL } from './kana-data';
             <app-stroke-animation [strokes]="k.strokes" />
             <button type="button" class="btn-secondary mt-3 w-full" (click)="animating.set(false)">Dibujar</button>
           } @else {
-            <app-drawing-pad [(strokes)]="strokes" [guide]="showGuide() ? k.strokes : []" />
-            <div class="mt-3 flex flex-wrap items-center gap-2">
-              <button type="button" class="btn-secondary" (click)="strokes.update((s) => s.slice(0, -1))" [disabled]="!strokes().length">Deshacer</button>
-              <button type="button" class="btn-secondary" (click)="reset()">Borrar</button>
-              <button type="button" class="btn-secondary" (click)="animating.set(true)">Animación</button>
-              <label class="flex items-center gap-1 text-sm">
-                <input type="checkbox" class="accent-shu-600" [checked]="showGuide()" (change)="showGuide.set(!showGuide())" /> Guía
-              </label>
-              <button type="button" class="btn-primary ml-auto" (click)="finish()" [disabled]="!strokes().length">Terminar</button>
-            </div>
-            @if (score() !== null) {
+            <app-drawing-pad [(strokes)]="strokes" [guide]="showGuide() ? k.strokes : []" [disabled]="score() !== null" />
+            @if (score() === null) {
+              <div class="mt-3 flex flex-wrap items-center gap-2">
+                <button type="button" class="btn-secondary" (click)="strokes.update((s) => s.slice(0, -1))" [disabled]="!strokes().length">Deshacer</button>
+                <button type="button" class="btn-secondary" (click)="reset()">Borrar</button>
+                <button type="button" class="btn-secondary" (click)="animating.set(true)">Animación</button>
+                <label class="flex items-center gap-1 text-sm">
+                  <input type="checkbox" class="accent-shu-600" [checked]="showGuide()" (change)="showGuide.set(!showGuide())" /> Guía
+                </label>
+                <button type="button" class="btn-primary ml-auto" (click)="finish()" [disabled]="!strokes().length">Terminar</button>
+              </div>
+            } @else {
               <p class="mt-3 text-center text-3xl font-bold" [class]="score()! >= 80 ? 'text-emerald-600' : score()! >= 60 ? 'text-amber-600' : 'text-red-600'">
                 {{ score() }}%
               </p>
+              <button type="button" class="btn-primary mt-3 w-full" (click)="reset()">Intentar de nuevo</button>
             }
           }
         </div>
@@ -88,6 +97,9 @@ export class KanaDetailPage {
   readonly character = input.required<string>();
   protected readonly label = SCRIPT_LABEL;
   protected readonly back = faArrowLeft;
+  protected readonly play = faPlay;
+  private readonly store = inject(ProgressStore);
+  protected readonly studied = computed(() => isStudied(this.store.cards())(this.character()));
   protected readonly kana = computed(() => KANA_BY_CHAR.get(this.character()) ?? null);
   protected readonly backLink = computed(() => ['/kana', this.kana()?.script ?? '']);
   protected readonly backLabel = computed(() => (this.kana() ? SCRIPT_LABEL[this.kana()!.script] : 'Kana'));

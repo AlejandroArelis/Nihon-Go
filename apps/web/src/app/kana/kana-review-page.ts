@@ -92,12 +92,15 @@ export class KanaReviewPage {
   protected readonly trophy = faTrophy;
   /** De la ruta: hiragana o katakana. */
   readonly script = input.required<string>();
+  /** Query param ?desde=お: "Estudiar desde aquí". */
+  readonly desde = input<string>();
   protected readonly label = computed(() => (isScript(this.script()) ? SCRIPT_LABEL[this.script() as KanaScript] : 'Kana'));
 
   /** Sesión de hoy del silabario (se arma una vez, al cargar la página). */
   private readonly initial = computed(() => {
     const order = isScript(this.script()) ? scriptOrder(this.script() as KanaScript) : [];
-    return buildSession(order, this.store.cards(), { newPerDay: NEW_KANA_PER_DAY, kinds: kanaKinds });
+    const startFrom = this.desde() && order.includes(this.desde()!) ? this.desde() : undefined;
+    return buildSession(order, this.store.cards(), { newPerDay: NEW_KANA_PER_DAY, kinds: kanaKinds, startFrom });
   });
   protected readonly queue = signal<SessionItem[] | null>(null);
   protected readonly current = computed(() => this.items()[0] ?? null);
