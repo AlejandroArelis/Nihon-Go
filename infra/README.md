@@ -10,6 +10,7 @@ Enterprise – MPN*. Se eligieron niveles gratuitos para que el costo sea US$0.
 | Base de datos | `sql-nihongo-zyfi6-westus3` / base `nihongo` | West US 3 | Azure SQL **oferta gratuita** (serverless GP, 32 GB) | $0 |
 | Secretos | `kv-nihongo-zyfi6` | West US 3 | Key Vault Standard (RBAC) | centavos al mes |
 | Despliegue | `id-nihongo-github` | West US 3 | Managed identity (OIDC para GitHub Actions) | $0 |
+| Pronunciación | `speech-nihongo-zyfi6` | West US 3 | Azure AI Speech **F0** (5 h de audio al mes) | $0 |
 
 **¿Por qué West US 3?** Mexico Central y South Central US no aceptan servidores nuevos de
 Azure SQL para esta suscripción. Se usó la región más cercana disponible y se puso la API en la
@@ -135,6 +136,31 @@ abre.
 `presupuesto-nihongo-dev` sobre `rg-nihongo-dev`: US$1 al mes, con correo a la cuenta de Azure al
 50 % y 100 % del gasto real y al 100 % del pronosticado. Cámbialo en el portal en
 *Cost Management → Budgets*. El gasto se actualiza con unas horas de retraso.
+
+### Evaluación de pronunciación (Azure AI Speech)
+
+`speech-nihongo-zyfi6` (Speech **F0**, West US 3) evalúa la pronunciación en japonés (ja-JP):
+puntaje 0-100 de exactitud, fluidez y completitud contra la lectura en kana. La prosodia
+(entonación) solo existe para inglés.
+
+- La clave está en Key Vault (`speech-key`) y llega a la API como referencia en `SPEECH_KEY`
+  (`SPEECH_REGION=westus3`).
+- La web pide `GET /api/speech/token` (con sesión, 20 por minuto) y recibe un **token de 10
+  minutos**; la clave nunca llega al navegador. La API reutiliza el token 8 minutos.
+- El navegador se conecta directo a `wss://westus3.stt.speech.microsoft.com` (permitido en
+  `connect-src` de la CSP) y necesita `microphone=(self)` en `Permissions-Policy`.
+- Capa F0: **5 horas de audio al mes** gratis (cada intento dura unos segundos). Si se agotan,
+  Azure rechaza hasta el mes siguiente y la app muestra «No se pudo evaluar…». Solo se permite
+  un recurso F0 de Speech por suscripción.
+
+Para rotar la clave:
+
+```powershell
+az cognitiveservices account keys regenerate -g rg-nihongo-dev -n speech-nihongo-zyfi6 --key-name key1 -o none
+$k = az cognitiveservices account keys list -g rg-nihongo-dev -n speech-nihongo-zyfi6 --query key1 -o tsv
+az keyvault secret set --vault-name kv-nihongo-zyfi6 -n speech-key --value $k -o none
+az webapp restart -g rg-nihongo-dev -n app-nihongo-api-zyfi6
+```
 
 ### Alerta del límite gratuito de Azure SQL
 

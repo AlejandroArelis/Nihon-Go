@@ -41,7 +41,7 @@ ya viste al menos una vez) y **Dominado** (% que recuerdas a largo plazo, ver
 
 | Opción | Qué es |
 | --- | --- |
-| **Kana** | Hiragana y katakana, los silabarios del japonés. Empieza aquí si partes de cero. Ver [4.3](#43-hiragana-y-katakana). |
+| **Kana** | Hiragana y katakana, los silabarios del japonés. Empieza aquí si partes de cero. Ver [4.4](#44-hiragana-y-katakana). |
 | **JLPT N5** | Los 79 kanji del primer nivel del examen de japonés. |
 
 En la barra superior, **Kana** y **JLPT N5** llevan a cada sección, tu nombre (o **Cuenta** en el
@@ -275,7 +275,23 @@ sabes.
    pregunta **se repite al final** de la ronda, marcada «otra vez», hasta que la aciertes.
 5. Al final ves cuántas acertaste a la primera y qué kanji volvieron al repaso.
 
-### 4.2 Escuchar la pronunciación
+### 4.2 Pronunciar (🎤)
+
+El botón **🎤 Pronunciar** te deja decir en voz alta una palabra o un kana y te da un puntaje
+de 0 a 100 (con Azure AI Speech). Está en cada ejemplo de la ficha de un kanji, en la ficha de
+cada kana y sus palabras, y como pregunta **Pronunciación** en los Refuerzos.
+
+1. Toca **Pronunciar**. La primera vez, el navegador pide permiso para usar el micrófono.
+2. Cuando diga «Escuchando… habla ahora», di la palabra. Al callarte, la app la evalúa.
+3. Ves el puntaje (verde con 70 % o más) y, en la ficha, el detalle: exactitud, fluidez y
+   completitud. En el Refuerzo cuenta como correcta con **70 % o más**; si no puedes hablar en
+   ese momento, toca «No puedo hablar ahora (saltar)».
+
+La app compara lo que dices con la **lectura en kana** de la palabra, así que evalúa la lectura
+correcta aunque el kanji tenga varias (一日 → ついたち o いちにち). No califica la entonación.
+Funciona en navegadores con micrófono (Chrome, Edge, Safari, Firefox) y necesita conexión.
+
+### 4.3 Escuchar la pronunciación
 
 El botón 🔊 lee la palabra en japonés con la voz de tu navegador o teléfono. Está en la ficha
 de cada kanji, en la presentación de los kanji nuevos y después de responder cada quiz. Si tu
@@ -288,7 +304,7 @@ a voz.
 Cuando sus **tres tarjetas** están en fase de repaso y FSRS estima que las recordarás por
 **21 días o más**.
 
-### 4.3 Hiragana y katakana
+### 4.4 Hiragana y katakana
 
 En el inicio, o en **Kana** en la barra superior, eliges **Hiragana** o **Katakana**. Cada uno
 muestra su avance (estudiado y dominado) y se estudia por separado, con su propio repaso y

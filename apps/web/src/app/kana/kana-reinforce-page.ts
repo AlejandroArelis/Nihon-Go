@@ -13,24 +13,28 @@ import {
   type KanaQuestion,
   type KanaQuizKind,
   type KanaScript,
+  wordsFor,
 } from '@nihon-go/shared';
 import { ProgressStore } from '../review/progress-store';
+import { PronounceCard, type PronounceTarget } from '../study/pronounce-card';
+import { canRecord } from '../study/pronunciation';
 import { StrokeCard, type StrokeResult } from '../study/stroke-card';
 import { ModePicker, StudyMode } from '../study/study-mode';
 import { faDumbbell, faTrophy } from '../study/icons';
 import { KANA, KANA_BY_CHAR, KANA_WORDS, SCRIPT_LABEL, isScript, isStudied, kanaAsStrokeTarget } from './kana-data';
 import { KanaQuizCard } from './kana-quiz-card';
 
-type ItemKind = KanaQuizKind | 'stroke';
+type ItemKind = KanaQuizKind | 'stroke' | 'pronounce';
 interface Item {
   kana: string;
   kind: ItemKind;
   retry: boolean;
 }
 
-const KIND_LABEL: Record<ItemKind, string> = { reading: 'Lectura', word: 'Palabra', sound: 'Sonido', dictation: 'Dictado', stroke: 'Trazo' };
+const KIND_LABEL: Record<ItemKind, string> = { reading: 'Lectura', word: 'Palabra', sound: 'Sonido', dictation: 'Dictado', stroke: 'Trazo', pronounce: 'Pronunciación' };
 const SIZES = [10, 20, 30];
-const cardFor = (kind: ItemKind): CardKind => (kind === 'stroke' ? 'stroke' : KANA_QUIZ_CARD[kind]);
+/** Tarjeta de repaso de cada pregunta (la pronunciación no tiene tarjeta propia). */
+const cardFor = (kind: ItemKind): CardKind | null => (kind === 'pronounce' ? null : kind === 'stroke' ? 'stroke' : KANA_QUIZ_CARD[kind]);
 
 /**
  * /kana/refuerzo: preguntas al azar de kana aprendidos. Fallar devuelve la tarjeta al repaso
@@ -38,7 +42,7 @@ const cardFor = (kind: ItemKind): CardKind => (kind === 'stroke' ? 'stroke' : KA
  */
 @Component({
   selector: 'app-kana-reinforce-page',
-  imports: [RouterLink, FaIconComponent, KanaQuizCard, StrokeCard, ModePicker],
+  imports: [RouterLink, FaIconComponent, KanaQuizCard, StrokeCard, PronounceCard, ModePicker],
   template: `
     <div class="mx-auto max-w-md">
       @if (!learned().length) {
@@ -84,6 +88,10 @@ const cardFor = (kind: ItemKind): CardKind => (kind === 'stroke' ? 'stroke' : KA
           @for (a of [attempt()]; track a) {
             @if (item.kind === 'stroke') {
               <app-stroke-card [kanji]="strokeTarget()!" [mode]="study.mode()" prompt="Dibuja el kana que se lee" (done)="strokeDone($event)" />
+            } @else if (item.kind === 'pronounce') {
+              @if (pronounceTarget(); as t) {
+                <app-pronounce-card [target]="t" (done)="$event === null ? skip() : result($event)" />
+              }
             } @else if (question(); as q) {
               <app-kana-quiz-card [question]="q" [mode]="study.mode()" (answered)="result($event)" />
             }
@@ -127,6 +135,8 @@ export class KanaReinforcePage {
   protected readonly queue = signal<Item[]>([]);
   protected readonly current = computed(() => this.queue()[0] ?? null);
   protected readonly question = signal<KanaQuestion | null>(null);
+  /** Kana o palabra que hay que pronunciar (pregunta de pronunciación). */
+  protected readonly pronounceTarget = signal<PronounceTarget | null>(null);
   protected readonly attempt = signal(0);
   protected readonly answered = signal(0);
   protected readonly firstTry = signal(0);
@@ -148,6 +158,7 @@ export class KanaReinforcePage {
       const k = pick(learned);
       const kinds: ItemKind[] = ['reading', 'word', 'sound'];
       if (cards[cardKey(k.character, 'stroke')]) kinds.push('stroke');
+      if (canRecord()) kinds.push('pronounce');
       const kind = pick(kinds);
       const key = `${k.character}:${kind}`;
       if (used.has(key) && used.size < learned.length * kinds.length) continue;
@@ -180,8 +191,18 @@ export class KanaReinforcePage {
     this.prepare();
   }
 
+  /** Saltar (por ejemplo, sin poder hablar): no cuenta como acierto ni como fallo. */
+  protected skip() {
+    const item = this.current();
+    if (!item) return;
+    if (!item.retry) this.answered.update((n) => n + 1);
+    this.queue.set(this.queue().slice(1));
+    this.prepare();
+  }
+
   private sendToReview(item: Item) {
     const kind = cardFor(item.kind);
+    if (!kind) return;
     const key = cardKey(item.kana, kind);
     if (this.sentToReview.has(key)) return;
     this.sentToReview.add(key);
@@ -196,12 +217,22 @@ export class KanaReinforcePage {
     this.attempt.update((n) => n + 1);
     const item = this.current();
     const k = item ? KANA_BY_CHAR.get(item.kana) : undefined;
+    if (item?.kind === 'pronounce' && k) {
+      // Una palabra con kana ya conocidos (si hay) o el kana solo.
+      const words = wordsFor(k, KANA_WORDS, isStudied(this.store.cards()));
+      const w = words.length && Math.random() < 0.6 ? pick(words) : undefined;
+      this.pronounceTarget.set(
+        w ? { text: w.word, reading: w.word, romaji: w.romaji, meaning: w.meaning } : { text: k.character, reading: k.character, romaji: k.romaji },
+      );
+      this.question.set(null);
+      return;
+    }
     if (!item || !k || item.kind === 'stroke') {
       this.question.set(null);
       return;
     }
     // En difícil, sonido se pregunta como dictado (escribir lo que oyes).
-    const kind = item.kind === 'sound' && this.study.mode() === 'hard' ? 'dictation' : item.kind;
+    const kind: KanaQuizKind = item.kind === 'sound' && this.study.mode() === 'hard' ? 'dictation' : (item.kind as KanaQuizKind);
     this.question.set(buildKanaQuestion(kind, k, KANA, KANA_WORDS, this.study.mode(), isStudied(this.store.cards())));
   }
 }

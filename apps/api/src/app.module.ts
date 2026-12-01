@@ -8,6 +8,7 @@ import { KanjiModule } from './kanji/kanji.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProgressModule } from './progress/progress.module.js';
 import { RateLimitGuard } from './rate-limit/rate-limit.guard.js';
+import { SpeechModule } from './speech/speech.module.js';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { RateLimitGuard } from './rate-limit/rate-limit.guard.js';
     AuthModule,
     KanjiModule,
     ProgressModule,
+    SpeechModule,
   ],
   controllers: [AppController],
   providers: [

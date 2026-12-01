@@ -43,6 +43,14 @@ export interface ImportProgressRequest {
   logs: ReviewLogEntry[];
 }
 
+/** GET /api/speech/token: token temporal de Azure Speech (la clave nunca llega al navegador). */
+export interface SpeechToken {
+  token: string;
+  region: string;
+  /** Cuándo deja de servir (ISO). */
+  expiresAt: string;
+}
+
 /** GET /api/progress */
 export interface ProgressResponse {
   cards: ProgressCard[];

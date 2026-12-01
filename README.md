@@ -126,6 +126,7 @@ anteriores.
 | `GET /api/auth/me` | Usuario de la sesión |
 | `POST /api/auth/refresh` | Token nuevo con 7 días más |
 | `POST /api/auth/logout-all` | Cierra la sesión en todos los dispositivos |
+| `GET /api/speech/token` | Token temporal (10 min) de Azure AI Speech para evaluar la pronunciación |
 | `PATCH /api/auth/preferences` | Cambia preferencias, p. ej. `{ hideKanaWarning: true }` |
 | `GET /api/progress` | Tarjetas del usuario |
 | `POST /api/progress/reviews` | Guarda una calificación `{ card, log }` |

@@ -66,6 +66,13 @@ describe('API (e2e)', () => {
       .get('/api/auth/me')
       .set(auth)
       .expect(200, { id: reg.body.user.id, email, name: 'E2E', preferences: { hideKanaWarning: false } });
+    // Token de Azure Speech: solo con sesión; con clave configurada devuelve token y región.
+    await request(server).get('/api/speech/token').expect(401);
+    if (process.env['SPEECH_KEY']) {
+      const speech = await request(server).get('/api/speech/token').set(auth).expect(200);
+      expect(speech.body.region).toBe(process.env['SPEECH_REGION']);
+      expect(speech.body.token.length).toBeGreaterThan(100);
+    }
     const prefs = await request(server).patch('/api/auth/preferences').set(auth).send({ hideKanaWarning: true }).expect(200);
     expect(prefs.body.preferences.hideKanaWarning).toBe(true);
     await request(server).patch('/api/auth/preferences').set(auth).send({ hideKanaWarning: 'si' }).expect(400);
