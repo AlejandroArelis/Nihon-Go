@@ -138,6 +138,26 @@ export function checkGrammarTyped(expected: string, input: string): boolean {
   return normalizeJapanese(input) === normalizeJapanese(expected);
 }
 
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * ¿Lo tecleado es la oración? Cada palabra con furigana vale escrita en kanji o en kana
+ * (el teclado japonés convierte ほん en 本), así que acepta cualquier mezcla: これは本です,
+ * これはほんです...
+ */
+export function checkGrammarSentence(segments: Ruby[], input: string): boolean {
+  const pattern = segments
+    .map((s) => {
+      const text = escapeRegExp(normalizeJapanese(s.text));
+      return s.reading ? `(?:${text}|${escapeRegExp(normalizeJapanese(s.reading))})` : text;
+    })
+    .join('');
+  return new RegExp(`^${pattern}$`).test(normalizeJapanese(input));
+}
+
+/** ¿Tiene letras latinas? (se pidió escribir con el teclado japonés). */
+export const hasLatin = (s: string) => /[A-Za-zＡ-Ｚａ-ｚ]/.test(s);
+
 /** Texto plano de una lista de fragmentos. */
 export const rubyText = (r: Ruby[]) => r.map((s) => s.text).join('');
 /** Lectura en kana de una lista de fragmentos. */
