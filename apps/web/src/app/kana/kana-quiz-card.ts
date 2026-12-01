@@ -1,9 +1,9 @@
-import { Component, ElementRef, afterNextRender, computed, effect, input, output, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, afterNextRender, computed, effect, inject, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { checkKanaTyped, isKana, type KanaQuestion, type QuizMode } from '@nihon-go/shared';
 import { faVolumeHigh } from '../study/icons';
-import { SpeakButton, canSpeak, speakJapanese } from '../study/speech';
+import { AudioPlayer, SpeakButton, canSpeak } from '../study/speech';
 import { SCRIPT_LABEL } from './kana-data';
 
 /**
@@ -25,14 +25,18 @@ import { SCRIPT_LABEL } from './kana-data';
         <div class="mt-3 flex flex-col items-center gap-2">
           <p class="text-5xl font-bold tracking-wide">{{ q.kana.romaji }}</p>
           @if (speakAvailable) {
-            <button type="button" class="btn-secondary" (click)="play()"><fa-icon [icon]="speaker" /> Escuchar</button>
+            <button type="button" class="btn-secondary" [class.ring-2]="playing()" [class.ring-orange-300]="playing()" (click)="play()">
+              <fa-icon [icon]="speaker" [animation]="playing() ? 'beat' : undefined" /> {{ playing() ? 'Reproduciendo…' : 'Escuchar' }}
+            </button>
           }
         </div>
       }
       @case ('dictation') {
         <div class="mt-3 flex flex-col items-center gap-2">
           @if (speakAvailable) {
-            <button type="button" class="btn-secondary px-6 py-3 text-lg" (click)="play()"><fa-icon [icon]="speaker" /> Escuchar otra vez</button>
+            <button type="button" class="btn-secondary px-6 py-3 text-lg" [class.ring-2]="playing()" [class.ring-orange-300]="playing()" (click)="play()">
+              <fa-icon [icon]="speaker" [animation]="playing() ? 'beat' : undefined" /> {{ playing() ? 'Reproduciendo…' : 'Escuchar' }}
+            </button>
           } @else {
             <!-- Sin voz en el navegador no hay dictado posible: se muestra el romaji. -->
             <p class="text-5xl font-bold tracking-wide">{{ q.word?.romaji ?? q.kana.romaji }}</p>
@@ -124,6 +128,9 @@ export class KanaQuizCard {
   readonly answered = output<boolean>();
 
   protected readonly speakAvailable = canSpeak();
+  private readonly player = inject(AudioPlayer);
+  /** El audio de esta pregunta está sonando. */
+  protected readonly playing = computed(() => this.player.playing() === this.question().audio);
   protected text = '';
   protected readonly chosen = signal<string | null>(null);
   protected readonly checked = signal(false);
@@ -160,7 +167,7 @@ export class KanaQuizCard {
   }
 
   protected play() {
-    speakJapanese(this.question().audio);
+    this.player.play(this.question().audio);
   }
 
   protected choose(option: string) {
