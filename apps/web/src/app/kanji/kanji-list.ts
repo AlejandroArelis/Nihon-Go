@@ -10,6 +10,14 @@ import { KanjiApi } from './kanji-api';
   selector: 'app-kanji-list',
   imports: [RouterLink],
   template: `
+    <a routerLink="/kana" class="mb-4 flex items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm hover:border-shu-500">
+      <span class="font-jp text-3xl text-shu-600">あア</span>
+      <span>
+        <span class="block font-bold">Hiragana y katakana</span>
+        <span class="block text-sm text-stone-600">Aprende los kana con repaso, quizzes, sonido y trazos.</span>
+      </span>
+      <span class="ml-auto text-stone-400">→</span>
+    </a>
     @if (kanji(); as list) {
       @if (list.length) {
         <section class="mb-6 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">

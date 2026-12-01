@@ -11,9 +11,13 @@ datasource db {
   provider = "sqlserver"
 }
 
+/// Carácter que se estudia: un kanji o un kana (script indica cuál).
+/// Los kana usan la misma tabla para compartir el sistema de tarjetas y progreso.
 model Kanji {
   id          Int       @id @default(autoincrement())
   character   String    @unique
+  /// "kanji", "hiragana" o "katakana"
+  script      String    @default("kanji") @db.NVarChar(10)
   jlpt        Int
   strokeCount Int
   /// Significados en español, como JSON: ["comer", "comida"]
@@ -23,6 +27,8 @@ model Kanji {
   readings    Reading[]
   examples    Example[]
   cards       Card[]
+
+  @@index([script])
 }
 
 model Reading {

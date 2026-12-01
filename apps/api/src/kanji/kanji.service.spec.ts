@@ -8,6 +8,7 @@ describe('KanjiService', () => {
         findUnique: vi.fn().mockResolvedValue({
           id: 1,
           character: '食',
+          script: 'kanji',
           jlpt: 5,
           strokeCount: 9,
           meanings: '["comer"]',
