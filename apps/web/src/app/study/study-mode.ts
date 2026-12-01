@@ -51,6 +51,6 @@ export class ModePicker {
   protected readonly study = inject(StudyMode);
   protected readonly modes: { value: QuizMode; label: string; help: string }[] = [
     { value: 'easy', label: 'Fácil', help: 'Eliges entre opciones. Puedes ver la guía de trazos.' },
-    { value: 'hard', label: 'Difícil', help: 'Tecleas la respuesta (romaji o kana). Sin guía de trazos.' },
+    { value: 'hard', label: 'Difícil', help: 'Tecleas la respuesta en romaji (letras latinas, p. ej. ka) o kana. Sin guía de trazos.' },
   ];
 }

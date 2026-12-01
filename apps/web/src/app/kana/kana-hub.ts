@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { RomajiInfo } from '../study/romaji-info';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { ProgressStore } from '../review/progress-store';
@@ -9,13 +10,14 @@ import { SCRIPTS, SCRIPT_LABEL, SCRIPT_SAMPLE, kanaProgress, scriptOrder } from 
 /** /kana: elegir hiragana o katakana, con el avance de cada uno. */
 @Component({
   selector: 'app-kana-hub',
-  imports: [RouterLink, FaIconComponent, ProgressBars],
+  imports: [RouterLink, FaIconComponent, ProgressBars, RomajiInfo],
   template: `
     <a routerLink="/" class="inline-flex items-center gap-1 text-sm text-stone-500 hover:text-shu-600">
       <fa-icon [icon]="back" /> Inicio
     </a>
     <h1 class="mt-2 text-2xl font-bold">Kana</h1>
     <p class="mt-1 text-stone-600">Los dos silabarios del japonés. Te recomendamos empezar por hiragana.</p>
+    <div class="mt-4"><app-romaji-info /></div>
 
     <div class="mt-5 grid gap-4 sm:grid-cols-2">
       @for (s of scripts(); track s.script) {

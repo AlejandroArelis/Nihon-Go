@@ -13,6 +13,18 @@ por trazo. El repaso espaciado (FSRS) decide qué estudiar cada día.
 
 ## Parte 1. Cómo se usa
 
+### Términos
+
+| Término | Qué es |
+| --- | --- |
+| **Kana** | Los dos silabarios del japonés: cada carácter es un sonido (か = ka). |
+| **Hiragana** | Kana para palabras japonesas y partes gramaticales: あ, か, さ… |
+| **Katakana** | Kana para palabras extranjeras y nombres: ア, カ, サ… |
+| **Romaji** | El japonés escrito con letras latinas: か = *ka*, し = *shi*, すし = *sushi*. La app lo usa para indicar cómo suena cada kana; la meta es leer kana sin necesitarlo. |
+| **Dakuten / handakuten** | Marcas que cambian el sonido: か → が (ka → ga), は → ぱ (ha → pa). |
+| **Kanji** | Caracteres de origen chino que representan ideas y palabras: 食 (comer). |
+| **On'yomi / kun'yomi** | Lectura de origen chino / lectura japonesa de un kanji. |
+
 ### Antes de empezar: crear cuenta y entrar
 
 Al abrir la app sin sesión verás **Entrar**. Si no tienes cuenta, toca **Crear una** y llena

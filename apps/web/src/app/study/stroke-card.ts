@@ -1,4 +1,4 @@
-import { Component, effect, input, output, signal } from '@angular/core';
+import { Component, computed, effect, input, output, signal } from '@angular/core';
 import { scoreKanji, type KanjiDetail, type Point, type QuizMode } from '@nihon-go/shared';
 import { DrawingPad } from '../practice/drawing-pad';
 
@@ -62,9 +62,12 @@ export class StrokeCard {
   protected readonly score = signal<number | null>(null);
   protected readonly showGuide = signal(false);
 
+  /** Solo el carácter: si el padre pasa un objeto nuevo con el mismo carácter, no se borra el dibujo. */
+  private readonly character = computed(() => this.kanji().character);
+
   constructor() {
     effect(() => {
-      this.kanji();
+      this.character();
       this.strokes.set([]);
       this.score.set(null);
       this.showGuide.set(false);

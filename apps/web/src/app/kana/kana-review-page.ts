@@ -57,7 +57,7 @@ const REQUEUE_MS = 15 * 60 * 1000;
               @if (needsIntro()) {
                 <app-kana-intro [kana]="k" (continue)="markIntroduced(k.character)" />
               } @else if (item.kind === 'stroke') {
-                <app-stroke-card [kanji]="strokeTarget(k)" [mode]="study.mode()" [isNew]="item.isNew" prompt="Dibuja el kana que se lee" (done)="rateStroke($event)" />
+                <app-stroke-card [kanji]="strokeTarget()!" [mode]="study.mode()" [isNew]="item.isNew" prompt="Dibuja el kana que se lee" (done)="rateStroke($event)" />
               } @else if (question(); as q) {
                 <app-kana-quiz-card [question]="q" [mode]="study.mode()" (answered)="rate($event ? 3 : 1)" />
               }
@@ -84,7 +84,11 @@ export class KanaReviewPage {
   private readonly store = inject(ProgressStore);
   protected readonly study = inject(StudyMode);
   protected readonly kindLabel = KIND_LABEL;
-  protected readonly strokeTarget = kanaAsStrokeTarget;
+  /** Objeto estable para la tarjeta de trazo (uno por kana, no uno por redibujo). */
+  protected readonly strokeTarget = computed(() => {
+    const k = this.current() && KANA_BY_CHAR.get(this.current()!.kanji);
+    return k ? kanaAsStrokeTarget(k) : null;
+  });
   protected readonly trophy = faTrophy;
   /** De la ruta: hiragana o katakana. */
   readonly script = input.required<string>();

@@ -1,4 +1,5 @@
 import { Component, ElementRef, afterNextRender, computed, effect, input, output, signal, viewChild } from '@angular/core';
+import { RomajiInfo } from '../study/romaji-info';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faVolumeHigh } from '../study/icons';
 import { FormsModule } from '@angular/forms';
@@ -13,7 +14,7 @@ import { SpeakButton, canSpeak, speakJapanese } from '../study/speech';
  */
 @Component({
   selector: 'app-kana-quiz-card',
-  imports: [FormsModule, SpeakButton, FaIconComponent],
+  imports: [FormsModule, SpeakButton, FaIconComponent, RomajiInfo],
   template: `
     @let q = question();
     <p class="text-center text-sm text-stone-500">{{ promptText() }}</p>
@@ -42,6 +43,7 @@ import { SpeakButton, canSpeak, speakJapanese } from '../study/speech';
     @if (typed()) {
       <form class="mt-5" (ngSubmit)="check()">
         <label class="block text-sm font-medium" for="kana-input">Lectura en romaji</label>
+        <app-romaji-info [compact]="true" />
         <input
           #answerInput
           id="kana-input"

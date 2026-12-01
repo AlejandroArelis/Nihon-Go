@@ -1,4 +1,5 @@
 import { Component, ElementRef, afterNextRender, computed, effect, input, output, signal, viewChild } from '@angular/core';
+import { RomajiInfo } from './romaji-info';
 import { FormsModule } from '@angular/forms';
 import {
   checkTyped,
@@ -23,7 +24,7 @@ const PROMPT = {
  */
 @Component({
   selector: 'app-quiz-card',
-  imports: [FormsModule, SpeakButton],
+  imports: [FormsModule, SpeakButton, RomajiInfo],
   template: `
     @let q = question();
     <p class="text-center text-sm text-stone-500">{{ prompt[q.kind] }}</p>
@@ -64,6 +65,9 @@ const PROMPT = {
         <label class="block text-sm font-medium" [attr.for]="'quiz-input'">
           {{ q.kind === 'reading' ? 'Lectura (romaji o kana)' : 'Significado en español' }}
         </label>
+        @if (q.kind === 'reading') {
+          <app-romaji-info [compact]="true" />
+        }
         <input
           #answerInput
           id="quiz-input"
