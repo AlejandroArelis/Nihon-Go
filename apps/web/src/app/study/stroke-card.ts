@@ -10,7 +10,8 @@ export interface StrokeResult {
 
 /**
  * Dibujar el kanji a partir de su significado y lecturas.
- * Kanji nuevo: con guía. Fácil: botón "Ver guía" (usarla cuenta como fallo). Difícil: sin guía.
+ * Fácil: guía en lo nuevo y botón "Ver guía" en repasos (usarla cuenta como fallo).
+ * Difícil: nunca hay guía, ni en lo nuevo (el orden de trazos se ve en la presentación).
  */
 @Component({
   selector: 'app-stroke-card',
@@ -25,15 +26,16 @@ export interface StrokeResult {
       <div class="mb-3"></div>
     }
     @if (score() === null) {
-      <app-drawing-pad [(strokes)]="strokes" [guide]="isNew() || showGuide() ? k.strokes : []" />
-      <div class="mt-3 flex items-center gap-2">
+      <app-drawing-pad [(strokes)]="strokes" [guide]="guideVisible() ? k.strokes : []" />
+      <div class="mt-3 flex flex-wrap items-center gap-2">
         <button type="button" class="btn-secondary" (click)="strokes.update((s) => s.slice(0, -1))" [disabled]="!strokes().length">Deshacer</button>
+        <button type="button" class="btn-secondary" (click)="strokes.set([])" [disabled]="!strokes().length">Borrar</button>
         @if (!isNew() && mode() === 'easy') {
           <button type="button" class="btn-secondary" (click)="showGuide.set(true)" [disabled]="showGuide()">Ver guía</button>
         }
         <button type="button" class="btn-primary ml-auto" (click)="finish()" [disabled]="!strokes().length">Terminar</button>
       </div>
-      @if (!isNew() && mode() === 'hard') {
+      @if (mode() === 'hard') {
         <p class="mt-2 text-center text-xs text-stone-500">Modo difícil: sin guía de trazos.</p>
       }
     } @else {
@@ -61,6 +63,8 @@ export class StrokeCard {
   protected readonly strokes = signal<Point[][]>([]);
   protected readonly score = signal<number | null>(null);
   protected readonly showGuide = signal(false);
+  /** Fácil: guía en lo nuevo o si se pide. Difícil: nunca (ni en lo nuevo). */
+  protected readonly guideVisible = computed(() => this.mode() === 'easy' && (this.isNew() || this.showGuide()));
 
   /** Solo el carácter: si el padre pasa un objeto nuevo con el mismo carácter, no se borra el dibujo. */
   private readonly character = computed(() => this.kanji().character);

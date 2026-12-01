@@ -233,7 +233,8 @@ y **el porcentaje elige el botón por ti**:
 | 60–74% | Difícil |
 | Menos de 60% | Otra vez |
 
-- En los kanji **nuevos** la guía aparece sola, para que aprendas a escribirlo.
+- En modo **Fácil**, en los kanji y kana **nuevos** la guía aparece sola para que aprendas a escribirlos. En modo **Difícil** nunca hay guía, ni siquiera en los nuevos.
+- **Deshacer** quita el último trazo y **Borrar** limpia todo el lienzo.
 - En repasos, en modo **Fácil** puedes tocar **Ver guía** si te atoras, pero entonces la
   tarjeta cuenta como **Otra vez**. En modo **Difícil** no hay guía.
 - Toca **Continuar** para pasar a la siguiente.
