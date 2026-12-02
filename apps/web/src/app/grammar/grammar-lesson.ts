@@ -34,7 +34,7 @@ import { withoutPunctuation } from './grammar-data';
         <li class="rounded-xl border border-stone-200 bg-white p-3">
           <p class="flex flex-wrap items-center gap-1 text-2xl">
             <app-furigana [segments]="e.segments" />
-            <app-speak [text]="e.kana" />
+            <app-speak [text]="e.text" />
           </p>
           <p class="text-stone-700">{{ e.translation }}</p>
           @if (pronounce()) {
