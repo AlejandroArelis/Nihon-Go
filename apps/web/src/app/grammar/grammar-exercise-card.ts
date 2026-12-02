@@ -80,7 +80,7 @@ const PROMPT: Record<GrammarExercise['kind'], string> = {
         @case ('translate') {
           <div class="mt-3 flex items-center justify-center gap-1 text-3xl">
             <app-furigana [segments]="ex.sentence.segments" />
-            <app-speak [text]="ex.sentence.kana" />
+            <app-speak [text]="ex.sentence.text" />
           </div>
         }
         @case ('listen') {
@@ -148,7 +148,7 @@ const PROMPT: Record<GrammarExercise['kind'], string> = {
           @if (sentence(); as s) {
             <p class="mt-2 flex flex-wrap items-center gap-1 text-xl">
               <app-furigana [segments]="s.segments" />
-              <app-speak [text]="s.kana" />
+              <app-speak [text]="s.text" />
             </p>
             <p class="text-stone-700">{{ s.translation }}</p>
           }
@@ -214,12 +214,12 @@ export class GrammarExerciseCard {
     const ex = this.exercise();
     if (ex.kind !== 'pronounce') return null;
     const s = ex.sentence;
-    return { text: s.text, segments: s.segments, reading: withoutPunctuation(s.kana), audio: s.kana, meaning: s.translation };
+    return { text: s.text, segments: s.segments, reading: withoutPunctuation(s.kana), audio: s.text, meaning: s.translation };
   });
 
   protected readonly playing = computed(() => {
     const s = this.sentence();
-    return !!s && this.player.playing() === s.kana;
+    return !!s && this.player.playing() === s.text;
   });
 
   constructor() {
@@ -241,7 +241,7 @@ export class GrammarExerciseCard {
 
   protected play() {
     const s = this.sentence();
-    if (s) this.player.play(s.kana);
+    if (s) this.player.play(s.text);
   }
 
   protected choose(o: string) {
@@ -296,7 +296,7 @@ export class GrammarExerciseCard {
     this.checked.set(true);
     const s = this.sentence();
     // Al responder, se oye la oración completa (refuerza la escucha).
-    if (s && this.exercise().kind !== 'listen') this.player.play(s.kana);
+    if (s && this.exercise().kind !== 'listen') this.player.play(s.text);
     setTimeout(() => this.continueButton()?.nativeElement.focus());
   }
 }

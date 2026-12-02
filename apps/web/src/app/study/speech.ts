@@ -68,7 +68,10 @@ const canUseBrowserVoice = () => typeof window !== 'undefined' && 'speechSynthes
 /** ¿Se puede reproducir audio? (Siempre que haya un navegador; los MP3 funcionan en todos.) */
 export const canSpeak = () => typeof window !== 'undefined' && typeof Audio !== 'undefined';
 
-/** Botón que pronuncia `text` (conviene pasar la lectura en kana). Se anima mientras suena. */
+/**
+ * Botón que pronuncia `text`. Para palabras sueltas conviene la lectura en kana; para oraciones,
+ * el texto con kanji (en kana la voz no distingue la partícula は de la sílaba ha). Se anima mientras suena.
+ */
 @Component({
   selector: 'app-speak',
   imports: [FaIconComponent],

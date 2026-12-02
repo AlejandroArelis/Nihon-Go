@@ -464,7 +464,7 @@ kanji (el seed actualiza cada kanji sin borrar el progreso de los usuarios).
 
 Los MP3 de `apps/web/public/audio/` se generan con Azure TTS (voz `ja-JP-NanamiNeural`, un
 poco más lenta de lo normal): un archivo por kana, por palabra de kana y por lectura de cada
-ejemplo de kanji, y por cada oración de gramática (ejemplos y ejercicios). El nombre del archivo son los códigos de sus caracteres (`ひとつ` →
+ejemplo de kanji, y por cada oración de gramática (ejemplos y ejercicios). Las oraciones se generan desde el texto con kanji, porque escritas solo en kana la voz lee la partícula は como «ha»; las palabras de lectura ambigua (家, 七時, 人, 日本, 何) se fijan con su lectura (lista `AMBIGUOUS` en el script). El nombre del archivo son los códigos de sus caracteres (`ひとつ` →
 `3072-3068-3064.mp3`, ver `audioFileName` en `packages/shared/src/audio.ts`).
 
 Después de agregar palabras o ejemplos, compila shared y genera los que faltan (usa

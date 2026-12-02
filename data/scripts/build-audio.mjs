@@ -3,7 +3,9 @@
 //   - cada kana (あ, きゃ, ア...),
 //   - cada palabra de ejemplo de kana (data/kana/palabras-es.json),
 //   - la lectura en kana de cada ejemplo de kanji (ひとつ, いちがつ...),
-//   - cada oración de gramática (ejemplos y ejercicios, en kana).
+//   - cada oración de gramática (ejemplos y ejercicios), con el texto en kanji: escrita solo en
+//     kana, la voz no distingue la partícula は (wa) de la sílaba ha. Las palabras de lectura
+//     ambigua (家 いえ/うち, 七時 しちじ/ななじ...) se fijan con <sub alias> en katakana.
 // Se guardan en apps/web/public/audio/<código>.mp3 (ver audioFileName en @nihon-go/shared).
 // Solo genera los que faltan, así que se puede volver a correr tras editar los datos.
 //
@@ -41,22 +43,31 @@ const key = process.env.SPEECH_KEY ?? fileEnv.SPEECH_KEY;
 const region = process.env.SPEECH_REGION ?? fileEnv.SPEECH_REGION;
 if (!key || !region) throw new Error('Falta SPEECH_KEY o SPEECH_REGION (entorno o apps/api/.env)');
 
-const texts = [
-  ...new Set([
-    ...KANA.map((k) => k.character),
-    ...KANA_WORDS.map((w) => w.word),
-    ...N5_KANJI.flatMap((k) => k.examples.map((e) => wordKana(e))),
-    ...GRAMMAR_N5.flatMap((g) => [...g.examples.map((e) => e.kana), ...g.exercises.map((x) => x.full.kana)]),
-  ]),
-];
-
 const escapeXml = (s) => s.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[c]);
+const toKatakana = (s) => s.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
+
+/** Palabras cuya lectura la voz podría adivinar mal según el contexto: se fija la lectura. */
+const AMBIGUOUS = new Set(['家', '七時', '人', '日本', '何']);
+
+/** SSML de una oración de gramática: el texto con kanji, fijando las lecturas ambiguas. */
+const sentenceSsml = (s) =>
+  s.segments
+    .map((r) => (r.reading && AMBIGUOUS.has(r.text) ? `<sub alias="${toKatakana(r.reading)}">${escapeXml(r.text)}</sub>` : escapeXml(r.text)))
+    .join('');
+
+/** Cada audio: el texto que da nombre al archivo y el SSML que se le pasa a la voz. */
+const entries = new Map();
+const add = (text, ssml = escapeXml(text)) => entries.has(text) || entries.set(text, ssml);
+KANA.forEach((k) => add(k.character));
+KANA_WORDS.forEach((w) => add(w.word));
+N5_KANJI.forEach((k) => k.examples.forEach((e) => add(wordKana(e))));
+GRAMMAR_N5.forEach((g) => [...g.examples, ...g.exercises.map((x) => x.full)].forEach((s) => add(s.text, sentenceSsml(s))));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function synthesize(text) {
+async function synthesize(text, body) {
   const ssml =
     `<speak version="1.0" xml:lang="ja-JP"><voice name="ja-JP-NanamiNeural">` +
-    `<prosody rate="-10%">${escapeXml(text)}</prosody></voice></speak>`;
+    `<prosody rate="-10%">${body}</prosody></voice></speak>`;
   for (let attempt = 1; ; attempt++) {
     const res = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
       method: 'POST',
@@ -79,11 +90,11 @@ async function synthesize(text) {
 }
 
 mkdirSync(outDir, { recursive: true });
-const missing = texts.filter((t) => !existsSync(join(outDir, audioFileName(t))));
-console.log(`${texts.length} textos, faltan ${missing.length}`);
+const missing = [...entries.keys()].filter((t) => !existsSync(join(outDir, audioFileName(t))));
+console.log(`${entries.size} textos, faltan ${missing.length}`);
 let done = 0;
 for (const text of missing) {
-  writeFileSync(join(outDir, audioFileName(text)), await synthesize(text));
+  writeFileSync(join(outDir, audioFileName(text)), await synthesize(text, entries.get(text)));
   done++;
   if (done % 25 === 0 || done === missing.length) console.log(`  ${done}/${missing.length}`);
   await sleep(3100); // ~19 por minuto, dentro del límite de la capa gratuita
