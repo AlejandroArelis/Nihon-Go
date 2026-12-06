@@ -37,10 +37,19 @@ export interface GrammarPoint {
   title: string;
   meaning: string;
   pattern: string;
+  /** Piezas que enseña este punto ({は}, {です}...): solo se preguntan si ya lo estudiaste. */
+  pieces: string[];
   /** Párrafos con furigana. */
   explanation: Ruby[][];
   notes: Ruby[][];
   examples: GrammarSentence[];
+}
+
+/** Una palabra del vocabulario de los ejemplos: cómo aparece en el texto, con furigana y su significado. */
+export interface GrammarWord {
+  surfaces: string[];
+  word: Ruby[];
+  meaning: string;
 }
 
 export const GRAMMAR_CARD_KINDS: CardKind[] = ['grammar', 'grammar-use'];
@@ -63,12 +72,13 @@ const VERB_ENDINGS = new Set(['ます', 'ません', 'ました', 'ませんで�
  */
 export const GRAMMAR_CONFUSABLES: Record<string, string[]> = {
   // Partículas
-  は: ['を', 'に', 'の', 'で'],
-  が: ['を', 'に', 'で', 'の'],
+  // Sin の después de は, が, に o で: 私の学生です, 図書館の本を読みます también son japonés correcto.
+  は: ['を', 'に', 'で'],
+  が: ['を', 'に', 'で'],
   を: ['に', 'で', 'は', 'の'],
-  に: ['で', 'を', 'は', 'の'],
+  に: ['で', 'を', 'は'],
   へ: ['で', 'を', 'は'],
-  で: ['に', 'を', 'は', 'の'],
+  で: ['に', 'を', 'は'],
   の: ['は', 'を', 'に'],
   か: ['の', 'は', 'を'],
   も: ['は', 'が', 'を'],
@@ -91,10 +101,11 @@ export const GRAMMAR_CONFUSABLES: Record<string, string[]> = {
   ここ: ['そこ', 'あそこ', 'これ'],
   そこ: ['ここ', 'あそこ', 'それ'],
   あそこ: ['ここ', 'そこ', 'あれ'],
-  // です y su negativo
-  です: ['じゃありません', 'ます', 'ました'],
-  じゃありません: ['です', 'ません', 'ました'],
-  ではありません: ['です', 'ません', 'ました'],
+  // です y su negativo: solo entre sí. Con ます/ました, 休み + ました = 休みました («descansé») sería otra
+  // oración correcta.
+  です: ['じゃありません'],
+  じゃありません: ['です'],
+  ではありません: ['です'],
   // Terminaciones del verbo
   ます: ['ました', 'ません', 'ませんでした'],
   ました: ['ます', 'ませんでした', 'ません'],
@@ -106,8 +117,8 @@ export const GRAMMAR_CONFUSABLES: Record<string, string[]> = {
   // Existencia: あります (cosas) / います (personas y animales)
   あります: ['います', 'です', 'ありません'],
   います: ['あります', 'です', 'いません'],
-  ありません: ['いません', 'あります', 'じゃありません'],
-  いません: ['ありません', 'います', 'じゃありません'],
+  ありません: ['いません', 'あります'],
+  いません: ['ありません', 'います'],
   ありました: ['いました', 'あります', 'ありません'],
   いました: ['ありました', 'います', 'いません'],
 };
@@ -188,10 +199,49 @@ export function grammarPieceChange(correct: GrammarSentence, other: GrammarSente
 /** Piezas que podrían ir en lugar de un slot sin dejar de ser correctas (la suya y sus alts). */
 const accepted = (s: Ruby) => [s.text, ...(s.alts ?? [])];
 
-/** Opciones incorrectas para un slot (sin las alternativas válidas). */
-function wrongFor(s: Ruby): string[] {
+/** Piezas conocidas (de puntos ya estudiados); undefined = todas. */
+export type KnownPieces = ReadonlySet<string> | undefined;
+
+/** ¿Se puede preguntar este slot? (su pieza y sus alternativas son de puntos conocidos) */
+const isKnown = (s: Ruby, known: KnownPieces) => !known || accepted(s).every((p) => known.has(p));
+
+/** Opciones incorrectas para un slot (sin las alternativas válidas y solo piezas conocidas). */
+function wrongFor(s: Ruby, known?: KnownPieces): string[] {
   const ok = new Set(accepted(s));
-  return (GRAMMAR_CONFUSABLES[s.text] ?? []).filter((c) => !ok.has(c));
+  return (GRAMMAR_CONFUSABLES[s.text] ?? []).filter((c) => !ok.has(c) && (!known || known.has(c)));
+}
+
+/** Piezas que conoce quien ya estudió estos puntos. */
+export function grammarKnownPieces(points: GrammarPoint[], studied: (id: string) => boolean): Set<string> {
+  return new Set(points.filter((p) => studied(p.id)).flatMap((p) => p.pieces));
+}
+
+/** Punto que enseña cada pieza (para enlazar a él). */
+export function grammarPieceOwner(points: GrammarPoint[]): Map<string, GrammarPoint> {
+  return new Map(points.flatMap((p) => p.pieces.map((piece) => [piece, p] as const)));
+}
+
+/**
+ * Palabras del vocabulario que aparecen en un texto, en orden: en cada posición se toma la forma
+ * más larga (日本語 antes que 日本), sin repetir.
+ */
+export function grammarWords(text: string, vocab: GrammarWord[]): GrammarWord[] {
+  const out: GrammarWord[] = [];
+  for (let i = 0; i < text.length; ) {
+    let best: GrammarWord | undefined;
+    let len = 0;
+    for (const w of vocab)
+      for (const s of w.surfaces)
+        if (s.length > len && text.startsWith(s, i)) {
+          best = w;
+          len = s.length;
+        }
+    if (best) {
+      if (!out.includes(best)) out.push(best);
+      i += len;
+    } else i++;
+  }
+  return out;
 }
 
 /** Arma una oración a partir de fragmentos (sin traducción si no se da). */
@@ -283,14 +333,16 @@ function transformFits(s: GrammarSentence, i: number, to: string): boolean {
  * ました...), sin chocar con las palabras de tiempo (昨日, 明日...). Las preguntas no se
  * transforman; a una afirmación con です o ます se le puede agregar か.
  */
-export function grammarTransforms(s: GrammarSentence): GrammarTransform[] {
+export function grammarTransforms(s: GrammarSentence, known?: KnownPieces): GrammarTransform[] {
   // 何も, だれも, どこも solo van con negativo: cambiar el tiempo o la polaridad las rompe.
   if (isQuestion(s) || /(なに|なん|だれ|どこ)も/.test(s.kana)) return [];
   const slots = slotIndexes(s).filter((i) => TRANSFORMS[s.segments[i].text]);
   if (!slots.length) return [];
   const i = slots[slots.length - 1];
   const seg = s.segments[i];
-  const out: GrammarTransform[] = TRANSFORMS[seg.text].filter((t) => transformFits(s, i, t.to)).map((t) => ({
+  const out: GrammarTransform[] = TRANSFORMS[seg.text]
+    .filter((t) => transformFits(s, i, t.to) && (!known || known.has(t.to)))
+    .map((t) => ({
     label: t.label,
     slot: i,
     answers: t.desu ? [`${t.to}です`, t.to] : [t.to, ...(t.alts ?? [])],
@@ -298,7 +350,7 @@ export function grammarTransforms(s: GrammarSentence): GrammarTransform[] {
   }));
   // Pregunta: solo si です/ます cierran la oración (〜です。 → 〜ですか。), y no sobre uno mismo (私は…ですか).
   const rest = rubyText(s.segments.slice(i + 1));
-  if (ASKABLE.has(seg.text) && /^[。]?$/.test(rest) && !s.text.startsWith('私')) {
+  if (ASKABLE.has(seg.text) && /^[。]?$/.test(rest) && !s.text.startsWith('私') && (!known || known.has('か'))) {
     const segments = [...s.segments.slice(0, i + 1), { text: 'か', slot: true }, ...s.segments.slice(i + 1)];
     out.push({ label: 'Como pregunta', slot: i + 1, answers: ['か'], result: makeSentence(segments) });
   }
@@ -390,13 +442,13 @@ export function checkGrammarTiles(tiles: GrammarTile[], picked: string[]): boole
 }
 
 /** Fichas de sobra: una partícula o terminación incorrecta que no esté ya entre las fichas. */
-function extraTiles(s: GrammarSentence, tiles: GrammarTile[], count: number, rng: Rng): GrammarTile[] {
+function extraTiles(tiles: GrammarTile[], count: number, rng: Rng, known?: KnownPieces): GrammarTile[] {
   const have = new Set(tiles.map((t) => t.text));
   const candidates: GrammarTile[] = [];
   for (const tile of tiles) {
     const last = tile.segments[tile.segments.length - 1];
     if (!last.slot) continue;
-    for (const w of wrongFor(last)) {
+    for (const w of wrongFor(last, known)) {
       const segments = [...tile.segments.slice(0, -1), { text: w, slot: true }];
       const t = { segments, text: rubyText(segments), instead: last.text };
       if (!have.has(t.text) && !candidates.some((c) => c.text === t.text)) candidates.push(t);
@@ -460,18 +512,19 @@ function translationOptions(answer: string, point: GrammarPoint, all: GrammarPoi
  * Oraciones casi iguales a la correcta (una pieza cambiada, sin o con か, otro tiempo verbal),
  * tomando cada una de un lugar distinto de la oración cuando se puede.
  */
-function nearMisses(s: GrammarSentence, count: number, rng: Rng): GrammarSentence[] {
+function nearMisses(s: GrammarSentence, count: number, rng: Rng, known?: KnownPieces): GrammarSentence[] {
   const groups: GrammarSentence[][] = [];
   for (const i of slotIndexes(s)) {
     const seg = s.segments[i];
+    if (!isKnown(seg, known)) continue;
     if (seg.text === 'か') {
       // Quitar か: la pregunta se vuelve afirmación.
       groups.push([makeSentence(s.segments.filter((_, j) => j !== i))]);
       continue;
     }
-    groups.push(wrongFor(seg).map((w) => replaceSlot(s, i, w)));
+    groups.push(wrongFor(seg, known).map((w) => replaceSlot(s, i, w)));
   }
-  const q = grammarTransforms(s).find((t) => t.label === 'Como pregunta');
+  const q = grammarTransforms(s, known).find((t) => t.label === 'Como pregunta');
   if (q) groups.push([q.result]);
   const seen = new Set([s.text]);
   const pool = shuffle(groups, rng).map((g) => shuffle(g, rng));
@@ -490,34 +543,52 @@ function nearMisses(s: GrammarSentence, count: number, rng: Rng): GrammarSentenc
 
 const canBuild = (s: GrammarSentence) => grammarTiles(s).length >= 3;
 
-/** Arma un ejercicio de un punto. `kinds` limita los tipos (p. ej. sin 'pronounce' si no hay micrófono). */
+/** Slots que se pueden preguntar al completar: piezas conocidas con al menos una opción falsa. */
+const fillSlots = (s: GrammarSentence, known: KnownPieces) =>
+  slotIndexes(s).filter((i) => isKnown(s.segments[i], known) && wrongFor(s.segments[i], known).length > 0);
+
+/**
+ * Arma un ejercicio de un punto. `kinds` limita los tipos (p. ej. sin 'pronounce' si no hay
+ * micrófono). `known` son las piezas de los puntos ya estudiados (más el actual): solo esas se
+ * preguntan o salen como opción, y se prefieren los ejemplos que no usan gramática posterior.
+ */
 export function buildGrammarExercise(
   point: GrammarPoint,
   all: GrammarPoint[],
   mode: QuizMode,
   kinds: GrammarExerciseKind[] = ['fill', 'choose', 'listen', 'build', 'transform'],
   rng: Rng = Math.random,
+  known?: KnownPieces,
 ): GrammarExercise {
-  const usable = (k: GrammarExerciseKind) =>
-    point.examples.filter((e) => (k === 'build' ? canBuild(e) : k === 'transform' ? grammarTransforms(e).length > 0 : true));
+  const fits = (k: GrammarExerciseKind, e: GrammarSentence) => {
+    if (k === 'fill') return fillSlots(e, known).length > 0;
+    if (k === 'choose') return nearMisses(e, 1, rng, known).length > 0;
+    if (k === 'build') return canBuild(e);
+    if (k === 'transform') return grammarTransforms(e, known).length > 0;
+    return true;
+  };
+  const familiar = (e: GrammarSentence) => slotIndexes(e).every((i) => isKnown(e.segments[i], known));
+  const usable = (k: GrammarExerciseKind) => point.examples.filter((e) => fits(k, e));
   const available = kinds.filter((k) => usable(k).length);
-  const kind = available.length ? pick(available, rng) : 'choose';
-  const sentence = pick(usable(kind).length ? usable(kind) : point.examples, rng);
+  const kind = available.length ? pick(available, rng) : 'listen';
+  const candidates = usable(kind).length ? usable(kind) : point.examples;
+  const preferred = candidates.filter(familiar);
+  const sentence = pick(preferred.length ? preferred : candidates, rng);
   switch (kind) {
     case 'fill': {
-      const slot = pick(slotIndexes(sentence), rng);
+      const slot = pick(fillSlots(sentence, known), rng);
       const seg = sentence.segments[slot];
-      return { kind, point: point.id, sentence, slot, options: shuffle([seg.text, ...wrongFor(seg).slice(0, 3)], rng), typed: mode === 'hard' };
+      return { kind, point: point.id, sentence, slot, options: shuffle([seg.text, ...wrongFor(seg, known).slice(0, 3)], rng), typed: mode === 'hard' };
     }
     case 'build': {
       const tiles = grammarTiles(sentence);
-      const pool = [...tiles, ...extraTiles(sentence, tiles, mode === 'hard' ? 2 : 1, rng)];
+      const pool = [...tiles, ...extraTiles(tiles, mode === 'hard' ? 2 : 1, rng, known)];
       let shuffled = shuffle(pool, rng);
       for (let i = 0; i < 10 && shuffled.slice(0, tiles.length).every((t, j) => t.text === tiles[j].text); i++) shuffled = shuffle(pool, rng);
       return { kind, point: point.id, sentence, tiles, pool: shuffled };
     }
     case 'transform': {
-      const all = grammarTransforms(sentence);
+      const all = grammarTransforms(sentence, known);
       const transform = pick(all, rng);
       const others = all.filter((t) => t !== transform).map((t) => t.result);
       const options = shuffle([transform.result, ...shuffle([sentence, ...others], rng).slice(0, 3)], rng);
@@ -528,7 +599,7 @@ export function buildGrammarExercise(
     case 'pronounce':
       return { kind, point: point.id, sentence };
     default:
-      return { kind: 'choose', point: point.id, sentence, options: shuffle([sentence, ...nearMisses(sentence, 3, rng)], rng) };
+      return { kind: 'choose', point: point.id, sentence, options: shuffle([sentence, ...nearMisses(sentence, 3, rng, known)], rng) };
   }
 }
 

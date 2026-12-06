@@ -1,5 +1,6 @@
 import { Component, ElementRef, computed, effect, inject, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
   checkGrammarTiles,
@@ -9,21 +10,24 @@ import {
   GRAMMAR_PIECE_INFO,
   fillAnswers,
   grammarPieceChange,
+  grammarWords,
   hasLatin,
   normalizeJapanese,
   scoreGrammarDictation,
   type DictationScore,
   type GrammarExercise,
+  type GrammarPoint,
   type GrammarSentence,
   type QuizMode,
   type Ruby,
 } from '@nihon-go/shared';
 import { DictationMarks, answerFrom, feedbackClass, feedbackTitle, type QuizAnswer } from '../study/dictation-marks';
 import { Furigana } from '../study/furigana';
-import { faVolumeHigh } from '../study/icons';
+import { faBookOpen, faVolumeHigh } from '../study/icons';
 import { PronounceCard, type PronounceTarget } from '../study/pronounce-card';
 import { AudioPlayer, SpeakButton } from '../study/speech';
-import { withoutPunctuation } from './grammar-data';
+import { GRAMMAR_VOCAB, PIECE_OWNER, withoutPunctuation } from './grammar-data';
+import { GrammarWords, type OtherPiece } from './grammar-words';
 
 const PROMPT: Record<GrammarExercise['kind'], string> = {
   fill: 'Completa la oración',
@@ -46,6 +50,8 @@ interface PieceNote {
   piece: string;
   info: string;
   chosen: boolean;
+  /** El punto que la enseña, si no es el que repasas. */
+  point?: GrammarPoint;
 }
 
 /**
@@ -54,13 +60,25 @@ interface PieceNote {
  */
 @Component({
   selector: 'app-grammar-exercise-card',
-  imports: [FormsModule, FaIconComponent, Furigana, SpeakButton, PronounceCard, DictationMarks],
+  imports: [FormsModule, RouterLink, FaIconComponent, Furigana, SpeakButton, PronounceCard, DictationMarks, GrammarWords],
   template: `
     @let ex = exercise();
     @if (ex.kind === 'pronounce') {
       <app-pronounce-card [target]="pronounceTarget()!" (done)="answered.emit($event === null ? null : answerFrom($event))" />
     } @else {
       <p class="text-center text-sm text-stone-500">{{ prompt[ex.kind] }}</p>
+      @if (ex.kind !== 'listen' || checked()) {
+        <div class="mt-1 text-center">
+          <button type="button" class="inline-flex items-center gap-1 text-sm text-shu-600 hover:underline" [attr.aria-expanded]="showWords()" (click)="showWords.set(!showWords())">
+            <fa-icon [icon]="book" /> {{ showWords() ? 'Ocultar palabras' : 'Palabras' }}
+          </button>
+        </div>
+        @if (showWords()) {
+          <div class="mt-2 rounded-xl bg-stone-50 p-3 text-left">
+            <app-grammar-words [words]="words()" [pieces]="otherPieces()" />
+          </div>
+        }
+      }
 
       @switch (ex.kind) {
         @case ('fill') {
@@ -89,7 +107,7 @@ interface PieceNote {
                 <app-furigana [segments]="ex.pool[i].segments" />
               </button>
             } @empty {
-              <span class="text-sm text-stone-400">Toca las fichas en orden (sobra alguna)</span>
+              <span class="text-sm text-stone-400">Toca las fichas en orden{{ ex.pool.length > ex.tiles.length ? ' (sobra alguna)' : '' }}</span>
             }
           </div>
           <div class="mt-3 flex flex-wrap justify-center gap-2">
@@ -199,6 +217,9 @@ interface PieceNote {
                     <span class="text-red-700"> (tu respuesta)</span>
                   }
                   {{ n.info }}
+                  @if (n.point) {
+                    <a class="whitespace-nowrap text-shu-600 underline" [routerLink]="['/n5/gramatica', n.point.id]">Ver «{{ n.point.title }}»</a>
+                  }
                 </li>
               }
             </ul>
@@ -212,10 +233,15 @@ interface PieceNote {
 export class GrammarExerciseCard {
   readonly exercise = input.required<GrammarExercise>();
   readonly mode = input<QuizMode>('easy');
+  /** Piezas de gramática que ya conoces; las demás de la oración se enlazan a su punto. */
+  readonly known = input<ReadonlySet<string> | undefined>(undefined);
   readonly answered = output<QuizAnswer | null>();
 
   protected readonly prompt = PROMPT;
   protected readonly speaker = faVolumeHigh;
+  protected readonly book = faBookOpen;
+  /** Panel de palabras (no cuenta como error). */
+  protected readonly showWords = signal(false);
   private readonly player = inject(AudioPlayer);
 
   protected text = '';
@@ -285,7 +311,9 @@ export class GrammarExerciseCard {
     const out: PieceNote[] = [];
     const add = (piece: string | null | undefined, chosen: boolean) => {
       const info = piece ? GRAMMAR_PIECE_INFO[piece] : undefined;
-      if (piece && info && !out.some((n) => n.piece === piece)) out.push({ piece, info, chosen });
+      const owner = piece ? PIECE_OWNER.get(piece) : undefined;
+      const point = owner && owner.id !== ex.point ? owner : undefined;
+      if (piece && info && !out.some((n) => n.piece === piece)) out.push({ piece, info, chosen, point });
     };
     const typed = normalizeJapanese(this.text).replace(/です$/, '');
     const chosenSentence = (options: GrammarSentence[]) => options.find((o) => o.text === this.chosen());
@@ -325,6 +353,21 @@ export class GrammarExerciseCard {
     return out;
   });
 
+  /** Palabras de la oración con su significado. */
+  protected readonly words = computed(() => grammarWords(this.exercise().sentence.text, GRAMMAR_VOCAB));
+
+  /** Piezas de la oración que son de puntos que aún no estudias, con enlace a su punto. */
+  protected readonly otherPieces = computed<OtherPiece[]>(() => {
+    const known = this.known();
+    if (!known) return [];
+    const pieces = new Set(this.exercise().sentence.segments.filter((s) => s.slot && !known.has(s.text)).map((s) => s.text));
+    return [...pieces].flatMap((piece) => {
+      const point = PIECE_OWNER.get(piece);
+      const info = GRAMMAR_PIECE_INFO[piece];
+      return point && info ? [{ piece, info, point }] : [];
+    });
+  });
+
   protected readonly pronounceTarget = computed<PronounceTarget | null>(() => {
     const ex = this.exercise();
     if (ex.kind !== 'pronounce') return null;
@@ -344,6 +387,7 @@ export class GrammarExerciseCard {
       this.chosen.set(null);
       this.picked.set([]);
       this.needsKana.set(false);
+      this.showWords.set(false);
       setTimeout(() => {
         this.answerInput()?.nativeElement.focus();
         if (ex.kind === 'listen') this.play();

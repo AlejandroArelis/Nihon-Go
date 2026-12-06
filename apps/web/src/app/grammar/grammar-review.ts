@@ -16,7 +16,7 @@ import { ProgressStore } from '../review/progress-store';
 import { faTrophy } from '../study/icons';
 import { ModePicker, StudyMode } from '../study/study-mode';
 import { GrammarExerciseCard } from './grammar-exercise-card';
-import { GRAMMAR_BY_ID, GRAMMAR_CARD_LABEL, GRAMMAR_N5, GRAMMAR_ORDER, grammarSession, isGrammarStudied } from './grammar-data';
+import { GRAMMAR_BY_ID, GRAMMAR_CARD_LABEL, GRAMMAR_N5, GRAMMAR_ORDER, grammarSession, isGrammarStudied, knownPieces } from './grammar-data';
 import { GrammarLesson } from './grammar-lesson';
 import { answerFrom, type QuizAnswer } from '../study/dictation-marks';
 
@@ -58,7 +58,7 @@ const REQUEUE_MS = 15 * 60 * 1000;
               <app-grammar-lesson [point]="point()!" [pronounce]="false" />
               <button type="button" class="btn-primary mt-5 w-full" (click)="markIntroduced(item.kanji)">Entendido, practícalo</button>
             } @else if (exercise(); as ex) {
-              <app-grammar-exercise-card [exercise]="ex" [mode]="study.mode()" (answered)="rate($event ?? answerFrom(false))" />
+              <app-grammar-exercise-card [exercise]="ex" [mode]="study.mode()" [known]="known()" (answered)="rate($event ?? answerFrom(false))" />
             }
           }
         </section>
@@ -105,6 +105,8 @@ export class GrammarReviewPage {
   private readonly seen = new Set<string>();
   /** Puntos que ya se estudiaban al empezar (su tarjeta nueva de producción no repite la lección). */
   private studiedAtStart = new Set<string>();
+  /** Piezas de gramática ya vistas (los ejercicios solo preguntan esas). */
+  protected readonly known = signal<ReadonlySet<string> | undefined>(undefined);
   protected readonly cardLabel = GRAMMAR_CARD_LABEL;
 
   protected readonly answerFrom = answerFrom;
@@ -154,6 +156,7 @@ export class GrammarReviewPage {
     this.attempt.update((n) => n + 1);
     const g = this.point();
     const kinds = GRAMMAR_EXERCISES_BY_CARD[this.current()?.kind ?? 'grammar'];
-    this.exercise.set(g ? buildGrammarExercise(g, GRAMMAR_N5, this.study.mode(), kinds) : null);
+    this.known.set(g ? knownPieces(this.store.cards(), g.id) : undefined);
+    this.exercise.set(g ? buildGrammarExercise(g, GRAMMAR_N5, this.study.mode(), kinds, Math.random, this.known()) : null);
   }
 }

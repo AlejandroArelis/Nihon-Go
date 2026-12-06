@@ -77,7 +77,9 @@ audio. Los ejercicios se generan de los ejemplos, donde cada pieza de gramática
 (`[図書館:としょかん]{で}[本:ほん]{を}[読:よ]み{ます}`): completar, elegir la oración correcta entre
 otras casi iguales, escuchar (dictado en Difícil), armar en japonés con fichas de sobra,
 transformar (negativo, pasado, 〜たい, pregunta) y pronunciar. Al responder se explica para qué
-sirve la pieza correcta y la elegida por error (`GRAMMAR_PIECE_INFO`). Cada punto tiene dos tarjetas,
+sirve la pieza correcta y la elegida por error (`GRAMMAR_PIECE_INFO`). Solo se preguntan piezas de
+puntos ya estudiados (`pieces` de cada punto) y cada ejercicio tiene un botón **Palabras** con el
+vocabulario de la oración (`data/grammar/vocab-es.json`) y enlaces a la gramática de otros puntos. Cada punto tiene dos tarjetas,
 `grammar` (comprensión) y `grammar-use` (producción), con su repaso diario
 (`/n5/gramatica/repaso`, 2 puntos nuevos por día) y su Refuerzo (`/n5/gramatica/refuerzo`). El
 contenido está en `data/grammar/n5-es.json` y se genera con `npm run data:grammar`

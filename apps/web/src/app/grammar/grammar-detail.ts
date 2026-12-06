@@ -6,7 +6,7 @@ import { faArrowLeft, faPlay } from '../study/icons';
 import { canRecord } from '../study/pronunciation';
 import { StudyMode } from '../study/study-mode';
 import { GrammarExerciseCard } from './grammar-exercise-card';
-import { ALL_GRAMMAR_EXERCISES, GRAMMAR_BY_ID, GRAMMAR_N5, isGrammarStudied } from './grammar-data';
+import { ALL_GRAMMAR_EXERCISES, GRAMMAR_BY_ID, GRAMMAR_N5, isGrammarStudied, knownPieces } from './grammar-data';
 import { GrammarLesson } from './grammar-lesson';
 import { ProgressStore } from '../review/progress-store';
 
@@ -32,7 +32,7 @@ import { ProgressStore } from '../review/progress-store';
       <section class="mx-auto max-w-md rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
         @if (exercise(); as ex) {
           @for (a of [attempt()]; track a) {
-            <app-grammar-exercise-card [exercise]="ex" [mode]="study.mode()" (answered)="next()" />
+            <app-grammar-exercise-card [exercise]="ex" [mode]="study.mode()" [known]="known()" (answered)="next()" />
           }
         } @else {
           <p class="text-sm text-stone-600">Ejercicios de este punto: completar, elegir la oración, escuchar, armar en japonés, transformar y pronunciar. No cambian tu repaso.</p>
@@ -53,6 +53,8 @@ export class GrammarDetailPage {
   protected readonly studied = computed(() => isGrammarStudied(this.store.cards(), this.id()));
   protected readonly exercise = signal<GrammarExercise | null>(null);
   protected readonly attempt = signal(0);
+  /** Piezas de los puntos estudiados más este. */
+  protected readonly known = signal<ReadonlySet<string> | undefined>(undefined);
 
   protected next() {
     const g = this.point();
@@ -60,6 +62,7 @@ export class GrammarDetailPage {
     const kinds: GrammarExerciseKind[] = [...ALL_GRAMMAR_EXERCISES];
     if (canRecord()) kinds.push('pronounce');
     this.attempt.update((n) => n + 1);
-    this.exercise.set(buildGrammarExercise(g, GRAMMAR_N5, this.study.mode(), kinds));
+    this.known.set(knownPieces(this.store.cards(), g.id));
+    this.exercise.set(buildGrammarExercise(g, GRAMMAR_N5, this.study.mode(), kinds, Math.random, this.known()));
   }
 }

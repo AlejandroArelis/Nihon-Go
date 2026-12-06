@@ -5,6 +5,7 @@
 export {
   faArrowLeft,
   faArrowRight,
+  faBookOpen,
   faCircleCheck,
   faCircleInfo,
   faDumbbell,

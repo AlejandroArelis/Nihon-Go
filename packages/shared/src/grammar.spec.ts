@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GRAMMAR_N5 } from './data/grammar.js';
+import { GRAMMAR_N5, GRAMMAR_VOCAB } from './data/grammar.js';
 import {
   GRAMMAR_CONFUSABLES,
   GRAMMAR_PIECE_INFO,
@@ -11,7 +11,10 @@ import {
   grammarCardFor,
   grammarIdFromKey,
   grammarKey,
+  grammarKnownPieces,
   grammarPieceChange,
+  grammarPieceOwner,
+  grammarWords,
   grammarTiles,
   grammarTransforms,
   hasLatin,
@@ -140,7 +143,7 @@ describe('buildGrammarExercise', () => {
           expect(e.options).toContain(answers[0]);
           expect(e.options.filter((o) => answers.includes(o))).toHaveLength(1);
           expect(new Set(e.options).size).toBe(e.options.length);
-          expect(e.options.length).toBeGreaterThanOrEqual(3);
+          expect(e.options.length).toBeGreaterThanOrEqual(2);
         }
         if (e.kind === 'choose') {
           const texts = e.options.map((o) => o.text);
@@ -184,6 +187,78 @@ describe('buildGrammarExercise', () => {
         expect(checkGrammarTyped(fillAnswers(e), 'へ')).toBe(true);
       }
     }
+  });
+});
+
+describe('solo gramática conocida', () => {
+  const owner = grammarPieceOwner(GRAMMAR_N5);
+  const KINDS: GrammarExerciseKind[] = ['fill', 'choose', 'listen', 'build', 'transform'];
+  /** Piezas que pregunta o muestra como opción un ejercicio. */
+  function piecesUsed(e: ReturnType<typeof buildGrammarExercise>): string[] {
+    const slots = (s: GrammarSentence) => s.segments.filter((x) => x.slot).map((x) => x.text);
+    if (e.kind === 'fill') return e.options;
+    if (e.kind === 'choose') return e.options.flatMap((o) => grammarPieceChange(e.sentence, o)?.chosen ?? []);
+    if (e.kind === 'build') return e.pool.filter((t) => t.instead).map((t) => t.segments[t.segments.length - 1].text);
+    if (e.kind === 'transform') return e.options.flatMap((o) => slots(o)).filter((x) => !slots(e.sentence).includes(x));
+    return [];
+  }
+
+  it('cada pieza la enseña un punto', () => {
+    expect(owner.get('の')!.id).toBe('no');
+    expect(owner.get('じゃありません')!.id).toBe('ja-arimasen');
+    for (const x of ALL_EXAMPLES) for (const s of x.segments.filter((s) => s.slot)) expect(owner.get(s.text), s.text).toBeDefined();
+  });
+
+  it('con los puntos 1 y 2 no aparecen の, に ni otras piezas posteriores', () => {
+    const known = grammarKnownPieces(GRAMMAR_N5, (id) => id === 'wa-desu' || id === 'ja-arimasen');
+    expect([...known].sort()).toEqual(['じゃありません', 'です', 'ではありません', 'は'].sort());
+    const rng = seeded(11);
+    for (const id of ['wa-desu', 'ja-arimasen'])
+      for (let i = 0; i < 80; i++) {
+        const e = buildGrammarExercise(P(id), GRAMMAR_N5, i % 2 ? 'hard' : 'easy', KINDS, rng, known);
+        for (const piece of piecesUsed(e)) expect(known.has(piece), `${e.kind}: ${piece}`).toBe(true);
+        if (e.kind === 'fill') expect(known.has(e.sentence.segments[e.slot].text)).toBe(true);
+        if (e.kind === 'transform') expect(known.has(e.transform.result.segments[e.transform.slot].text)).toBe(true);
+      }
+  });
+
+  it('cada punto, estudiado en orden, solo usa lo que ya se vio', () => {
+    const rng = seeded(13);
+    GRAMMAR_N5.forEach((p, n) => {
+      const ids = new Set(GRAMMAR_N5.slice(0, n + 1).map((x) => x.id));
+      const known = grammarKnownPieces(GRAMMAR_N5, (id) => ids.has(id));
+      for (let i = 0; i < 30; i++) {
+        const e = buildGrammarExercise(p, GRAMMAR_N5, 'easy', KINDS, rng, known);
+        for (const piece of piecesUsed(e)) expect(known.has(piece), `${p.id} ${e.kind}: ${piece}`).toBe(true);
+      }
+    });
+  });
+
+  it('prefiere ejemplos sin gramática posterior', () => {
+    const known = grammarKnownPieces(GRAMMAR_N5, (id) => ['wa-desu', 'ja-arimasen'].includes(id));
+    const rng = seeded(17);
+    for (let i = 0; i < 40; i++) {
+      const e = buildGrammarExercise(P('ja-arimasen'), GRAMMAR_N5, 'easy', ['listen'], rng, known);
+      expect(e.sentence.text).not.toMatch(/の/);
+    }
+  });
+});
+
+describe('vocabulario', () => {
+  it('cubre todos los kanji y palabras en katakana de los ejemplos', () => {
+    for (const x of ALL_EXAMPLES) {
+      const covered = grammarWords(x.text, GRAMMAR_VOCAB).flatMap((w) => w.surfaces).join('');
+      for (const k of x.text.match(/[一-鿿]+|[ァ-ヺー]+/g) ?? [])
+        for (const ch of k) expect(covered.includes(ch), `${ch} en ${x.text}`).toBe(true);
+    }
+  });
+
+  it('toma la forma más larga y en orden', () => {
+    const meaning = (t: string) => grammarWords(t, GRAMMAR_VOCAB).map((w) => w.meaning.split(/[ ,(]/)[0]);
+    expect(meaning('明日は休みじゃありません。')).toEqual(['mañana', 'descanso']);
+    expect(grammarWords('日本語を話します。', GRAMMAR_VOCAB).map((w) => w.surfaces[0])).toEqual(['日本語', '話し']);
+    expect(grammarWords('田中さんの車です。', GRAMMAR_VOCAB).map((w) => w.surfaces[0])).toEqual(['田中', 'さん', '車']);
+    expect(grammarWords('今日は何もしたくないです。', GRAMMAR_VOCAB).map((w) => w.surfaces[0])).toEqual(['今日', '何', 'します']);
   });
 });
 

@@ -1,14 +1,15 @@
-import { Component, input } from '@angular/core';
-import type { GrammarPoint } from '@nihon-go/shared';
+import { Component, computed, input } from '@angular/core';
+import { grammarWords, type GrammarPoint } from '@nihon-go/shared';
 import { Furigana } from '../study/furigana';
 import { PronounceButton } from '../study/pronounce-button';
 import { SpeakButton } from '../study/speech';
-import { withoutPunctuation } from './grammar-data';
+import { GRAMMAR_VOCAB, withoutPunctuation } from './grammar-data';
+import { GrammarWords } from './grammar-words';
 
 /** Explicación de un punto de gramática: estructura, explicación, notas y ejemplos. */
 @Component({
   selector: 'app-grammar-lesson',
-  imports: [Furigana, SpeakButton, PronounceButton],
+  imports: [Furigana, SpeakButton, PronounceButton, GrammarWords],
   template: `
     @let g = point();
     <p class="text-sm text-stone-500">{{ g.meaning }}</p>
@@ -43,6 +44,9 @@ import { withoutPunctuation } from './grammar-data';
         </li>
       }
     </ul>
+
+    <h3 class="mt-6 mb-2 font-bold">Palabras</h3>
+    <app-grammar-words [words]="words()" />
   `,
 })
 export class GrammarLesson {
@@ -50,4 +54,6 @@ export class GrammarLesson {
   /** Mostrar el botón de pronunciar en cada ejemplo. */
   readonly pronounce = input(true);
   protected readonly plain = withoutPunctuation;
+  /** Vocabulario de todos los ejemplos del punto, sin repetir. */
+  protected readonly words = computed(() => [...new Set(this.point().examples.flatMap((e) => grammarWords(e.text, GRAMMAR_VOCAB)))]);
 }
