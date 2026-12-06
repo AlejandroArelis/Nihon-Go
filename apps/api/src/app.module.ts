@@ -12,9 +12,10 @@ import { SpeechModule } from './speech/speech.module.js';
 
 @Module({
   imports: [
-    // Límite general por IP; las rutas de cuentas tienen límites más estrictos (@Throttle).
+    // Límite general por IP (la app hace pocas peticiones: una por tarjeta repasada); las rutas
+    // de cuentas tienen límites más estrictos (@Throttle).
     ThrottlerModule.forRoot({
-      throttlers: [{ name: 'default', ttl: 60_000, limit: 120 }],
+      throttlers: [{ name: 'default', ttl: 60_000, limit: 50 }],
       errorMessage: 'Demasiados intentos. Espera un momento y vuelve a intentar.',
     }),
     PrismaModule,

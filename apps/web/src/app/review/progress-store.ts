@@ -45,7 +45,11 @@ function write(key: string, value: unknown | null): void {
 }
 
 /** Error de red o del servidor: vale la pena reintentar más tarde. */
-const retryable = (err: unknown) => err instanceof HttpErrorResponse && (err.status === 0 || err.status >= 500);
+/** Sin conexión, error del servidor o demasiadas peticiones (429): el dato se guarda y se reintenta. */
+const retryable = (err: unknown) => err instanceof HttpErrorResponse && (err.status === 0 || err.status === 429 || err.status >= 500);
+
+/** Espera antes de reintentar la cola tras un 429 o un error del servidor. */
+const RETRY_MS = 30_000;
 
 /**
  * Progreso guardado en la cuenta (API + Azure SQL), para sincronizar entre dispositivos.
@@ -64,6 +68,7 @@ export class ApiProgressStore extends ProgressStore {
   private loadedFor: number | null = null;
   private pending: SaveReviewRequest[] = [];
   private flushing: Promise<void> | null = null;
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     super();
@@ -135,6 +140,14 @@ export class ApiProgressStore extends ProgressStore {
     }
   }
 
+  private retryLater() {
+    if (this.retryTimer) return;
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = null;
+      void this.flush();
+    }, RETRY_MS);
+  }
+
   private flush(): Promise<void> {
     this.flushing ??= this.sendPending().finally(() => (this.flushing = null));
     return this.flushing;
@@ -146,9 +159,13 @@ export class ApiProgressStore extends ProgressStore {
       try {
         await firstValueFrom(this.http.post('/api/progress/reviews', this.pending[0]));
       } catch (err) {
-        // Sin conexión o sesión vencida: se reintenta en el próximo guardado, al volver la
-        // conexión o al iniciar sesión de nuevo (la cola queda guardada por usuario).
-        if (retryable(err) || (err instanceof HttpErrorResponse && err.status === 401)) return;
+        // Sin conexión, límite de peticiones (429) o sesión vencida: se reintenta en el próximo
+        // guardado, al volver la conexión, al iniciar sesión de nuevo o, tras un 429 o error del
+        // servidor, a los 30 s (la cola queda guardada por usuario).
+        if (retryable(err) || (err instanceof HttpErrorResponse && err.status === 401)) {
+          if (err instanceof HttpErrorResponse && err.status !== 0 && err.status !== 401) this.retryLater();
+          return;
+        }
         // Rechazado por el servidor (dato inválido): se descarta.
       }
       this.pending.shift();

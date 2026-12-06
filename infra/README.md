@@ -94,9 +94,11 @@ escribir datos, pero no crear, cambiar ni borrar tablas. No hay contraseña de p
 | --- | --- |
 | `POST /api/auth/login` | 5 por minuto |
 | `POST /api/auth/register` | 5 por hora |
-| Todas las demás | 120 por minuto |
+| Todas las demás | 50 por minuto |
 
-Al pasarse, la API responde `429`. La IP sale de la última entrada de `X-Forwarded-For`, que
+Al pasarse, la API responde `429`. La app hace una petición por tarjeta repasada, así que 50 por
+minuto alcanza de sobra; si alguien responde más rápido, la web guarda los repasos en su cola y los
+reenvía a los 30 s (un `429` no descarta nada). La IP sale de la última entrada de `X-Forwarded-For`, que
 agrega el proxy de App Service, sin el puerto (`apps/api/src/rate-limit/client-ip.ts`). Los
 contadores viven en memoria: se reinician cuando la API se reinicia, lo que basta para una sola
 instancia.
