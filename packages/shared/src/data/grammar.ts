@@ -1,5 +1,5 @@
-// Generado por data/scripts/build-grammar.mjs a partir de data/grammar/n5-es.json. No editar a mano.
-import type { GrammarPoint } from '../grammar.js';
+// Generado por data/scripts/build-grammar.mjs a partir de data/grammar/n5-es.json y vocab-es.json. No editar a mano.
+import type { GrammarPoint, GrammarWord } from '../grammar.js';
 
 export const GRAMMAR_N5: GrammarPoint[] = [
  {
@@ -7,6 +7,10 @@ export const GRAMMAR_N5: GrammarPoint[] = [
   "title": "AはBです",
   "meaning": "A es B",
   "pattern": "［tema］は［sustantivo］です",
+  "pieces": [
+   "は",
+   "です"
+  ],
   "explanation": [
    [
     {
@@ -277,6 +281,10 @@ export const GRAMMAR_N5: GrammarPoint[] = [
   "title": "AはBじゃありません",
   "meaning": "A no es B",
   "pattern": "［tema］は［sustantivo］じゃありません",
+  "pieces": [
+   "じゃありません",
+   "ではありません"
+  ],
   "explanation": [
    [
     {
@@ -561,6 +569,9 @@ export const GRAMMAR_N5: GrammarPoint[] = [
   "title": "～か",
   "meaning": "Pregunta",
   "pattern": "［oración］か",
+  "pieces": [
+   "か"
+  ],
   "explanation": [
    [
     {
@@ -836,6 +847,9 @@ export const GRAMMAR_N5: GrammarPoint[] = [
   "title": "～も",
   "meaning": "También / tampoco",
   "pattern": "［A］も［B］です・［objeto］も［verbo］",
+  "pieces": [
+   "も"
+  ],
   "explanation": [
    [
     {
@@ -1159,6 +1173,9 @@ export const GRAMMAR_N5: GrammarPoint[] = [
   "title": "AのB",
   "meaning": "B de A (posesión y relación)",
   "pattern": "［sustantivo］の［sustantivo］",
+  "pieces": [
+   "の"
+  ],
   "explanation": [
    [
     {
@@ -1476,6 +1493,16 @@ export const GRAMMAR_N5: GrammarPoint[] = [
   "title": "これ・それ・あれ・どれ",
   "meaning": "Esto, eso, aquello, ¿cuál?",
   "pattern": "これ／それ／あれ は［sustantivo］です",
+  "pieces": [
+   "これ",
+   "それ",
+   "あれ",
+   "どれ",
+   "この",
+   "その",
+   "あの",
+   "どの"
+  ],
   "explanation": [
    [
     {
@@ -1747,6 +1774,12 @@ export const GRAMMAR_N5: GrammarPoint[] = [
   "title": "ここ・そこ・あそこ・どこ",
   "meaning": "Aquí, ahí, allá, ¿dónde?",
   "pattern": "［lugar］は ここ／そこ／あそこ です",
+  "pieces": [
+   "ここ",
+   "そこ",
+   "あそこ",
+   "どこ"
+  ],
   "explanation": [
    [
     {
@@ -2032,6 +2065,10 @@ export const GRAMMAR_N5: GrammarPoint[] = [
   "title": "［objeto］を［verbo］ます",
   "meaning": "Objeto directo",
   "pattern": "［objeto］を［verbo］ます",
+  "pieces": [
+   "を",
+   "ます"
+  ],
   "explanation": [
    [
     {
@@ -2310,6 +2347,10 @@ export const GRAMMAR_N5: GrammarPoint[] = [
   "title": "［lugar］に／へ［verbo de movimiento］・［hora］に",
   "meaning": "Destino y momento",
   "pattern": "［lugar］に／へ　行きます・来ます・帰ります",
+  "pieces": [
+   "に",
+   "へ"
+  ],
   "explanation": [
    [
     {
@@ -2641,6 +2682,9 @@ export const GRAMMAR_N5: GrammarPoint[] = [
   "title": "［lugar／medio］で",
   "meaning": "Dónde ocurre algo y con qué",
   "pattern": "［lugar］で［acción］ます・［medio］で",
+  "pieces": [
+   "で"
+  ],
   "explanation": [
    [
     {
@@ -2990,6 +3034,9 @@ export const GRAMMAR_N5: GrammarPoint[] = [
   "title": "AとB・［persona］と",
   "meaning": "«Y» entre cosas; «con» alguien",
   "pattern": "［sustantivo］と［sustantivo］・［persona］と［verbo］",
+  "pieces": [
+   "と"
+  ],
   "explanation": [
    [
     {
@@ -3357,6 +3404,10 @@ export const GRAMMAR_N5: GrammarPoint[] = [
   "title": "～から～まで",
   "meaning": "Desde… hasta…",
   "pattern": "［hora／lugar］から［hora／lugar］まで",
+  "pieces": [
+   "から",
+   "まで"
+  ],
   "explanation": [
    [
     {
@@ -3691,6 +3742,11 @@ export const GRAMMAR_N5: GrammarPoint[] = [
   "title": "～ました・～ませんでした",
   "meaning": "Pasado cortés",
   "pattern": "［verbo］ます → ました（afirmativo）・ませんでした（negativo）",
+  "pieces": [
+   "ました",
+   "ません",
+   "ませんでした"
+  ],
   "explanation": [
    [
     {
@@ -4021,6 +4077,10 @@ export const GRAMMAR_N5: GrammarPoint[] = [
   "title": "～たいです",
   "meaning": "Querer hacer algo",
   "pattern": "［verbo sin ます］＋たいです",
+  "pieces": [
+   "たい",
+   "たくない"
+  ],
   "explanation": [
    [
     {
@@ -4356,6 +4416,9 @@ export const GRAMMAR_N5: GrammarPoint[] = [
   "title": "～ましょう・～ませんか",
   "meaning": "Invitar y proponer",
   "pattern": "［verbo］ませんか・［verbo］ましょう",
+  "pieces": [
+   "ましょう"
+  ],
   "explanation": [
    [
     {
@@ -4688,6 +4751,14 @@ export const GRAMMAR_N5: GrammarPoint[] = [
   "title": "～があります・～がいます",
   "meaning": "Hay / estar (cosas y seres vivos)",
   "pattern": "［lugar］に［cosa］があります・［lugar］に［persona／animal］がいます",
+  "pieces": [
+   "あります",
+   "います",
+   "ありません",
+   "いません",
+   "ありました",
+   "いました"
+  ],
   "explanation": [
    [
     {
@@ -5016,6 +5087,9 @@ export const GRAMMAR_N5: GrammarPoint[] = [
   "title": "～が好きです・～が上手です",
   "meaning": "Gustos, habilidades y entender",
   "pattern": "［cosa］が 好きです／きらいです／上手です／わかります",
+  "pieces": [
+   "が"
+  ],
   "explanation": [
    [
     {
@@ -5369,6 +5443,10 @@ export const GRAMMAR_N5: GrammarPoint[] = [
   "title": "～ね・～よ",
   "meaning": "«¿Verdad?» y «¡te digo!»",
   "pattern": "［oración］ね・［oración］よ",
+  "pieces": [
+   "ね",
+   "よ"
+  ],
   "explanation": [
    [
     {
@@ -5651,5 +5729,1598 @@ export const GRAMMAR_N5: GrammarPoint[] = [
     "translation": "La estación está allá, ¿eh?"
    }
   ]
+ }
+];
+
+export const GRAMMAR_VOCAB: GrammarWord[] = [
+ {
+  "surfaces": [
+   "私"
+  ],
+  "word": [
+   {
+    "text": "私",
+    "reading": "わたし"
+   }
+  ],
+  "meaning": "yo"
+ },
+ {
+  "surfaces": [
+   "学生"
+  ],
+  "word": [
+   {
+    "text": "学生",
+    "reading": "がくせい"
+   }
+  ],
+  "meaning": "estudiante"
+ },
+ {
+  "surfaces": [
+   "先生"
+  ],
+  "word": [
+   {
+    "text": "先生",
+    "reading": "せんせい"
+   }
+  ],
+  "meaning": "profesor, profesora"
+ },
+ {
+  "surfaces": [
+   "医者"
+  ],
+  "word": [
+   {
+    "text": "医者",
+    "reading": "いしゃ"
+   }
+  ],
+  "meaning": "médico"
+ },
+ {
+  "surfaces": [
+   "さん"
+  ],
+  "word": [
+   {
+    "text": "〜さん"
+   }
+  ],
+  "meaning": "señor, señora (se agrega al nombre de otra persona)"
+ },
+ {
+  "surfaces": [
+   "田中"
+  ],
+  "word": [
+   {
+    "text": "田中",
+    "reading": "たなか"
+   }
+  ],
+  "meaning": "Tanaka (apellido)"
+ },
+ {
+  "surfaces": [
+   "山田"
+  ],
+  "word": [
+   {
+    "text": "山田",
+    "reading": "やまだ"
+   }
+  ],
+  "meaning": "Yamada (apellido)"
+ },
+ {
+  "surfaces": [
+   "人"
+  ],
+  "word": [
+   {
+    "text": "人",
+    "reading": "ひと"
+   }
+  ],
+  "meaning": "persona"
+ },
+ {
+  "surfaces": [
+   "日本人"
+  ],
+  "word": [
+   {
+    "text": "日本人",
+    "reading": "にほんじん"
+   }
+  ],
+  "meaning": "japonés, japonesa (persona)"
+ },
+ {
+  "surfaces": [
+   "メキシコ人"
+  ],
+  "word": [
+   {
+    "text": "メキシコ"
+   },
+   {
+    "text": "人",
+    "reading": "じん"
+   }
+  ],
+  "meaning": "mexicano, mexicana (persona)"
+ },
+ {
+  "surfaces": [
+   "メキシコ"
+  ],
+  "word": [
+   {
+    "text": "メキシコ"
+   }
+  ],
+  "meaning": "México"
+ },
+ {
+  "surfaces": [
+   "日本"
+  ],
+  "word": [
+   {
+    "text": "日本",
+    "reading": "にほん"
+   }
+  ],
+  "meaning": "Japón"
+ },
+ {
+  "surfaces": [
+   "日本語"
+  ],
+  "word": [
+   {
+    "text": "日本語",
+    "reading": "にほんご"
+   }
+  ],
+  "meaning": "idioma japonés"
+ },
+ {
+  "surfaces": [
+   "英語"
+  ],
+  "word": [
+   {
+    "text": "英語",
+    "reading": "えいご"
+   }
+  ],
+  "meaning": "inglés"
+ },
+ {
+  "surfaces": [
+   "東京"
+  ],
+  "word": [
+   {
+    "text": "東京",
+    "reading": "とうきょう"
+   }
+  ],
+  "meaning": "Tokio"
+ },
+ {
+  "surfaces": [
+   "大阪"
+  ],
+  "word": [
+   {
+    "text": "大阪",
+    "reading": "おおさか"
+   }
+  ],
+  "meaning": "Osaka"
+ },
+ {
+  "surfaces": [
+   "京都"
+  ],
+  "word": [
+   {
+    "text": "京都",
+    "reading": "きょうと"
+   }
+  ],
+  "meaning": "Kioto"
+ },
+ {
+  "surfaces": [
+   "父"
+  ],
+  "word": [
+   {
+    "text": "父",
+    "reading": "ちち"
+   }
+  ],
+  "meaning": "mi papá"
+ },
+ {
+  "surfaces": [
+   "母"
+  ],
+  "word": [
+   {
+    "text": "母",
+    "reading": "はは"
+   }
+  ],
+  "meaning": "mi mamá"
+ },
+ {
+  "surfaces": [
+   "姉"
+  ],
+  "word": [
+   {
+    "text": "姉",
+    "reading": "あね"
+   }
+  ],
+  "meaning": "mi hermana mayor"
+ },
+ {
+  "surfaces": [
+   "兄弟"
+  ],
+  "word": [
+   {
+    "text": "兄弟",
+    "reading": "きょうだい"
+   }
+  ],
+  "meaning": "hermanos"
+ },
+ {
+  "surfaces": [
+   "家族"
+  ],
+  "word": [
+   {
+    "text": "家族",
+    "reading": "かぞく"
+   }
+  ],
+  "meaning": "familia"
+ },
+ {
+  "surfaces": [
+   "友だち"
+  ],
+  "word": [
+   {
+    "text": "友",
+    "reading": "とも"
+   },
+   {
+    "text": "だち"
+   }
+  ],
+  "meaning": "amigo, amiga"
+ },
+ {
+  "surfaces": [
+   "名前"
+  ],
+  "word": [
+   {
+    "text": "名前",
+    "reading": "なまえ"
+   }
+  ],
+  "meaning": "nombre"
+ },
+ {
+  "surfaces": [
+   "本"
+  ],
+  "word": [
+   {
+    "text": "本",
+    "reading": "ほん"
+   }
+  ],
+  "meaning": "libro"
+ },
+ {
+  "surfaces": [
+   "水"
+  ],
+  "word": [
+   {
+    "text": "水",
+    "reading": "みず"
+   }
+  ],
+  "meaning": "agua"
+ },
+ {
+  "surfaces": [
+   "車"
+  ],
+  "word": [
+   {
+    "text": "車",
+    "reading": "くるま"
+   }
+  ],
+  "meaning": "carro, coche"
+ },
+ {
+  "surfaces": [
+   "山"
+  ],
+  "word": [
+   {
+    "text": "山",
+    "reading": "やま"
+   }
+  ],
+  "meaning": "montaña"
+ },
+ {
+  "surfaces": [
+   "かさ"
+  ],
+  "word": [
+   {
+    "text": "かさ"
+   }
+  ],
+  "meaning": "paraguas"
+ },
+ {
+  "surfaces": [
+   "かばん"
+  ],
+  "word": [
+   {
+    "text": "かばん"
+   }
+  ],
+  "meaning": "bolsa, mochila"
+ },
+ {
+  "surfaces": [
+   "はし"
+  ],
+  "word": [
+   {
+    "text": "はし"
+   }
+  ],
+  "meaning": "palillos (para comer)"
+ },
+ {
+  "surfaces": [
+   "ペン"
+  ],
+  "word": [
+   {
+    "text": "ペン"
+   }
+  ],
+  "meaning": "pluma, bolígrafo"
+ },
+ {
+  "surfaces": [
+   "パン"
+  ],
+  "word": [
+   {
+    "text": "パン"
+   }
+  ],
+  "meaning": "pan"
+ },
+ {
+  "surfaces": [
+   "卵"
+  ],
+  "word": [
+   {
+    "text": "卵",
+    "reading": "たまご"
+   }
+  ],
+  "meaning": "huevo"
+ },
+ {
+  "surfaces": [
+   "魚"
+  ],
+  "word": [
+   {
+    "text": "魚",
+    "reading": "さかな"
+   }
+  ],
+  "meaning": "pescado"
+ },
+ {
+  "surfaces": [
+   "コーヒー"
+  ],
+  "word": [
+   {
+    "text": "コーヒー"
+   }
+  ],
+  "meaning": "café"
+ },
+ {
+  "surfaces": [
+   "ケーキ"
+  ],
+  "word": [
+   {
+    "text": "ケーキ"
+   }
+  ],
+  "meaning": "pastel"
+ },
+ {
+  "surfaces": [
+   "朝ごはん"
+  ],
+  "word": [
+   {
+    "text": "朝",
+    "reading": "あさ"
+   },
+   {
+    "text": "ごはん"
+   }
+  ],
+  "meaning": "desayuno"
+ },
+ {
+  "surfaces": [
+   "昼ごはん"
+  ],
+  "word": [
+   {
+    "text": "昼",
+    "reading": "ひる"
+   },
+   {
+    "text": "ごはん"
+   }
+  ],
+  "meaning": "comida (del mediodía)"
+ },
+ {
+  "surfaces": [
+   "料理"
+  ],
+  "word": [
+   {
+    "text": "料理",
+    "reading": "りょうり"
+   }
+  ],
+  "meaning": "cocina, comida (cocinar)"
+ },
+ {
+  "surfaces": [
+   "手紙"
+  ],
+  "word": [
+   {
+    "text": "手紙",
+    "reading": "てがみ"
+   }
+  ],
+  "meaning": "carta"
+ },
+ {
+  "surfaces": [
+   "テレビ"
+  ],
+  "word": [
+   {
+    "text": "テレビ"
+   }
+  ],
+  "meaning": "televisión"
+ },
+ {
+  "surfaces": [
+   "映画"
+  ],
+  "word": [
+   {
+    "text": "映画",
+    "reading": "えいが"
+   }
+  ],
+  "meaning": "película"
+ },
+ {
+  "surfaces": [
+   "音楽"
+  ],
+  "word": [
+   {
+    "text": "音楽",
+    "reading": "おんがく"
+   }
+  ],
+  "meaning": "música"
+ },
+ {
+  "surfaces": [
+   "歌"
+  ],
+  "word": [
+   {
+    "text": "歌",
+    "reading": "うた"
+   }
+  ],
+  "meaning": "canción, cantar"
+ },
+ {
+  "surfaces": [
+   "スポーツ"
+  ],
+  "word": [
+   {
+    "text": "スポーツ"
+   }
+  ],
+  "meaning": "deportes"
+ },
+ {
+  "surfaces": [
+   "テニス"
+  ],
+  "word": [
+   {
+    "text": "テニス"
+   }
+  ],
+  "meaning": "tenis"
+ },
+ {
+  "surfaces": [
+   "犬"
+  ],
+  "word": [
+   {
+    "text": "犬",
+    "reading": "いぬ"
+   }
+  ],
+  "meaning": "perro"
+ },
+ {
+  "surfaces": [
+   "猫"
+  ],
+  "word": [
+   {
+    "text": "猫",
+    "reading": "ねこ"
+   }
+  ],
+  "meaning": "gato"
+ },
+ {
+  "surfaces": [
+   "机"
+  ],
+  "word": [
+   {
+    "text": "机",
+    "reading": "つくえ"
+   }
+  ],
+  "meaning": "escritorio"
+ },
+ {
+  "surfaces": [
+   "上"
+  ],
+  "word": [
+   {
+    "text": "上",
+    "reading": "うえ"
+   }
+  ],
+  "meaning": "arriba, encima"
+ },
+ {
+  "surfaces": [
+   "中"
+  ],
+  "word": [
+   {
+    "text": "中",
+    "reading": "なか"
+   }
+  ],
+  "meaning": "dentro"
+ },
+ {
+  "surfaces": [
+   "前"
+  ],
+  "word": [
+   {
+    "text": "前",
+    "reading": "まえ"
+   }
+  ],
+  "meaning": "frente, delante"
+ },
+ {
+  "surfaces": [
+   "窓"
+  ],
+  "word": [
+   {
+    "text": "窓",
+    "reading": "まど"
+   }
+  ],
+  "meaning": "ventana"
+ },
+ {
+  "surfaces": [
+   "席"
+  ],
+  "word": [
+   {
+    "text": "席",
+    "reading": "せき"
+   }
+  ],
+  "meaning": "asiento, lugar"
+ },
+ {
+  "surfaces": [
+   "トイレ"
+  ],
+  "word": [
+   {
+    "text": "トイレ"
+   }
+  ],
+  "meaning": "baño"
+ },
+ {
+  "surfaces": [
+   "学校"
+  ],
+  "word": [
+   {
+    "text": "学校",
+    "reading": "がっこう"
+   }
+  ],
+  "meaning": "escuela"
+ },
+ {
+  "surfaces": [
+   "教室"
+  ],
+  "word": [
+   {
+    "text": "教室",
+    "reading": "きょうしつ"
+   }
+  ],
+  "meaning": "salón de clases"
+ },
+ {
+  "surfaces": [
+   "図書館"
+  ],
+  "word": [
+   {
+    "text": "図書館",
+    "reading": "としょかん"
+   }
+  ],
+  "meaning": "biblioteca"
+ },
+ {
+  "surfaces": [
+   "会社"
+  ],
+  "word": [
+   {
+    "text": "会社",
+    "reading": "かいしゃ"
+   }
+  ],
+  "meaning": "empresa, oficina"
+ },
+ {
+  "surfaces": [
+   "銀行"
+  ],
+  "word": [
+   {
+    "text": "銀行",
+    "reading": "ぎんこう"
+   }
+  ],
+  "meaning": "banco"
+ },
+ {
+  "surfaces": [
+   "駅"
+  ],
+  "word": [
+   {
+    "text": "駅",
+    "reading": "えき"
+   }
+  ],
+  "meaning": "estación"
+ },
+ {
+  "surfaces": [
+   "公園"
+  ],
+  "word": [
+   {
+    "text": "公園",
+    "reading": "こうえん"
+   }
+  ],
+  "meaning": "parque"
+ },
+ {
+  "surfaces": [
+   "店"
+  ],
+  "word": [
+   {
+    "text": "店",
+    "reading": "みせ"
+   }
+  ],
+  "meaning": "tienda"
+ },
+ {
+  "surfaces": [
+   "レストラン"
+  ],
+  "word": [
+   {
+    "text": "レストラン"
+   }
+  ],
+  "meaning": "restaurante"
+ },
+ {
+  "surfaces": [
+   "家"
+  ],
+  "word": [
+   {
+    "text": "家",
+    "reading": "いえ"
+   }
+  ],
+  "meaning": "casa"
+ },
+ {
+  "surfaces": [
+   "うち"
+  ],
+  "word": [
+   {
+    "text": "うち"
+   }
+  ],
+  "meaning": "casa, mi casa"
+ },
+ {
+  "surfaces": [
+   "バス"
+  ],
+  "word": [
+   {
+    "text": "バス"
+   }
+  ],
+  "meaning": "autobús"
+ },
+ {
+  "surfaces": [
+   "新幹線"
+  ],
+  "word": [
+   {
+    "text": "新幹線",
+    "reading": "しんかんせん"
+   }
+  ],
+  "meaning": "tren bala"
+ },
+ {
+  "surfaces": [
+   "雨"
+  ],
+  "word": [
+   {
+    "text": "雨",
+    "reading": "あめ"
+   }
+  ],
+  "meaning": "lluvia"
+ },
+ {
+  "surfaces": [
+   "天気"
+  ],
+  "word": [
+   {
+    "text": "天気",
+    "reading": "てんき"
+   }
+  ],
+  "meaning": "clima, tiempo"
+ },
+ {
+  "surfaces": [
+   "時間"
+  ],
+  "word": [
+   {
+    "text": "時間",
+    "reading": "じかん"
+   }
+  ],
+  "meaning": "tiempo (horas, minutos)"
+ },
+ {
+  "surfaces": [
+   "今"
+  ],
+  "word": [
+   {
+    "text": "今",
+    "reading": "いま"
+   }
+  ],
+  "meaning": "ahora"
+ },
+ {
+  "surfaces": [
+   "今日"
+  ],
+  "word": [
+   {
+    "text": "今日",
+    "reading": "きょう"
+   }
+  ],
+  "meaning": "hoy"
+ },
+ {
+  "surfaces": [
+   "明日"
+  ],
+  "word": [
+   {
+    "text": "明日",
+    "reading": "あした"
+   }
+  ],
+  "meaning": "mañana (el día siguiente)"
+ },
+ {
+  "surfaces": [
+   "昨日"
+  ],
+  "word": [
+   {
+    "text": "昨日",
+    "reading": "きのう"
+   }
+  ],
+  "meaning": "ayer"
+ },
+ {
+  "surfaces": [
+   "今朝"
+  ],
+  "word": [
+   {
+    "text": "今朝",
+    "reading": "けさ"
+   }
+  ],
+  "meaning": "esta mañana"
+ },
+ {
+  "surfaces": [
+   "毎朝"
+  ],
+  "word": [
+   {
+    "text": "毎朝",
+    "reading": "まいあさ"
+   }
+  ],
+  "meaning": "todas las mañanas"
+ },
+ {
+  "surfaces": [
+   "毎日"
+  ],
+  "word": [
+   {
+    "text": "毎日",
+    "reading": "まいにち"
+   }
+  ],
+  "meaning": "todos los días"
+ },
+ {
+  "surfaces": [
+   "先週"
+  ],
+  "word": [
+   {
+    "text": "先週",
+    "reading": "せんしゅう"
+   }
+  ],
+  "meaning": "la semana pasada"
+ },
+ {
+  "surfaces": [
+   "去年"
+  ],
+  "word": [
+   {
+    "text": "去年",
+    "reading": "きょねん"
+   }
+  ],
+  "meaning": "el año pasado"
+ },
+ {
+  "surfaces": [
+   "月曜日"
+  ],
+  "word": [
+   {
+    "text": "月曜日",
+    "reading": "げつようび"
+   }
+  ],
+  "meaning": "lunes"
+ },
+ {
+  "surfaces": [
+   "金曜日"
+  ],
+  "word": [
+   {
+    "text": "金曜日",
+    "reading": "きんようび"
+   }
+  ],
+  "meaning": "viernes"
+ },
+ {
+  "surfaces": [
+   "日曜日"
+  ],
+  "word": [
+   {
+    "text": "日曜日",
+    "reading": "にちようび"
+   }
+  ],
+  "meaning": "domingo"
+ },
+ {
+  "surfaces": [
+   "何時"
+  ],
+  "word": [
+   {
+    "text": "何時",
+    "reading": "なんじ"
+   }
+  ],
+  "meaning": "¿qué hora?"
+ },
+ {
+  "surfaces": [
+   "三時"
+  ],
+  "word": [
+   {
+    "text": "三時",
+    "reading": "さんじ"
+   }
+  ],
+  "meaning": "las tres"
+ },
+ {
+  "surfaces": [
+   "五時"
+  ],
+  "word": [
+   {
+    "text": "五時",
+    "reading": "ごじ"
+   }
+  ],
+  "meaning": "las cinco"
+ },
+ {
+  "surfaces": [
+   "七時"
+  ],
+  "word": [
+   {
+    "text": "七時",
+    "reading": "しちじ"
+   }
+  ],
+  "meaning": "las siete"
+ },
+ {
+  "surfaces": [
+   "八時"
+  ],
+  "word": [
+   {
+    "text": "八時",
+    "reading": "はちじ"
+   }
+  ],
+  "meaning": "las ocho"
+ },
+ {
+  "surfaces": [
+   "九時"
+  ],
+  "word": [
+   {
+    "text": "九時",
+    "reading": "くじ"
+   }
+  ],
+  "meaning": "las nueve"
+ },
+ {
+  "surfaces": [
+   "十時"
+  ],
+  "word": [
+   {
+    "text": "十時",
+    "reading": "じゅうじ"
+   }
+  ],
+  "meaning": "las diez"
+ },
+ {
+  "surfaces": [
+   "十二時"
+  ],
+  "word": [
+   {
+    "text": "十二時",
+    "reading": "じゅうにじ"
+   }
+  ],
+  "meaning": "las doce"
+ },
+ {
+  "surfaces": [
+   "何"
+  ],
+  "word": [
+   {
+    "text": "何",
+    "reading": "なに"
+   }
+  ],
+  "meaning": "qué (なに o なん)"
+ },
+ {
+  "surfaces": [
+   "だれ"
+  ],
+  "word": [
+   {
+    "text": "だれ"
+   }
+  ],
+  "meaning": "quién"
+ },
+ {
+  "surfaces": [
+   "休み"
+  ],
+  "word": [
+   {
+    "text": "休",
+    "reading": "やす"
+   },
+   {
+    "text": "み"
+   }
+  ],
+  "meaning": "descanso, día libre (休みます: descansar)"
+ },
+ {
+  "surfaces": [
+   "いい"
+  ],
+  "word": [
+   {
+    "text": "いい"
+   }
+  ],
+  "meaning": "bueno, bien"
+ },
+ {
+  "surfaces": [
+   "高い"
+  ],
+  "word": [
+   {
+    "text": "高",
+    "reading": "たか"
+   },
+   {
+    "text": "い"
+   }
+  ],
+  "meaning": "caro; alto"
+ },
+ {
+  "surfaces": [
+   "暑い"
+  ],
+  "word": [
+   {
+    "text": "暑",
+    "reading": "あつ"
+   },
+   {
+    "text": "い"
+   }
+  ],
+  "meaning": "caluroso (hace calor)"
+ },
+ {
+  "surfaces": [
+   "新しい"
+  ],
+  "word": [
+   {
+    "text": "新",
+    "reading": "あたら"
+   },
+   {
+    "text": "しい"
+   }
+  ],
+  "meaning": "nuevo"
+ },
+ {
+  "surfaces": [
+   "おいしい"
+  ],
+  "word": [
+   {
+    "text": "おいしい"
+   }
+  ],
+  "meaning": "rico, sabroso"
+ },
+ {
+  "surfaces": [
+   "好き"
+  ],
+  "word": [
+   {
+    "text": "好",
+    "reading": "す"
+   },
+   {
+    "text": "き"
+   }
+  ],
+  "meaning": "que gusta (好きです: me gusta)"
+ },
+ {
+  "surfaces": [
+   "きらい"
+  ],
+  "word": [
+   {
+    "text": "きらい"
+   }
+  ],
+  "meaning": "que no gusta (きらいです: no me gusta)"
+ },
+ {
+  "surfaces": [
+   "上手"
+  ],
+  "word": [
+   {
+    "text": "上手",
+    "reading": "じょうず"
+   }
+  ],
+  "meaning": "hábil, que hace algo bien"
+ },
+ {
+  "surfaces": [
+   "下手"
+  ],
+  "word": [
+   {
+    "text": "下手",
+    "reading": "へた"
+   }
+  ],
+  "meaning": "torpe, que hace algo mal"
+ },
+ {
+  "surfaces": [
+   "一緒に"
+  ],
+  "word": [
+   {
+    "text": "一緒",
+    "reading": "いっしょ"
+   },
+   {
+    "text": "に"
+   }
+  ],
+  "meaning": "juntos"
+ },
+ {
+  "surfaces": [
+   "ちょっと"
+  ],
+  "word": [
+   {
+    "text": "ちょっと"
+   }
+  ],
+  "meaning": "un poco"
+ },
+ {
+  "surfaces": [
+   "買い物"
+  ],
+  "word": [
+   {
+    "text": "買",
+    "reading": "か"
+   },
+   {
+    "text": "い"
+   },
+   {
+    "text": "物",
+    "reading": "もの"
+   }
+  ],
+  "meaning": "compras (買い物に行きます: ir de compras)"
+ },
+ {
+  "surfaces": [
+   "食べ"
+  ],
+  "word": [
+   {
+    "text": "食",
+    "reading": "た"
+   },
+   {
+    "text": "べます"
+   }
+  ],
+  "meaning": "comer"
+ },
+ {
+  "surfaces": [
+   "飲み"
+  ],
+  "word": [
+   {
+    "text": "飲",
+    "reading": "の"
+   },
+   {
+    "text": "みます"
+   }
+  ],
+  "meaning": "beber, tomar"
+ },
+ {
+  "surfaces": [
+   "読み"
+  ],
+  "word": [
+   {
+    "text": "読",
+    "reading": "よ"
+   },
+   {
+    "text": "みます"
+   }
+  ],
+  "meaning": "leer"
+ },
+ {
+  "surfaces": [
+   "話し"
+  ],
+  "word": [
+   {
+    "text": "話",
+    "reading": "はな"
+   },
+   {
+    "text": "します"
+   }
+  ],
+  "meaning": "hablar"
+ },
+ {
+  "surfaces": [
+   "見"
+  ],
+  "word": [
+   {
+    "text": "見",
+    "reading": "み"
+   },
+   {
+    "text": "ます"
+   }
+  ],
+  "meaning": "ver, mirar"
+ },
+ {
+  "surfaces": [
+   "聞き"
+  ],
+  "word": [
+   {
+    "text": "聞",
+    "reading": "き"
+   },
+   {
+    "text": "きます"
+   }
+  ],
+  "meaning": "escuchar"
+ },
+ {
+  "surfaces": [
+   "書き"
+  ],
+  "word": [
+   {
+    "text": "書",
+    "reading": "か"
+   },
+   {
+    "text": "きます"
+   }
+  ],
+  "meaning": "escribir"
+ },
+ {
+  "surfaces": [
+   "買い"
+  ],
+  "word": [
+   {
+    "text": "買",
+    "reading": "か"
+   },
+   {
+    "text": "います"
+   }
+  ],
+  "meaning": "comprar"
+ },
+ {
+  "surfaces": [
+   "行き"
+  ],
+  "word": [
+   {
+    "text": "行",
+    "reading": "い"
+   },
+   {
+    "text": "きます"
+   }
+  ],
+  "meaning": "ir"
+ },
+ {
+  "surfaces": [
+   "来"
+  ],
+  "word": [
+   {
+    "text": "来",
+    "reading": "き"
+   },
+   {
+    "text": "ます"
+   }
+  ],
+  "meaning": "venir"
+ },
+ {
+  "surfaces": [
+   "帰り"
+  ],
+  "word": [
+   {
+    "text": "帰",
+    "reading": "かえ"
+   },
+   {
+    "text": "ります"
+   }
+  ],
+  "meaning": "regresar (a casa)"
+ },
+ {
+  "surfaces": [
+   "会い"
+  ],
+  "word": [
+   {
+    "text": "会",
+    "reading": "あ"
+   },
+   {
+    "text": "います"
+   }
+  ],
+  "meaning": "ver a alguien, encontrarse"
+ },
+ {
+  "surfaces": [
+   "寝"
+  ],
+  "word": [
+   {
+    "text": "寝",
+    "reading": "ね"
+   },
+   {
+    "text": "ます"
+   }
+  ],
+  "meaning": "dormir, acostarse"
+ },
+ {
+  "surfaces": [
+   "おき"
+  ],
+  "word": [
+   {
+    "text": "おきます"
+   }
+  ],
+  "meaning": "levantarse, despertarse"
+ },
+ {
+  "surfaces": [
+   "働き"
+  ],
+  "word": [
+   {
+    "text": "働",
+    "reading": "はたら"
+   },
+   {
+    "text": "きます"
+   }
+  ],
+  "meaning": "trabajar"
+ },
+ {
+  "surfaces": [
+   "歩き"
+  ],
+  "word": [
+   {
+    "text": "歩",
+    "reading": "ある"
+   },
+   {
+    "text": "きます"
+   }
+  ],
+  "meaning": "caminar"
+ },
+ {
+  "surfaces": [
+   "開け"
+  ],
+  "word": [
+   {
+    "text": "開",
+    "reading": "あ"
+   },
+   {
+    "text": "けます"
+   }
+  ],
+  "meaning": "abrir"
+ },
+ {
+  "surfaces": [
+   "勉強し"
+  ],
+  "word": [
+   {
+    "text": "勉強",
+    "reading": "べんきょう"
+   },
+   {
+    "text": "します"
+   }
+  ],
+  "meaning": "estudiar"
+ },
+ {
+  "surfaces": [
+   "します",
+   "したい",
+   "したく"
+  ],
+  "word": [
+   {
+    "text": "します"
+   }
+  ],
+  "meaning": "hacer"
+ },
+ {
+  "surfaces": [
+   "わかり"
+  ],
+  "word": [
+   {
+    "text": "わかります"
+   }
+  ],
+  "meaning": "entender"
  }
 ];

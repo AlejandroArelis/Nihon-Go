@@ -17,7 +17,7 @@ import { faDumbbell, faTrophy } from '../study/icons';
 import { canRecord } from '../study/pronunciation';
 import { ModePicker, StudyMode } from '../study/study-mode';
 import { GrammarExerciseCard } from './grammar-exercise-card';
-import { ALL_GRAMMAR_EXERCISES, GRAMMAR_N5, isGrammarStudied } from './grammar-data';
+import { ALL_GRAMMAR_EXERCISES, GRAMMAR_N5, isGrammarStudied, knownPieces } from './grammar-data';
 
 interface Item {
   id: string;
@@ -74,7 +74,7 @@ const SIZES = [10, 20, 30];
         <section class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
           @for (a of [attempt()]; track a) {
             @if (exercise(); as ex) {
-              <app-grammar-exercise-card [exercise]="ex" [mode]="study.mode()" (answered)="$event === null ? skip() : result($event.correct)" />
+              <app-grammar-exercise-card [exercise]="ex" [mode]="study.mode()" [known]="known()" (answered)="$event === null ? skip() : result($event.correct)" />
             }
           }
         </section>
@@ -97,6 +97,8 @@ const SIZES = [10, 20, 30];
 })
 export class GrammarReinforcePage {
   private readonly store = inject(ProgressStore);
+  /** Piezas de los puntos estudiados (los ejercicios solo preguntan esas). */
+  protected readonly known = signal<ReadonlySet<string> | undefined>(undefined);
   protected readonly study = inject(StudyMode);
   protected readonly icons = { again: faDumbbell, done: faTrophy };
   protected readonly sizes = SIZES;
@@ -163,6 +165,7 @@ export class GrammarReinforcePage {
     const g = item && GRAMMAR_N5.find((p) => p.id === item.id);
     const kinds: GrammarExerciseKind[] = [...ALL_GRAMMAR_EXERCISES];
     if (canRecord()) kinds.push('pronounce');
-    this.exercise.set(g ? buildGrammarExercise(g, GRAMMAR_N5, this.study.mode(), kinds) : null);
+    this.known.set(knownPieces(this.store.cards()));
+    this.exercise.set(g ? buildGrammarExercise(g, GRAMMAR_N5, this.study.mode(), kinds, Math.random, this.known()) : null);
   }
 }

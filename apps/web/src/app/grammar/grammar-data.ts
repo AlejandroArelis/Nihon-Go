@@ -1,7 +1,19 @@
-import { GRAMMAR_N5 } from '@nihon-go/shared/grammar-data';
-import { GRAMMAR_CARD_KINDS, cardKey, grammarKey, progressSummary, type GrammarExerciseKind, type ProgressCard } from '@nihon-go/shared';
+import { GRAMMAR_N5, GRAMMAR_VOCAB } from '@nihon-go/shared/grammar-data';
+import {
+  GRAMMAR_CARD_KINDS,
+  cardKey,
+  grammarKey,
+  grammarKnownPieces,
+  grammarPieceOwner,
+  progressSummary,
+  type GrammarExerciseKind,
+  type ProgressCard,
+} from '@nihon-go/shared';
 
-export { GRAMMAR_N5 };
+export { GRAMMAR_N5, GRAMMAR_VOCAB };
+
+/** Punto que enseña cada pieza (は → AはBです...). */
+export const PIECE_OWNER = grammarPieceOwner(GRAMMAR_N5);
 
 /** Puntos de gramática nuevos por día. */
 export const NEW_GRAMMAR_PER_DAY = 2;
@@ -22,6 +34,10 @@ export const GRAMMAR_CARD_LABEL: Record<string, string> = { grammar: 'Comprensi�
 
 export const isGrammarStudied = (cards: Record<string, ProgressCard>, id: string) =>
   GRAMMAR_CARD_KINDS.some((kind) => !!cards[cardKey(grammarKey(id), kind)]);
+
+/** Piezas que ya conoces: las de los puntos estudiados y, si se da, las del punto que estudias ahora. */
+export const knownPieces = (cards: Record<string, ProgressCard>, current?: string) =>
+  grammarKnownPieces(GRAMMAR_N5, (id) => id === current || isGrammarStudied(cards, id));
 
 export const grammarProgress = (cards: Record<string, ProgressCard>) =>
   progressSummary(GRAMMAR_ORDER, cards, new Date(), grammarKinds);

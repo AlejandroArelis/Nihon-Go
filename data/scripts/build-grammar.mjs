@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const source = JSON.parse(readFileSync(join(root, 'data', 'grammar', 'n5-es.json'), 'utf8'));
+const vocab = JSON.parse(readFileSync(join(root, 'data', 'grammar', 'vocab-es.json'), 'utf8'));
 
 const isKana = (s) => /^[ぁ-ゖァ-ヺー]+$/.test(s);
 
@@ -56,17 +57,40 @@ const points = source.points.map((p) => {
     title: p.title,
     meaning: p.meaning,
     pattern: p.pattern,
+    pieces: p.pieces,
     explanation: p.explanation.map((x) => parse(x)),
     notes: (p.notes ?? []).map((x) => parse(x)),
     examples: p.examples.map(([n, t]) => sentence(n, t)),
   };
 });
 
+// Cada pieza marcada en un ejemplo la enseña exactamente un punto.
+const owner = new Map();
+for (const p of points) {
+  if (!Array.isArray(p.pieces) || !p.pieces.length) throw new Error(`El punto ${p.id} no dice qué piezas enseña ("pieces")`);
+  for (const piece of p.pieces) {
+    if (owner.has(piece)) throw new Error(`La pieza ${piece} está en ${owner.get(piece)} y en ${p.id}`);
+    owner.set(piece, p.id);
+  }
+}
+for (const p of points)
+  for (const e of p.examples)
+    for (const s of e.segments.filter((s) => s.slot))
+      for (const piece of [s.text, ...(s.alts ?? [])])
+        if (!owner.has(piece)) throw new Error(`Ningún punto enseña la pieza {${piece}} de: ${e.text}`);
+
+const words = vocab.words.map(([surface, word, meaning]) => {
+  const surfaces = Array.isArray(surface) ? surface : [surface];
+  if (!surfaces.length || !meaning) throw new Error(`Palabra incompleta: ${JSON.stringify([surface, word, meaning])}`);
+  return { surfaces, word: parse(word), meaning };
+});
+
 const out =
-  `// Generado por data/scripts/build-grammar.mjs a partir de data/grammar/n5-es.json. No editar a mano.\n` +
-  `import type { GrammarPoint } from '../grammar.js';\n\n` +
-  `export const GRAMMAR_N5: GrammarPoint[] = ${JSON.stringify(points, null, 1)};\n`;
+  `// Generado por data/scripts/build-grammar.mjs a partir de data/grammar/n5-es.json y vocab-es.json. No editar a mano.\n` +
+  `import type { GrammarPoint, GrammarWord } from '../grammar.js';\n\n` +
+  `export const GRAMMAR_N5: GrammarPoint[] = ${JSON.stringify(points, null, 1)};\n\n` +
+  `export const GRAMMAR_VOCAB: GrammarWord[] = ${JSON.stringify(words, null, 1)};\n`;
 writeFileSync(join(root, 'packages', 'shared', 'src', 'data', 'grammar.ts'), out);
 const ex = points.reduce((n, p) => n + p.examples.length, 0);
 const slots = points.reduce((n, p) => n + p.examples.reduce((m, e) => m + e.segments.filter((s) => s.slot).length, 0), 0);
-console.log(`${points.length} puntos de gramática, ${ex} ejemplos, ${slots} piezas marcadas`);
+console.log(`${points.length} puntos de gramática, ${ex} ejemplos, ${slots} piezas marcadas, ${words.length} palabras`);

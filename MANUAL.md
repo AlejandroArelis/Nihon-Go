@@ -355,8 +355,12 @@ puntos con 8 ejemplos cada uno (は〜です, じゃありません, か, も, �
   de esa tarjeta: acertar cuenta como **Bien** y fallar como **Otra vez**. A los puntos que ya
   estudiabas antes les llega su tarjeta de Producción como nueva (sin repetir la lección).
 - **Los ejercicios se arman solos a partir de los ejemplos:** cualquier partícula, terminación
-  o demostrativo de cualquier ejemplo puede preguntarse, así que no siempre es la del punto que
-  repasas (en el repaso de で también te pueden preguntar la を o la に de la misma oración).
+  o demostrativo de los ejemplos puede preguntarse, pero **solo si ya estudiaste el punto que
+  la enseña** (o es el que repasas): con los puntos 1 y 2, solo は, です y じゃありません. Las
+  opciones incorrectas también salen de lo que ya viste, y se prefieren los ejemplos que no usan
+  gramática posterior. Por eso el punto 1, solo, únicamente tiene «escuchar» y «armar»: todavía
+  no hay con qué comparar. Cada punto nuevo suma variedad (en el repaso de で ya te pueden
+  preguntar la を o la に de la misma oración).
 - **Tipos de ejercicio:**
 
 | Tarjeta | Ejercicio | Fácil | Difícil |
@@ -375,6 +379,15 @@ puntos con 8 ejemplos cada uno (は〜です, じゃありません, か, も, �
   correcta (por ejemplo, **に**: destino, hora o lugar donde algo está) y, si te equivocaste,
   también la que elegiste o escribiste, marcada **(tu respuesta)**. En «armar», se explican las
   fichas de sobra que usaste.
+- **Palabras:** en cada ejercicio, el botón **Palabras** muestra el vocabulario de la oración
+  con furigana y significado (明日 = mañana, 休み = descanso, día libre); no cuenta como error.
+  En «escuchar» aparece después de responder. Si la oración usa gramática de un punto que aún no
+  estudias, se lista en **Gramática de otros puntos** con un enlace a ese punto (**Ver «AのB»**).
+  La explicación al responder también enlaza al punto de cada pieza. La ficha de cada punto
+  tiene una sección **Palabras** con el vocabulario de todos sus ejemplos.
+- Las opciones incorrectas evitan las que también serían japonés correcto: です y じゃありません
+  solo se confunden entre sí (休み + ました sería 休みました, «descansé»), y は, が, に o で no se
+  cambian por の (私の学生です, 図書館の本を読みます también son correctas).
 - Las transformaciones respetan las palabras de tiempo: con 昨日 o 先週 no se pide el presente,
   con 明日 no se pide el pasado, y 〜たい solo se usa cuando habla uno mismo.
 
@@ -502,7 +515,9 @@ Si un texto no tiene MP3, la app usa la voz del navegador como respaldo.
 ### Editar la gramática: `npm run data:grammar`
 
 Los puntos de gramática están en `data/grammar/n5-es.json`. Cada punto tiene `id`, `title`,
-`meaning`, `pattern`, `explanation`, `notes` y `examples` (`["oración", "traducción"]`). No hay
+`meaning`, `pattern`, `pieces`, `explanation`, `notes` y `examples` (`["oración", "traducción"]`).
+`pieces` son las piezas que enseña el punto (`["は", "です"]`): cada pieza marcada en los ejemplos
+debe enseñarla exactamente un punto, y los ejercicios solo la preguntan cuando ya lo estudiaste. No hay
 ejercicios escritos a mano: **se generan de los ejemplos**. En los textos:
 
 - `[漢字:かんじ]` pone la lectura sobre el kanji (furigana).
@@ -521,6 +536,12 @@ Las piezas parecidas de cada pieza marcada están en `GRAMMAR_CONFUSABLES` y la 
 cada pieza en `GRAMMAR_PIECE_INFO` (`packages/shared/src/grammar.ts`); las pruebas de shared
 fallan si marcas una pieza que no esté en las dos. Si una lectura sale mal en el audio, agrega
 la palabra a `AMBIGUOUS` en `data/scripts/build-audio.mjs` (se lee con la furigana).
+
+El vocabulario de los ejemplos está en `data/grammar/vocab-es.json`: cada fila es
+`[forma en el texto, palabra con furigana, significado]`, por ejemplo
+`["食べ", "[食:た]べます", "comer"]` (la forma puede ser una lista: `["します", "したい"]`). En
+cada oración se busca la forma más larga (日本語 antes que 日本). Las pruebas de shared fallan
+si un kanji o una palabra en katakana de los ejemplos no está en el vocabulario.
 
 Después de editar:
 
