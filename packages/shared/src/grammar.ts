@@ -54,7 +54,7 @@ export const grammarIdFromKey = (key: string) => (key.startsWith('g:') ? key.sli
 /** Partículas que cierran un bloque de la oración (el bloque puede cambiar de lugar). */
 const PHRASE_PARTICLES = new Set(['は', 'が', 'を', 'に', 'へ', 'で', 'も']);
 /** Terminaciones que van pegadas al verbo (食べ + ます). */
-const VERB_ENDINGS = new Set(['ます', 'ません', 'ました', 'ませんでした', 'たい', 'たくない']);
+const VERB_ENDINGS = new Set(['ます', 'ません', 'ました', 'ませんでした', 'たい', 'たくない', 'ましょう']);
 
 /**
  * Piezas parecidas a cada pieza marcada: las opciones incorrectas de «completar», las fichas de
@@ -64,13 +64,20 @@ const VERB_ENDINGS = new Set(['ます', 'ません', 'ました', 'ませんで�
 export const GRAMMAR_CONFUSABLES: Record<string, string[]> = {
   // Partículas
   は: ['を', 'に', 'の', 'で'],
-  が: ['に', 'で', 'の'],
+  が: ['を', 'に', 'で', 'の'],
   を: ['に', 'で', 'は', 'の'],
   に: ['で', 'を', 'は', 'の'],
   へ: ['で', 'を', 'は'],
   で: ['に', 'を', 'は', 'の'],
   の: ['は', 'を', 'に'],
   か: ['の', 'は', 'を'],
+  も: ['は', 'が', 'を'],
+  と: ['も', 'に', 'で', 'の'],
+  から: ['まで', 'に', 'で'],
+  まで: ['から', 'に', 'で'],
+  // Final de oración
+  ね: ['よ', 'か'],
+  よ: ['ね', 'か'],
   // Demostrativos
   これ: ['それ', 'あれ', 'この'],
   それ: ['これ', 'あれ', 'その'],
@@ -81,6 +88,9 @@ export const GRAMMAR_CONFUSABLES: Record<string, string[]> = {
   あの: ['あれ', 'この', 'その'],
   どの: ['どれ', 'この', 'どこ'],
   どこ: ['どれ', 'これ', 'だれ'],
+  ここ: ['そこ', 'あそこ', 'これ'],
+  そこ: ['ここ', 'あそこ', 'それ'],
+  あそこ: ['ここ', 'そこ', 'あれ'],
   // です y su negativo
   です: ['じゃありません', 'ます', 'ました'],
   じゃありません: ['です', 'ません', 'ました'],
@@ -92,7 +102,88 @@ export const GRAMMAR_CONFUSABLES: Record<string, string[]> = {
   ませんでした: ['ました', 'ません', 'ます'],
   たい: ['ます', 'ました', 'たくない'],
   たくない: ['たい', 'ません', 'ました'],
+  ましょう: ['ます', 'ました', 'ません'],
+  // Existencia: あります (cosas) / います (personas y animales)
+  あります: ['います', 'です', 'ありません'],
+  います: ['あります', 'です', 'いません'],
+  ありません: ['いません', 'あります', 'じゃありません'],
+  いません: ['ありません', 'います', 'じゃありません'],
+  ありました: ['いました', 'あります', 'ありません'],
+  いました: ['ありました', 'います', 'いません'],
 };
+
+/**
+ * Para qué sirve cada pieza: se muestra al responder, junto a la pieza correcta y, si te
+ * equivocaste, junto a la que elegiste. Toda pieza de GRAMMAR_CONFUSABLES debe estar aquí.
+ */
+export const GRAMMAR_PIECE_INFO: Record<string, string> = {
+  は: 'marca el tema: de qué se habla («en cuanto a…»).',
+  が: 'marca el sujeto que se presenta o se destaca, y lo que gusta, se entiende o hay (好き, わかる, ある, いる).',
+  を: 'marca el objeto directo: lo que recibe la acción (comer pan, ver una película).',
+  に: 'marca el destino, una hora concreta, el lugar donde algo está (ある/いる) o a quién va la acción.',
+  へ: 'marca la dirección hacia donde se va; con verbos de movimiento equivale a に.',
+  で: 'marca el lugar donde ocurre una acción o el medio con que se hace (en autobús, con palillos, en japonés).',
+  の: 'une dos sustantivos: «de» (posesión, origen, tipo).',
+  か: 'al final convierte la oración en pregunta.',
+  も: 'significa «también» (o «tampoco» en negativo) y va en lugar de は, が o を.',
+  と: 'une sustantivos («y») o indica con quién («con»).',
+  から: 'marca el punto de partida: «desde» (lugar u hora).',
+  まで: 'marca el límite: «hasta» (lugar u hora).',
+  ね: 'al final busca que el otro esté de acuerdo: «¿verdad?».',
+  よ: 'al final informa algo que el otro no sabe o insiste: «¡te digo!».',
+  これ: '«esto»: una cosa cerca de quien habla; va sola, sin sustantivo después.',
+  それ: '«eso»: una cosa cerca de quien escucha; va sola.',
+  あれ: '«aquello»: una cosa lejos de los dos; va sola.',
+  どれ: '«¿cuál?» entre varias cosas; va sola.',
+  この: '«este»: siempre lleva un sustantivo después (この本).',
+  その: '«ese»: siempre lleva un sustantivo después.',
+  あの: '«aquel»: siempre lleva un sustantivo después.',
+  どの: '«¿qué…? / ¿cuál…?»: siempre lleva un sustantivo después.',
+  ここ: '«aquí»: un lugar cerca de quien habla.',
+  そこ: '«ahí»: un lugar cerca de quien escucha.',
+  あそこ: '«allá»: un lugar lejos de los dos.',
+  どこ: '«¿dónde?»: pregunta por un lugar.',
+  だれ: '«¿quién?»: pregunta por una persona.',
+  です: '«es / son» en presente afirmativo, al final de la oración.',
+  じゃありません: '«no es / no son»: negativo de です.',
+  ではありません: '«no es / no son»: negativo de です, un poco más formal que じゃありません.',
+  ます: 'verbo en presente o futuro afirmativo («hago / haré»).',
+  ません: 'verbo en presente o futuro negativo («no hago»).',
+  ました: 'verbo en pasado afirmativo («hice»).',
+  ませんでした: 'verbo en pasado negativo («no hice»).',
+  たい: '«quiero (hacer)»: va pegado al verbo y se termina con です.',
+  たくない: '«no quiero (hacer)»: negativo de たい.',
+  ましょう: 'propone hacer algo juntos: «hagámoslo».',
+  あります: '«hay / está» para cosas y plantas.',
+  います: '«hay / está» para personas y animales.',
+  ありません: '«no hay / no está» para cosas; también «no tengo» (時間がありません).',
+  いません: '«no hay / no está» para personas y animales.',
+  ありました: '«había / estaba» para cosas.',
+  いました: '«había / estaba» para personas y animales.',
+};
+
+/** Cambio entre dos oraciones casi iguales: la pieza correcta y la que se eligió (null si falta). */
+export interface GrammarPieceChange {
+  correct: string | null;
+  chosen: string | null;
+}
+
+/**
+ * La primera pieza en que difieren la oración correcta y otra casi igual (otra partícula, otro
+ * tiempo, con o sin か). null si no hay diferencia en las piezas marcadas.
+ */
+export function grammarPieceChange(correct: GrammarSentence, other: GrammarSentence): GrammarPieceChange | null {
+  const a = correct.segments.filter((s) => s.slot).map((s) => s.text);
+  const b = other.segments.filter((s) => s.slot).map((s) => s.text);
+  const n = Math.max(a.length, b.length);
+  for (let i = 0; i < n; i++) {
+    if (a[i] === b[i]) continue;
+    if (a.length > b.length && a.slice(i + 1).join() === b.slice(i).join()) return { correct: a[i], chosen: null };
+    if (b.length > a.length && b.slice(i + 1).join() === a.slice(i).join()) return { correct: null, chosen: b[i] };
+    return { correct: a[i] ?? null, chosen: b[i] ?? null };
+  }
+  return null;
+}
 
 /** Piezas que podrían ir en lugar de un slot sin dejar de ser correctas (la suya y sus alts). */
 const accepted = (s: Ruby) => [s.text, ...(s.alts ?? [])];
@@ -150,6 +241,16 @@ const TRANSFORMS: Record<string, { to: string; label: string; alts?: string[]; d
     { to: 'ます', label: 'En afirmativo' },
     { to: 'ませんでした', label: 'En pasado' },
   ],
+  あります: [
+    { to: 'ありません', label: 'En negativo' },
+    { to: 'ありました', label: 'En pasado' },
+  ],
+  います: [
+    { to: 'いません', label: 'En negativo' },
+    { to: 'いました', label: 'En pasado' },
+  ],
+  ありません: [{ to: 'あります', label: 'En afirmativo' }],
+  いません: [{ to: 'います', label: 'En afirmativo' }],
   たい: [{ to: 'たくない', label: 'En negativo' }],
   たくない: [{ to: 'たい', label: 'En afirmativo' }],
   です: [{ to: 'じゃありません', label: 'En negativo', alts: ['ではありません'] }],
@@ -157,10 +258,30 @@ const TRANSFORMS: Record<string, { to: string; label: string; alts?: string[]; d
   ではありません: [{ to: 'です', label: 'En afirmativo' }],
 };
 
+const PAST_ENDINGS = new Set(['ました', 'ませんでした', 'ありました', 'いました']);
+/** Palabras que fijan el tiempo: con 昨日 no cabe el presente; con 明日, no el pasado. */
+const PAST_WORDS = /昨日|きのう|先週|去年|先月|今朝|けさ/;
+const FUTURE_WORDS = /明日|あした|来週|来年|来月/;
+/** Piezas tras las que se puede agregar か para preguntar. */
+const ASKABLE = new Set(['です', 'ます', 'あります', 'います']);
+
+/** ¿El cambio a `to` respeta la oración? (tiempo fijado, 〜たい solo para uno mismo). */
+function transformFits(s: GrammarSentence, i: number, to: string): boolean {
+  const past = PAST_ENDINGS.has(to);
+  if (past && FUTURE_WORDS.test(s.text)) return false;
+  if (!past && PAST_WORDS.test(s.text) && VERB_ENDINGS.has(s.segments[i].text)) return false;
+  if (to === 'たい') {
+    // 〜たい habla de lo que quiere quien habla, y no va con verbos que no se eligen (わかる, ある).
+    if (/さん|人/.test(s.text)) return false;
+    if (/(わかり|あり)$/.test(rubyKana(s.segments.slice(0, i)))) return false;
+  }
+  return true;
+}
+
 /**
  * Transformaciones posibles de una oración: se cambia la última pieza del predicado (です, ます,
- * ました...). Las preguntas no se transforman; a una afirmación con です o ます se le puede
- * agregar か.
+ * ました...), sin chocar con las palabras de tiempo (昨日, 明日...). Las preguntas no se
+ * transforman; a una afirmación con です o ます se le puede agregar か.
  */
 export function grammarTransforms(s: GrammarSentence): GrammarTransform[] {
   // 何も, だれも, どこも solo van con negativo: cambiar el tiempo o la polaridad las rompe.
@@ -169,15 +290,15 @@ export function grammarTransforms(s: GrammarSentence): GrammarTransform[] {
   if (!slots.length) return [];
   const i = slots[slots.length - 1];
   const seg = s.segments[i];
-  const out: GrammarTransform[] = TRANSFORMS[seg.text].map((t) => ({
+  const out: GrammarTransform[] = TRANSFORMS[seg.text].filter((t) => transformFits(s, i, t.to)).map((t) => ({
     label: t.label,
     slot: i,
     answers: t.desu ? [`${t.to}です`, t.to] : [t.to, ...(t.alts ?? [])],
     result: replaceSlot(s, i, t.to, t.desu ? [{ text: 'です' }] : []),
   }));
-  // Pregunta: solo si です/ます cierran la oración (〜です。 → 〜ですか。).
+  // Pregunta: solo si です/ます cierran la oración (〜です。 → 〜ですか。), y no sobre uno mismo (私は…ですか).
   const rest = rubyText(s.segments.slice(i + 1));
-  if ((seg.text === 'です' || seg.text === 'ます') && /^[。]?$/.test(rest)) {
+  if (ASKABLE.has(seg.text) && /^[。]?$/.test(rest) && !s.text.startsWith('私')) {
     const segments = [...s.segments.slice(0, i + 1), { text: 'か', slot: true }, ...s.segments.slice(i + 1)];
     out.push({ label: 'Como pregunta', slot: i + 1, answers: ['か'], result: makeSentence(segments) });
   }
@@ -193,6 +314,8 @@ export interface GrammarTile {
   text: string;
   /** Cierra un bloque (sustantivo + partícula): los bloques pueden cambiar de orden. */
   phraseEnd?: boolean;
+  /** Solo en fichas de sobra: la pieza correcta en cuyo lugar va la incorrecta. */
+  instead?: string;
 }
 
 /**
@@ -275,7 +398,7 @@ function extraTiles(s: GrammarSentence, tiles: GrammarTile[], count: number, rng
     if (!last.slot) continue;
     for (const w of wrongFor(last)) {
       const segments = [...tile.segments.slice(0, -1), { text: w, slot: true }];
-      const t = { segments, text: rubyText(segments) };
+      const t = { segments, text: rubyText(segments), instead: last.text };
       if (!have.has(t.text) && !candidates.some((c) => c.text === t.text)) candidates.push(t);
     }
   }

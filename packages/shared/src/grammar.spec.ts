@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GRAMMAR_N5 } from './data/grammar.js';
 import {
   GRAMMAR_CONFUSABLES,
+  GRAMMAR_PIECE_INFO,
   buildGrammarExercise,
   checkGrammarSentence,
   checkGrammarTiles,
@@ -10,6 +11,7 @@ import {
   grammarCardFor,
   grammarIdFromKey,
   grammarKey,
+  grammarPieceChange,
   grammarTiles,
   grammarTransforms,
   hasLatin,
@@ -31,8 +33,10 @@ const ex = (id: string, text: string): GrammarSentence => P(id).examples.find((e
 const ALL_EXAMPLES = GRAMMAR_N5.flatMap((p) => p.examples);
 
 describe('datos de gramática', () => {
-  it('10 puntos con ejemplos en kana y furigana', () => {
-    expect(GRAMMAR_N5).toHaveLength(10);
+  it('18 puntos de 8 ejemplos, en kana y con furigana', () => {
+    expect(GRAMMAR_N5).toHaveLength(18);
+    for (const p of GRAMMAR_N5) expect(p.examples, p.id).toHaveLength(8);
+    expect(new Set(ALL_EXAMPLES.map((x) => x.text)).size).toBe(ALL_EXAMPLES.length);
     const e = P('wa-desu').examples[0];
     expect(e.text).toBe('私は学生です。');
     expect(e.kana).toBe('わたしはがくせいです。');
@@ -46,6 +50,12 @@ describe('datos de gramática', () => {
       for (const s of x.segments.filter((s) => s.slot)) {
         expect(GRAMMAR_CONFUSABLES[s.text], `${s.text} en ${x.text}`).toBeDefined();
       }
+  });
+
+  it('toda pieza tiene su explicación', () => {
+    const pieces = new Set(Object.entries(GRAMMAR_CONFUSABLES).flatMap(([k, v]) => [k, ...v]));
+    for (const x of ALL_EXAMPLES) for (const s of x.segments.filter((s) => s.slot)) for (const a of s.alts ?? []) pieces.add(a);
+    for (const p of pieces) expect(GRAMMAR_PIECE_INFO[p], p).toBeTruthy();
   });
 
   it('claves y tarjetas', () => {
@@ -87,6 +97,25 @@ describe('transformaciones', () => {
     expect(neg.result.text).toBe('私は学生じゃありません。');
     expect(neg.answers).toEqual(['じゃありません', 'ではありません']);
     expect(neg.result.segments[neg.slot].text).toBe('じゃありません');
+  });
+
+  it('respeta las palabras de tiempo y el sujeto de 〜たい', () => {
+    const labels = (id: string, text: string) => grammarTransforms(ex(id, text)).map((t) => t.label);
+    expect(labels('mashita', '昨日、映画を見ました。')).toEqual(['En negativo']);
+    expect(labels('ja-arimasen', '明日は休みじゃありません。')).toEqual(['En afirmativo']);
+    expect(labels('ga-suki', '日本語がわかります。')).not.toContain('Con «quiero» (〜たい)');
+    expect(labels('ni-he', '学校に行きます。')).toContain('Con «quiero» (〜たい)');
+    expect(labels('wa-desu', '私は学生です。')).toEqual(['En negativo']);
+    for (const x of ALL_EXAMPLES)
+      for (const t of grammarTransforms(x)) {
+        if (/昨日|先週|去年|今朝/.test(x.text)) expect(t.result.text, x.text).not.toMatch(/ます。|ません。|たい/);
+        if (/明日/.test(x.text)) expect(t.result.text, x.text).not.toMatch(/ました/);
+      }
+  });
+
+  it('あります・います cambian a negativo, pasado y pregunta', () => {
+    const by = Object.fromEntries(grammarTransforms(ex('arimasu-imasu', '公園に犬がいます。')).map((t) => [t.label, t.result.text]));
+    expect(by).toEqual({ 'En negativo': '公園に犬がいません。', 'En pasado': '公園に犬がいました。', 'Como pregunta': '公園に犬がいますか。' });
   });
 
   it('las preguntas y los adjetivos no se transforman', () => {
@@ -155,6 +184,43 @@ describe('buildGrammarExercise', () => {
         expect(checkGrammarTyped(fillAnswers(e), 'へ')).toBe(true);
       }
     }
+  });
+});
+
+describe('explicaciones', () => {
+  it('encuentra la pieza que cambia entre dos oraciones', () => {
+    const s = ex('de', 'バスで学校に行きます。');
+    const other = grammarTransforms(s).find((t) => t.label === 'En pasado')!.result;
+    expect(grammarPieceChange(s, other)).toEqual({ correct: 'ます', chosen: 'ました' });
+    const q = grammarTransforms(s).find((t) => t.label === 'Como pregunta')!.result;
+    expect(grammarPieceChange(s, q)).toEqual({ correct: null, chosen: 'か' });
+    expect(grammarPieceChange(q, s)).toEqual({ correct: 'か', chosen: null });
+    expect(grammarPieceChange(s, s)).toBeNull();
+  });
+
+  it('las fichas de sobra dicen qué pieza reemplazan', () => {
+    const rng = seeded(5);
+    for (let i = 0; i < 30; i++) {
+      const e = buildGrammarExercise(P('o'), GRAMMAR_N5, 'hard', ['build'], rng);
+      if (e.kind !== 'build') continue;
+      const extras = e.pool.filter((t) => !e.tiles.includes(t));
+      expect(extras.length).toBe(2);
+      for (const t of extras) expect(GRAMMAR_CONFUSABLES[t.instead!]).toContain(t.segments[t.segments.length - 1].text);
+    }
+  });
+
+  it('cada opción de elegir difiere en una pieza con explicación', () => {
+    const rng = seeded(9);
+    for (const p of GRAMMAR_N5)
+      for (let i = 0; i < 10; i++) {
+        const e = buildGrammarExercise(p, GRAMMAR_N5, 'easy', ['choose'], rng);
+        if (e.kind !== 'choose') continue;
+        for (const o of e.options.filter((o) => o.text !== e.sentence.text)) {
+          const c = grammarPieceChange(e.sentence, o)!;
+          expect(c, o.text).not.toBeNull();
+          if (c.chosen) expect(GRAMMAR_PIECE_INFO[c.chosen], c.chosen).toBeTruthy();
+        }
+      }
   });
 });
 

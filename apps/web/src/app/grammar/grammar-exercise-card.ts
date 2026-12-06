@@ -6,8 +6,11 @@ import {
   checkGrammarTyped,
   dictationRating,
   DICTATION_PASS,
+  GRAMMAR_PIECE_INFO,
   fillAnswers,
+  grammarPieceChange,
   hasLatin,
+  normalizeJapanese,
   scoreGrammarDictation,
   type DictationScore,
   type GrammarExercise,
@@ -36,6 +39,13 @@ interface Option {
   key: string;
   label?: string;
   segments?: Ruby[];
+}
+
+/** Para qué sirve una pieza: la correcta y, si te equivocaste, la que elegiste. */
+interface PieceNote {
+  piece: string;
+  info: string;
+  chosen: boolean;
 }
 
 /**
@@ -180,6 +190,19 @@ interface Option {
               <p class="text-stone-700">{{ s.translation }}</p>
             }
           }
+          @if (notes().length) {
+            <ul class="mt-3 space-y-1 border-t border-black/10 pt-2 text-sm text-stone-700">
+              @for (n of notes(); track n.piece) {
+                <li>
+                  <span class="font-jp text-base font-bold" [class]="n.chosen ? 'text-red-700' : 'text-emerald-700'">{{ n.piece }}</span>
+                  @if (n.chosen) {
+                    <span class="text-red-700"> (tu respuesta)</span>
+                  }
+                  {{ n.info }}
+                </li>
+              }
+            </ul>
+          }
         </div>
         <button #continueButton type="button" class="btn-primary mt-4 w-full" (click)="answered.emit(r)">Continuar</button>
       }
@@ -252,6 +275,54 @@ export class GrammarExerciseCard {
     if (ex.kind === 'choose') return ex.sentence.text;
     if (ex.kind === 'transform') return ex.typed ? ex.transform.result.segments[ex.transform.slot].text : ex.transform.result.text;
     return '';
+  });
+
+  /** Explicación de las piezas en juego al responder (la elegida por error y la correcta). */
+  protected readonly notes = computed<PieceNote[]>(() => {
+    const r = this.result();
+    if (!r) return [];
+    const ex = this.exercise();
+    const out: PieceNote[] = [];
+    const add = (piece: string | null | undefined, chosen: boolean) => {
+      const info = piece ? GRAMMAR_PIECE_INFO[piece] : undefined;
+      if (piece && info && !out.some((n) => n.piece === piece)) out.push({ piece, info, chosen });
+    };
+    const typed = normalizeJapanese(this.text).replace(/です$/, '');
+    const chosenSentence = (options: GrammarSentence[]) => options.find((o) => o.text === this.chosen());
+    switch (ex.kind) {
+      case 'fill':
+        if (!r.correct) add(ex.typed ? typed : this.chosen(), true);
+        add(ex.sentence.segments[ex.slot].text, false);
+        break;
+      case 'choose': {
+        const other = r.correct ? undefined : chosenSentence(ex.options);
+        const change = other && grammarPieceChange(ex.sentence, other);
+        if (change) {
+          add(change.chosen, true);
+          add(change.correct, false);
+        }
+        break;
+      }
+      case 'transform': {
+        if (!r.correct) {
+          const other = ex.typed ? undefined : chosenSentence(ex.options);
+          const change = other && grammarPieceChange(ex.transform.result, other);
+          add(ex.typed ? typed : change?.chosen, true);
+        }
+        add(ex.transform.result.segments[ex.transform.slot].text, false);
+        break;
+      }
+      case 'build':
+        if (!r.correct)
+          for (const i of this.picked()) {
+            const t = ex.pool[i];
+            if (!t.instead) continue;
+            add(t.segments[t.segments.length - 1].text, true);
+            add(t.instead, false);
+          }
+        break;
+    }
+    return out;
   });
 
   protected readonly pronounceTarget = computed<PronounceTarget | null>(() => {

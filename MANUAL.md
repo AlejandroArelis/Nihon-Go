@@ -335,10 +335,12 @@ refuerzo. Te recomendamos empezar por hiragana, pero puedes estudiar katakana cu
 - **Refuerzo de kana:** preguntas al azar de los kana que ya aprendiste. Igual que en kanji, un
   fallo devuelve la tarjeta al repaso de hoy y la pregunta se repite al final.
 
-### 4.5 Gramática N5 (piloto)
+### 4.5 Gramática N5
 
-En **JLPT N5**, la tarjeta **Gramática** (`文法`) abre la lista de puntos de gramática (el piloto
-tiene 10: は〜です, じゃありません, か, の, これ/それ/あれ, を, に/へ, で, 〜ました, 〜たい). Un
+En **JLPT N5**, la tarjeta **Gramática** (`文法`) abre la lista de puntos de gramática: 18
+puntos con 8 ejemplos cada uno (は〜です, じゃありません, か, も, の, これ/それ/あれ, ここ/そこ/あそこ,
+を, に/へ, で, と, から/まで, 〜ました, 〜たい, 〜ましょう/〜ませんか, あります/います, 〜が好きです,
+ね/よ). Un
 **check verde** marca los que ya estudiaste.
 
 - **Ficha de un punto:** el significado, la estructura (`[tema] は [sustantivo] です`), la
@@ -368,6 +370,13 @@ tiene 10: は〜です, じゃありません, か, の, これ/それ/あれ, �
 
   Al armar, también vale cambiar de lugar los bloques que terminan en partícula, como en
   japonés real: バスで学校に行きます y 学校にバスで行きます son correctas (el verbo, al final).
+
+- **Por qué es así:** al responder, debajo de la oración se explica para qué sirve la pieza
+  correcta (por ejemplo, **に**: destino, hora o lugar donde algo está) y, si te equivocaste,
+  también la que elegiste o escribiste, marcada **(tu respuesta)**. En «armar», se explican las
+  fichas de sobra que usaste.
+- Las transformaciones respetan las palabras de tiempo: con 昨日 o 先週 no se pide el presente,
+  con 明日 no se pide el pasado, y 〜たい solo se usa cuando habla uno mismo.
 
 - **Dictados con puntaje:** en los dictados (de gramática y de palabras de kana) se cuentan las
   letras bien escritas y se marcan en rojo las que fallaste. **100%** cuenta como **Bien**, de
@@ -504,11 +513,14 @@ ejercicios escritos a mano: **se generan de los ejemplos**. En los textos:
 - `{に|へ}` = la primera va en el ejemplo y las demás también son correctas ahí: no salen como
   opción incorrecta y se aceptan al teclear (`{じゃありません|ではありません}`, `{が|を}`…).
 - No marques el です de un adjetivo (`[高:たか]いです`) ni el de 〜たいです: su negativo no es
-  じゃありません. Las oraciones con か o con 何も/だれも no se transforman.
+  じゃありません (sí el de los adjetivos な: [好:す]き{です} → 好きじゃありません). Las oraciones
+  con か o con 何も/だれも no se transforman; con 昨日/先週/去年/今朝 no se pasan a presente, con
+  明日 no se pasan a pasado, y las que empiezan con 私 no se vuelven pregunta.
 
-Las piezas parecidas de cada pieza marcada están en `GRAMMAR_CONFUSABLES`
-(`packages/shared/src/grammar.ts`); las pruebas de shared fallan si marcas una pieza que no
-esté ahí.
+Las piezas parecidas de cada pieza marcada están en `GRAMMAR_CONFUSABLES` y la explicación de
+cada pieza en `GRAMMAR_PIECE_INFO` (`packages/shared/src/grammar.ts`); las pruebas de shared
+fallan si marcas una pieza que no esté en las dos. Si una lectura sale mal en el audio, agrega
+la palabra a `AMBIGUOUS` en `data/scripts/build-audio.mjs` (se lee con la furigana).
 
 Después de editar:
 

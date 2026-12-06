@@ -47,7 +47,7 @@ const escapeXml = (s) => s.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;
 const toKatakana = (s) => s.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
 
 /** Palabras cuya lectura la voz podría adivinar mal según el contexto: se fija la lectura. */
-const AMBIGUOUS = new Set(['家', '七時', '人', '日本', '何']);
+const AMBIGUOUS = new Set(['家', '七時', '九時', '何時', '人', '日本', '何', '今', '今朝', '明日', '上', '中', '来', '上手', '下手']);
 
 /** SSML de una oración de gramática: el texto con kanji, fijando las lecturas ambiguas. */
 const sentenceSsml = (s) =>
