@@ -16,7 +16,7 @@ import { GRAMMAR_N5, GRAMMAR_ORDER, grammarProgress, grammarSession, isGrammarSt
       <fa-icon [icon]="back" /> JLPT N5
     </a>
     <h1 class="mt-2 text-2xl font-bold">Gramática N5</h1>
-    <p class="mt-1 text-stone-600">Estructuras básicas con ejemplos, audio y ejercicios. Piloto: {{ points.length }} puntos.</p>
+    <p class="mt-1 text-stone-600">Estructuras básicas con ejemplos, audio y ejercicios: {{ points.length }} puntos.</p>
 
     <section class="mt-4 mb-6 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
       <div class="flex flex-wrap items-center gap-4">

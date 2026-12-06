@@ -188,6 +188,87 @@ export const GRAMMAR_N5: GrammarPoint[] = [
     "text": "山田さんは日本人です。",
     "kana": "やまださんはにほんじんです。",
     "translation": "Yamada es japonés."
+   },
+   {
+    "segments": [
+     {
+      "text": "私",
+      "reading": "わたし"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "メキシコ"
+     },
+     {
+      "text": "人",
+      "reading": "じん"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "私はメキシコ人です。",
+    "kana": "わたしはメキシコじんです。",
+    "translation": "Soy mexicano."
+   },
+   {
+    "segments": [
+     {
+      "text": "父",
+      "reading": "ちち"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "医者",
+      "reading": "いしゃ"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "父は医者です。",
+    "kana": "ちちはいしゃです。",
+    "translation": "Mi papá es médico."
+   },
+   {
+    "segments": [
+     {
+      "text": "今",
+      "reading": "いま"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "三時",
+      "reading": "さんじ"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "今は三時です。",
+    "kana": "いまはさんじです。",
+    "translation": "Ahora son las tres."
    }
   ]
  },
@@ -334,6 +415,144 @@ export const GRAMMAR_N5: GrammarPoint[] = [
     "text": "山田さんは学生ではありません。",
     "kana": "やまださんはがくせいではありません。",
     "translation": "Yamada no es estudiante."
+   },
+   {
+    "segments": [
+     {
+      "text": "あれ",
+      "slot": true
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "私",
+      "reading": "わたし"
+     },
+     {
+      "text": "の",
+      "slot": true
+     },
+     {
+      "text": "車",
+      "reading": "くるま"
+     },
+     {
+      "text": "じゃありません",
+      "slot": true,
+      "alts": [
+       "ではありません"
+      ]
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "あれは私の車じゃありません。",
+    "kana": "あれはわたしのくるまじゃありません。",
+    "translation": "Aquel no es mi carro."
+   },
+   {
+    "segments": [
+     {
+      "text": "田中",
+      "reading": "たなか"
+     },
+     {
+      "text": "さん"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "医者",
+      "reading": "いしゃ"
+     },
+     {
+      "text": "じゃありません",
+      "slot": true,
+      "alts": [
+       "ではありません"
+      ]
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "田中さんは医者じゃありません。",
+    "kana": "たなかさんはいしゃじゃありません。",
+    "translation": "Tanaka no es médico."
+   },
+   {
+    "segments": [
+     {
+      "text": "それ",
+      "slot": true
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "日本",
+      "reading": "にほん"
+     },
+     {
+      "text": "の",
+      "slot": true
+     },
+     {
+      "text": "本",
+      "reading": "ほん"
+     },
+     {
+      "text": "じゃありません",
+      "slot": true,
+      "alts": [
+       "ではありません"
+      ]
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "それは日本の本じゃありません。",
+    "kana": "それはにほんのほんじゃありません。",
+    "translation": "Eso no es un libro japonés."
+   },
+   {
+    "segments": [
+     {
+      "text": "明日",
+      "reading": "あした"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "休",
+      "reading": "やす"
+     },
+     {
+      "text": "み"
+     },
+     {
+      "text": "じゃありません",
+      "slot": true,
+      "alts": [
+       "ではありません"
+      ]
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "明日は休みじゃありません。",
+    "kana": "あしたはやすみじゃありません。",
+    "translation": "Mañana no es día libre."
    }
   ]
  },
@@ -515,6 +734,423 @@ export const GRAMMAR_N5: GrammarPoint[] = [
     "text": "トイレはどこですか。",
     "kana": "トイレはどこですか。",
     "translation": "¿Dónde está el baño?"
+   },
+   {
+    "segments": [
+     {
+      "text": "山田",
+      "reading": "やまだ"
+     },
+     {
+      "text": "さん"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "日本人",
+      "reading": "にほんじん"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "山田さんは日本人ですか。",
+    "kana": "やまださんはにほんじんですか。",
+    "translation": "¿Yamada es japonés?"
+   },
+   {
+    "segments": [
+     {
+      "text": "コーヒー"
+     },
+     {
+      "text": "を",
+      "slot": true
+     },
+     {
+      "text": "飲",
+      "reading": "の"
+     },
+     {
+      "text": "み"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "コーヒーを飲みますか。",
+    "kana": "コーヒーをのみますか。",
+    "translation": "¿Tomas café?"
+   },
+   {
+    "segments": [
+     {
+      "text": "今",
+      "reading": "いま"
+     },
+     {
+      "text": "、"
+     },
+     {
+      "text": "何時",
+      "reading": "なんじ"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "今、何時ですか。",
+    "kana": "いま、なんじですか。",
+    "translation": "¿Qué hora es ahora?"
+   }
+  ]
+ },
+ {
+  "id": "mo",
+  "title": "～も",
+  "meaning": "También / tampoco",
+  "pattern": "［A］も［B］です・［objeto］も［verbo］",
+  "explanation": [
+   [
+    {
+     "text": "も significa «también». Va en el lugar de は, が o を: "
+    },
+    {
+     "text": "私",
+     "reading": "わたし"
+    },
+    {
+     "text": "は"
+    },
+    {
+     "text": "学生",
+     "reading": "がくせい"
+    },
+    {
+     "text": "です → "
+    },
+    {
+     "text": "田中",
+     "reading": "たなか"
+    },
+    {
+     "text": "さんも"
+    },
+    {
+     "text": "学生",
+     "reading": "がくせい"
+    },
+    {
+     "text": "です («Tanaka también es estudiante»)."
+    }
+   ],
+   [
+    {
+     "text": "Con un verbo en negativo significa «tampoco»: "
+    },
+    {
+     "text": "田中",
+     "reading": "たなか"
+    },
+    {
+     "text": "さんも"
+    },
+    {
+     "text": "来",
+     "reading": "き"
+    },
+    {
+     "text": "ませんでした («Tanaka tampoco vino»)."
+    }
+   ]
+  ],
+  "notes": [
+   [
+    {
+     "text": "Nunca se dice はも ni をも: も los reemplaza. Con に, で o へ se suma: "
+    },
+    {
+     "text": "学校",
+     "reading": "がっこう"
+    },
+    {
+     "text": "にも"
+    },
+    {
+     "text": "行",
+     "reading": "い"
+    },
+    {
+     "text": "きます."
+    }
+   ]
+  ],
+  "examples": [
+   {
+    "segments": [
+     {
+      "text": "私",
+      "reading": "わたし"
+     },
+     {
+      "text": "も",
+      "slot": true
+     },
+     {
+      "text": "学生",
+      "reading": "がくせい"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "私も学生です。",
+    "kana": "わたしもがくせいです。",
+    "translation": "Yo también soy estudiante."
+   },
+   {
+    "segments": [
+     {
+      "text": "山田",
+      "reading": "やまだ"
+     },
+     {
+      "text": "さん"
+     },
+     {
+      "text": "も",
+      "slot": true
+     },
+     {
+      "text": "先生",
+      "reading": "せんせい"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "山田さんも先生です。",
+    "kana": "やまださんもせんせいです。",
+    "translation": "Yamada también es profesor."
+   },
+   {
+    "segments": [
+     {
+      "text": "これ",
+      "slot": true
+     },
+     {
+      "text": "も",
+      "slot": true
+     },
+     {
+      "text": "私",
+      "reading": "わたし"
+     },
+     {
+      "text": "の",
+      "slot": true
+     },
+     {
+      "text": "本",
+      "reading": "ほん"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "これも私の本です。",
+    "kana": "これもわたしのほんです。",
+    "translation": "Este también es mi libro."
+   },
+   {
+    "segments": [
+     {
+      "text": "パン"
+     },
+     {
+      "text": "も",
+      "slot": true
+     },
+     {
+      "text": "食",
+      "reading": "た"
+     },
+     {
+      "text": "べ"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "パンも食べます。",
+    "kana": "パンもたべます。",
+    "translation": "También como pan."
+   },
+   {
+    "segments": [
+     {
+      "text": "コーヒー"
+     },
+     {
+      "text": "も",
+      "slot": true
+     },
+     {
+      "text": "飲",
+      "reading": "の"
+     },
+     {
+      "text": "み"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "コーヒーも飲みます。",
+    "kana": "コーヒーものみます。",
+    "translation": "También tomo café."
+   },
+   {
+    "segments": [
+     {
+      "text": "私",
+      "reading": "わたし"
+     },
+     {
+      "text": "も",
+      "slot": true
+     },
+     {
+      "text": "日本",
+      "reading": "にほん"
+     },
+     {
+      "text": "に",
+      "slot": true,
+      "alts": [
+       "へ"
+      ]
+     },
+     {
+      "text": "行",
+      "reading": "い"
+     },
+     {
+      "text": "き"
+     },
+     {
+      "text": "たい",
+      "slot": true
+     },
+     {
+      "text": "です。"
+     }
+    ],
+    "text": "私も日本に行きたいです。",
+    "kana": "わたしもにほんにいきたいです。",
+    "translation": "Yo también quiero ir a Japón."
+   },
+   {
+    "segments": [
+     {
+      "text": "田中",
+      "reading": "たなか"
+     },
+     {
+      "text": "さん"
+     },
+     {
+      "text": "も",
+      "slot": true
+     },
+     {
+      "text": "来",
+      "reading": "き"
+     },
+     {
+      "text": "ませんでした",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "田中さんも来ませんでした。",
+    "kana": "たなかさんもきませんでした。",
+    "translation": "Tanaka tampoco vino."
+   },
+   {
+    "segments": [
+     {
+      "text": "今日",
+      "reading": "きょう"
+     },
+     {
+      "text": "も",
+      "slot": true
+     },
+     {
+      "text": "雨",
+      "reading": "あめ"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "今日も雨です。",
+    "kana": "きょうもあめです。",
+    "translation": "Hoy también llueve."
    }
   ]
  },
@@ -795,6 +1431,43 @@ export const GRAMMAR_N5: GrammarPoint[] = [
     "text": "これは田中さんの車です。",
     "kana": "これはたなかさんのくるまです。",
     "translation": "Este es el carro de Tanaka."
+   },
+   {
+    "segments": [
+     {
+      "text": "日本語",
+      "reading": "にほんご"
+     },
+     {
+      "text": "の",
+      "slot": true
+     },
+     {
+      "text": "先生",
+      "reading": "せんせい"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "田中",
+      "reading": "たなか"
+     },
+     {
+      "text": "さん"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "日本語の先生は田中さんです。",
+    "kana": "にほんごのせんせいはたなかさんです。",
+    "translation": "El profesor de japonés es Tanaka."
    }
   ]
  },
@@ -974,6 +1647,383 @@ export const GRAMMAR_N5: GrammarPoint[] = [
     "text": "この本は高いです。",
     "kana": "このほんはたかいです。",
     "translation": "Este libro es caro."
+   },
+   {
+    "segments": [
+     {
+      "text": "その",
+      "slot": true
+     },
+     {
+      "text": "かばん"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "私",
+      "reading": "わたし"
+     },
+     {
+      "text": "の",
+      "slot": true
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "そのかばんは私のです。",
+    "kana": "そのかばんはわたしのです。",
+    "translation": "Esa bolsa es mía."
+   },
+   {
+    "segments": [
+     {
+      "text": "あの",
+      "slot": true
+     },
+     {
+      "text": "人",
+      "reading": "ひと"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "先生",
+      "reading": "せんせい"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "あの人は先生です。",
+    "kana": "あのひとはせんせいです。",
+    "translation": "Aquella persona es profesora."
+   },
+   {
+    "segments": [
+     {
+      "text": "どの",
+      "slot": true
+     },
+     {
+      "text": "本",
+      "reading": "ほん"
+     },
+     {
+      "text": "が",
+      "slot": true
+     },
+     {
+      "text": "いいです"
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "どの本がいいですか。",
+    "kana": "どのほんがいいですか。",
+    "translation": "¿Qué libro te parece bien?"
+   }
+  ]
+ },
+ {
+  "id": "koko-soko",
+  "title": "ここ・そこ・あそこ・どこ",
+  "meaning": "Aquí, ahí, allá, ¿dónde?",
+  "pattern": "［lugar］は ここ／そこ／あそこ です",
+  "explanation": [
+   [
+    {
+     "text": "Como これ・それ・あれ, pero para lugares: ここ = aquí (cerca de quien habla), そこ = ahí (cerca de quien escucha), あそこ = allá (lejos de los dos). どこ pregunta «¿dónde?»."
+    }
+   ],
+   [
+    {
+     "text": "Se usan como cualquier lugar, con sus partículas: ここで"
+    },
+    {
+     "text": "食",
+     "reading": "た"
+    },
+    {
+     "text": "べます («como aquí»)."
+    }
+   ]
+  ],
+  "notes": [
+   [
+    {
+     "text": "Más formales: こちら・そちら・あちら・どちら."
+    }
+   ]
+  ],
+  "examples": [
+   {
+    "segments": [
+     {
+      "text": "ここ",
+      "slot": true
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "学校",
+      "reading": "がっこう"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "ここは学校です。",
+    "kana": "ここはがっこうです。",
+    "translation": "Aquí es la escuela."
+   },
+   {
+    "segments": [
+     {
+      "text": "トイレ"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "あそこ",
+      "slot": true
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "トイレはあそこです。",
+    "kana": "トイレはあそこです。",
+    "translation": "El baño está allá."
+   },
+   {
+    "segments": [
+     {
+      "text": "駅",
+      "reading": "えき"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "どこ",
+      "slot": true
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "駅はどこですか。",
+    "kana": "えきはどこですか。",
+    "translation": "¿Dónde está la estación?"
+   },
+   {
+    "segments": [
+     {
+      "text": "そこ",
+      "slot": true
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "私",
+      "reading": "わたし"
+     },
+     {
+      "text": "の",
+      "slot": true
+     },
+     {
+      "text": "席",
+      "reading": "せき"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "そこは私の席です。",
+    "kana": "そこはわたしのせきです。",
+    "translation": "Ahí es mi asiento."
+   },
+   {
+    "segments": [
+     {
+      "text": "ここ",
+      "slot": true
+     },
+     {
+      "text": "で",
+      "slot": true
+     },
+     {
+      "text": "食",
+      "reading": "た"
+     },
+     {
+      "text": "べ"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "ここで食べます。",
+    "kana": "ここでたべます。",
+    "translation": "Como aquí."
+   },
+   {
+    "segments": [
+     {
+      "text": "田中",
+      "reading": "たなか"
+     },
+     {
+      "text": "さん"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "どこ",
+      "slot": true
+     },
+     {
+      "text": "に",
+      "slot": true,
+      "alts": [
+       "へ"
+      ]
+     },
+     {
+      "text": "行",
+      "reading": "い"
+     },
+     {
+      "text": "き"
+     },
+     {
+      "text": "ました",
+      "slot": true
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "田中さんはどこに行きましたか。",
+    "kana": "たなかさんはどこにいきましたか。",
+    "translation": "¿A dónde fue Tanaka?"
+   },
+   {
+    "segments": [
+     {
+      "text": "あそこ",
+      "slot": true
+     },
+     {
+      "text": "に",
+      "slot": true
+     },
+     {
+      "text": "銀行",
+      "reading": "ぎんこう"
+     },
+     {
+      "text": "が",
+      "slot": true
+     },
+     {
+      "text": "あります",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "あそこに銀行があります。",
+    "kana": "あそこにぎんこうがあります。",
+    "translation": "Allá hay un banco."
+   },
+   {
+    "segments": [
+     {
+      "text": "先生",
+      "reading": "せんせい"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "そこ",
+      "slot": true
+     },
+     {
+      "text": "に",
+      "slot": true
+     },
+     {
+      "text": "います",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "先生はそこにいます。",
+    "kana": "せんせいはそこにいます。",
+    "translation": "El profesor está ahí."
    }
   ]
  },
@@ -1162,6 +2212,96 @@ export const GRAMMAR_N5: GrammarPoint[] = [
     "text": "テレビを見ます。",
     "kana": "テレビをみます。",
     "translation": "Veo la tele."
+   },
+   {
+    "segments": [
+     {
+      "text": "毎朝",
+      "reading": "まいあさ"
+     },
+     {
+      "text": "、コーヒー"
+     },
+     {
+      "text": "を",
+      "slot": true
+     },
+     {
+      "text": "飲",
+      "reading": "の"
+     },
+     {
+      "text": "み"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "毎朝、コーヒーを飲みます。",
+    "kana": "まいあさ、コーヒーをのみます。",
+    "translation": "Todas las mañanas tomo café."
+   },
+   {
+    "segments": [
+     {
+      "text": "手紙",
+      "reading": "てがみ"
+     },
+     {
+      "text": "を",
+      "slot": true
+     },
+     {
+      "text": "書",
+      "reading": "か"
+     },
+     {
+      "text": "き"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "手紙を書きます。",
+    "kana": "てがみをかきます。",
+    "translation": "Escribo una carta."
+   },
+   {
+    "segments": [
+     {
+      "text": "音楽",
+      "reading": "おんがく"
+     },
+     {
+      "text": "を",
+      "slot": true
+     },
+     {
+      "text": "聞",
+      "reading": "き"
+     },
+     {
+      "text": "き"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "音楽を聞きます。",
+    "kana": "おんがくをききます。",
+    "translation": "Escucho música."
    }
   ]
  },
@@ -1391,6 +2531,108 @@ export const GRAMMAR_N5: GrammarPoint[] = [
     "text": "うちに帰ります。",
     "kana": "うちにかえります。",
     "translation": "Regreso a casa."
+   },
+   {
+    "segments": [
+     {
+      "text": "毎日",
+      "reading": "まいにち"
+     },
+     {
+      "text": "、"
+     },
+     {
+      "text": "会社",
+      "reading": "かいしゃ"
+     },
+     {
+      "text": "に",
+      "slot": true,
+      "alts": [
+       "へ"
+      ]
+     },
+     {
+      "text": "行",
+      "reading": "い"
+     },
+     {
+      "text": "き"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "毎日、会社に行きます。",
+    "kana": "まいにち、かいしゃにいきます。",
+    "translation": "Todos los días voy a la empresa."
+   },
+   {
+    "segments": [
+     {
+      "text": "十二時",
+      "reading": "じゅうにじ"
+     },
+     {
+      "text": "に",
+      "slot": true
+     },
+     {
+      "text": "寝",
+      "reading": "ね"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "十二時に寝ます。",
+    "kana": "じゅうにじにねます。",
+    "translation": "Me duermo a las doce."
+   },
+   {
+    "segments": [
+     {
+      "text": "先生",
+      "reading": "せんせい"
+     },
+     {
+      "text": "に",
+      "slot": true
+     },
+     {
+      "text": "手紙",
+      "reading": "てがみ"
+     },
+     {
+      "text": "を",
+      "slot": true
+     },
+     {
+      "text": "書",
+      "reading": "か"
+     },
+     {
+      "text": "き"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "先生に手紙を書きます。",
+    "kana": "せんせいにてがみをかきます。",
+    "translation": "Le escribo una carta al profesor."
    }
   ]
  },
@@ -1633,6 +2875,814 @@ export const GRAMMAR_N5: GrammarPoint[] = [
     "text": "レストランで食べます。",
     "kana": "レストランでたべます。",
     "translation": "Como en un restaurante."
+   },
+   {
+    "segments": [
+     {
+      "text": "はし"
+     },
+     {
+      "text": "で",
+      "slot": true
+     },
+     {
+      "text": "食",
+      "reading": "た"
+     },
+     {
+      "text": "べ"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "はしで食べます。",
+    "kana": "はしでたべます。",
+    "translation": "Como con palillos."
+   },
+   {
+    "segments": [
+     {
+      "text": "公園",
+      "reading": "こうえん"
+     },
+     {
+      "text": "で",
+      "slot": true
+     },
+     {
+      "text": "友",
+      "reading": "とも"
+     },
+     {
+      "text": "だち"
+     },
+     {
+      "text": "に",
+      "slot": true,
+      "alts": [
+       "と"
+      ]
+     },
+     {
+      "text": "会",
+      "reading": "あ"
+     },
+     {
+      "text": "い"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "公園で友だちに会います。",
+    "kana": "こうえんでともだちにあいます。",
+    "translation": "Veo a un amigo en el parque."
+   },
+   {
+    "segments": [
+     {
+      "text": "ペン"
+     },
+     {
+      "text": "で",
+      "slot": true
+     },
+     {
+      "text": "名前",
+      "reading": "なまえ"
+     },
+     {
+      "text": "を",
+      "slot": true
+     },
+     {
+      "text": "書",
+      "reading": "か"
+     },
+     {
+      "text": "き"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "ペンで名前を書きます。",
+    "kana": "ペンでなまえをかきます。",
+    "translation": "Escribo el nombre con pluma."
+   }
+  ]
+ },
+ {
+  "id": "to",
+  "title": "AとB・［persona］と",
+  "meaning": "«Y» entre cosas; «con» alguien",
+  "pattern": "［sustantivo］と［sustantivo］・［persona］と［verbo］",
+  "explanation": [
+   [
+    {
+     "text": "Entre dos sustantivos, と es «y»: パンと"
+    },
+    {
+     "text": "卵",
+     "reading": "たまご"
+    },
+    {
+     "text": " («pan y huevo»). Solo une sustantivos, no oraciones."
+    }
+   ],
+   [
+    {
+     "text": "Después de una persona, と es «con»: "
+    },
+    {
+     "text": "友",
+     "reading": "とも"
+    },
+    {
+     "text": "だちと"
+    },
+    {
+     "text": "行",
+     "reading": "い"
+    },
+    {
+     "text": "きます («voy con un amigo»)."
+    }
+   ]
+  ],
+  "notes": [
+   [
+    {
+     "text": "Para decir «solo», sin compañía: "
+    },
+    {
+     "text": "一人",
+     "reading": "ひとり"
+    },
+    {
+     "text": "で"
+    },
+    {
+     "text": "行",
+     "reading": "い"
+    },
+    {
+     "text": "きます."
+    }
+   ]
+  ],
+  "examples": [
+   {
+    "segments": [
+     {
+      "text": "パン"
+     },
+     {
+      "text": "と",
+      "slot": true
+     },
+     {
+      "text": "卵",
+      "reading": "たまご"
+     },
+     {
+      "text": "を",
+      "slot": true
+     },
+     {
+      "text": "食",
+      "reading": "た"
+     },
+     {
+      "text": "べ"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "パンと卵を食べます。",
+    "kana": "パンとたまごをたべます。",
+    "translation": "Como pan y huevo."
+   },
+   {
+    "segments": [
+     {
+      "text": "友",
+      "reading": "とも"
+     },
+     {
+      "text": "だち"
+     },
+     {
+      "text": "と",
+      "slot": true
+     },
+     {
+      "text": "映画",
+      "reading": "えいが"
+     },
+     {
+      "text": "を",
+      "slot": true
+     },
+     {
+      "text": "見",
+      "reading": "み"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "友だちと映画を見ます。",
+    "kana": "ともだちとえいがをみます。",
+    "translation": "Veo una película con un amigo."
+   },
+   {
+    "segments": [
+     {
+      "text": "母",
+      "reading": "はは"
+     },
+     {
+      "text": "と",
+      "slot": true
+     },
+     {
+      "text": "買",
+      "reading": "か"
+     },
+     {
+      "text": "い"
+     },
+     {
+      "text": "物",
+      "reading": "もの"
+     },
+     {
+      "text": "に",
+      "slot": true
+     },
+     {
+      "text": "行",
+      "reading": "い"
+     },
+     {
+      "text": "き"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "母と買い物に行きます。",
+    "kana": "ははとかいものにいきます。",
+    "translation": "Voy de compras con mi mamá."
+   },
+   {
+    "segments": [
+     {
+      "text": "田中",
+      "reading": "たなか"
+     },
+     {
+      "text": "さん"
+     },
+     {
+      "text": "と",
+      "slot": true
+     },
+     {
+      "text": "山田",
+      "reading": "やまだ"
+     },
+     {
+      "text": "さん"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "学生",
+      "reading": "がくせい"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "田中さんと山田さんは学生です。",
+    "kana": "たなかさんとやまださんはがくせいです。",
+    "translation": "Tanaka y Yamada son estudiantes."
+   },
+   {
+    "segments": [
+     {
+      "text": "家族",
+      "reading": "かぞく"
+     },
+     {
+      "text": "と",
+      "slot": true
+     },
+     {
+      "text": "日本",
+      "reading": "にほん"
+     },
+     {
+      "text": "に",
+      "slot": true,
+      "alts": [
+       "へ"
+      ]
+     },
+     {
+      "text": "行",
+      "reading": "い"
+     },
+     {
+      "text": "き"
+     },
+     {
+      "text": "ました",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "家族と日本に行きました。",
+    "kana": "かぞくとにほんにいきました。",
+    "translation": "Fui a Japón con mi familia."
+   },
+   {
+    "segments": [
+     {
+      "text": "犬",
+      "reading": "いぬ"
+     },
+     {
+      "text": "と",
+      "slot": true
+     },
+     {
+      "text": "公園",
+      "reading": "こうえん"
+     },
+     {
+      "text": "に",
+      "slot": true,
+      "alts": [
+       "へ"
+      ]
+     },
+     {
+      "text": "行",
+      "reading": "い"
+     },
+     {
+      "text": "き"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "犬と公園に行きます。",
+    "kana": "いぬとこうえんにいきます。",
+    "translation": "Voy al parque con mi perro."
+   },
+   {
+    "segments": [
+     {
+      "text": "姉",
+      "reading": "あね"
+     },
+     {
+      "text": "と",
+      "slot": true
+     },
+     {
+      "text": "テニス"
+     },
+     {
+      "text": "を",
+      "slot": true
+     },
+     {
+      "text": "し"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "姉とテニスをします。",
+    "kana": "あねとテニスをします。",
+    "translation": "Juego tenis con mi hermana mayor."
+   },
+   {
+    "segments": [
+     {
+      "text": "本",
+      "reading": "ほん"
+     },
+     {
+      "text": "と",
+      "slot": true
+     },
+     {
+      "text": "ペン"
+     },
+     {
+      "text": "を",
+      "slot": true
+     },
+     {
+      "text": "買",
+      "reading": "か"
+     },
+     {
+      "text": "い"
+     },
+     {
+      "text": "ました",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "本とペンを買いました。",
+    "kana": "ほんとペンをかいました。",
+    "translation": "Compré un libro y una pluma."
+   }
+  ]
+ },
+ {
+  "id": "kara-made",
+  "title": "～から～まで",
+  "meaning": "Desde… hasta…",
+  "pattern": "［hora／lugar］から［hora／lugar］まで",
+  "explanation": [
+   [
+    {
+     "text": "から marca el punto de partida («desde») y まで el límite («hasta»), en el tiempo o en el espacio."
+    }
+   ],
+   [
+    {
+     "text": "Pueden ir juntas o solas: "
+    },
+    {
+     "text": "銀行",
+     "reading": "ぎんこう"
+    },
+    {
+     "text": "は"
+    },
+    {
+     "text": "三時",
+     "reading": "さんじ"
+    },
+    {
+     "text": "までです («el banco abre hasta las tres»)."
+    }
+   ]
+  ],
+  "notes": [
+   [
+    {
+     "text": "Para decir de dónde es alguien también sirve から: メキシコから"
+    },
+    {
+     "text": "来",
+     "reading": "き"
+    },
+    {
+     "text": "ました («vengo de México»)."
+    }
+   ]
+  ],
+  "examples": [
+   {
+    "segments": [
+     {
+      "text": "九時",
+      "reading": "くじ"
+     },
+     {
+      "text": "から",
+      "slot": true
+     },
+     {
+      "text": "五時",
+      "reading": "ごじ"
+     },
+     {
+      "text": "まで",
+      "slot": true
+     },
+     {
+      "text": "働",
+      "reading": "はたら"
+     },
+     {
+      "text": "き"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "九時から五時まで働きます。",
+    "kana": "くじからごじまではたらきます。",
+    "translation": "Trabajo de nueve a cinco."
+   },
+   {
+    "segments": [
+     {
+      "text": "銀行",
+      "reading": "ぎんこう"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "三時",
+      "reading": "さんじ"
+     },
+     {
+      "text": "まで",
+      "slot": true
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "銀行は三時までです。",
+    "kana": "ぎんこうはさんじまでです。",
+    "translation": "El banco abre hasta las tres."
+   },
+   {
+    "segments": [
+     {
+      "text": "家",
+      "reading": "いえ"
+     },
+     {
+      "text": "から",
+      "slot": true
+     },
+     {
+      "text": "駅",
+      "reading": "えき"
+     },
+     {
+      "text": "まで",
+      "slot": true
+     },
+     {
+      "text": "歩",
+      "reading": "ある"
+     },
+     {
+      "text": "き"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "家から駅まで歩きます。",
+    "kana": "いえからえきまであるきます。",
+    "translation": "Camino de mi casa a la estación."
+   },
+   {
+    "segments": [
+     {
+      "text": "学校",
+      "reading": "がっこう"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "八時",
+      "reading": "はちじ"
+     },
+     {
+      "text": "から",
+      "slot": true
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "学校は八時からです。",
+    "kana": "がっこうははちじからです。",
+    "translation": "La escuela empieza a las ocho."
+   },
+   {
+    "segments": [
+     {
+      "text": "東京",
+      "reading": "とうきょう"
+     },
+     {
+      "text": "から",
+      "slot": true
+     },
+     {
+      "text": "大阪",
+      "reading": "おおさか"
+     },
+     {
+      "text": "まで",
+      "slot": true
+     },
+     {
+      "text": "新幹線",
+      "reading": "しんかんせん"
+     },
+     {
+      "text": "で",
+      "slot": true
+     },
+     {
+      "text": "行",
+      "reading": "い"
+     },
+     {
+      "text": "き"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "東京から大阪まで新幹線で行きます。",
+    "kana": "とうきょうからおおさかまでしんかんせんでいきます。",
+    "translation": "Voy de Tokio a Osaka en tren bala."
+   },
+   {
+    "segments": [
+     {
+      "text": "月曜日",
+      "reading": "げつようび"
+     },
+     {
+      "text": "から",
+      "slot": true
+     },
+     {
+      "text": "金曜日",
+      "reading": "きんようび"
+     },
+     {
+      "text": "まで",
+      "slot": true
+     },
+     {
+      "text": "学校",
+      "reading": "がっこう"
+     },
+     {
+      "text": "に",
+      "slot": true,
+      "alts": [
+       "へ"
+      ]
+     },
+     {
+      "text": "行",
+      "reading": "い"
+     },
+     {
+      "text": "き"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "月曜日から金曜日まで学校に行きます。",
+    "kana": "げつようびからきんようびまでがっこうにいきます。",
+    "translation": "Voy a la escuela de lunes a viernes."
+   },
+   {
+    "segments": [
+     {
+      "text": "昨日",
+      "reading": "きのう"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "十時",
+      "reading": "じゅうじ"
+     },
+     {
+      "text": "まで",
+      "slot": true
+     },
+     {
+      "text": "寝",
+      "reading": "ね"
+     },
+     {
+      "text": "ました",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "昨日は十時まで寝ました。",
+    "kana": "きのうはじゅうじまでねました。",
+    "translation": "Ayer dormí hasta las diez."
+   },
+   {
+    "segments": [
+     {
+      "text": "メキシコ"
+     },
+     {
+      "text": "から",
+      "slot": true
+     },
+     {
+      "text": "来",
+      "reading": "き"
+     },
+     {
+      "text": "ました",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "メキシコから来ました。",
+    "kana": "メキシコからきました。",
+    "translation": "Vengo de México."
    }
   ]
  },
@@ -1850,6 +3900,119 @@ export const GRAMMAR_N5: GrammarPoint[] = [
     "text": "昨日、テレビを見ました。",
     "kana": "きのう、テレビをみました。",
     "translation": "Ayer vi la tele."
+   },
+   {
+    "segments": [
+     {
+      "text": "昨日",
+      "reading": "きのう"
+     },
+     {
+      "text": "、"
+     },
+     {
+      "text": "友",
+      "reading": "とも"
+     },
+     {
+      "text": "だち"
+     },
+     {
+      "text": "に",
+      "slot": true,
+      "alts": [
+       "と"
+      ]
+     },
+     {
+      "text": "会",
+      "reading": "あ"
+     },
+     {
+      "text": "い"
+     },
+     {
+      "text": "ました",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "昨日、友だちに会いました。",
+    "kana": "きのう、ともだちにあいました。",
+    "translation": "Ayer vi a un amigo."
+   },
+   {
+    "segments": [
+     {
+      "text": "今朝",
+      "reading": "けさ"
+     },
+     {
+      "text": "、コーヒー"
+     },
+     {
+      "text": "を",
+      "slot": true
+     },
+     {
+      "text": "飲",
+      "reading": "の"
+     },
+     {
+      "text": "み"
+     },
+     {
+      "text": "ませんでした",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "今朝、コーヒーを飲みませんでした。",
+    "kana": "けさ、コーヒーをのみませんでした。",
+    "translation": "Esta mañana no tomé café."
+   },
+   {
+    "segments": [
+     {
+      "text": "去年",
+      "reading": "きょねん"
+     },
+     {
+      "text": "、"
+     },
+     {
+      "text": "日本",
+      "reading": "にほん"
+     },
+     {
+      "text": "に",
+      "slot": true,
+      "alts": [
+       "へ"
+      ]
+     },
+     {
+      "text": "行",
+      "reading": "い"
+     },
+     {
+      "text": "き"
+     },
+     {
+      "text": "ました",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "去年、日本に行きました。",
+    "kana": "きょねん、にほんにいきました。",
+    "translation": "El año pasado fui a Japón."
    }
   ]
  },
@@ -2041,6 +4204,1451 @@ export const GRAMMAR_N5: GrammarPoint[] = [
     "text": "今日は何もしたくないです。",
     "kana": "きょうはなにもしたくないです。",
     "translation": "Hoy no quiero hacer nada."
+   },
+   {
+    "segments": [
+     {
+      "text": "新",
+      "reading": "あたら"
+     },
+     {
+      "text": "しい"
+     },
+     {
+      "text": "車",
+      "reading": "くるま"
+     },
+     {
+      "text": "が",
+      "slot": true,
+      "alts": [
+       "を"
+      ]
+     },
+     {
+      "text": "買",
+      "reading": "か"
+     },
+     {
+      "text": "い"
+     },
+     {
+      "text": "たい",
+      "slot": true
+     },
+     {
+      "text": "です。"
+     }
+    ],
+    "text": "新しい車が買いたいです。",
+    "kana": "あたらしいくるまがかいたいです。",
+    "translation": "Quiero comprar un carro nuevo."
+   },
+   {
+    "segments": [
+     {
+      "text": "映画",
+      "reading": "えいが"
+     },
+     {
+      "text": "が",
+      "slot": true,
+      "alts": [
+       "を"
+      ]
+     },
+     {
+      "text": "見",
+      "reading": "み"
+     },
+     {
+      "text": "たい",
+      "slot": true
+     },
+     {
+      "text": "です。"
+     }
+    ],
+    "text": "映画が見たいです。",
+    "kana": "えいががみたいです。",
+    "translation": "Quiero ver una película."
+   },
+   {
+    "segments": [
+     {
+      "text": "日本語",
+      "reading": "にほんご"
+     },
+     {
+      "text": "を",
+      "slot": true
+     },
+     {
+      "text": "勉強",
+      "reading": "べんきょう"
+     },
+     {
+      "text": "し"
+     },
+     {
+      "text": "たい",
+      "slot": true
+     },
+     {
+      "text": "です。"
+     }
+    ],
+    "text": "日本語を勉強したいです。",
+    "kana": "にほんごをべんきょうしたいです。",
+    "translation": "Quiero estudiar japonés."
+   },
+   {
+    "segments": [
+     {
+      "text": "明日",
+      "reading": "あした"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "どこ",
+      "slot": true
+     },
+     {
+      "text": "に",
+      "slot": true,
+      "alts": [
+       "へ"
+      ]
+     },
+     {
+      "text": "行",
+      "reading": "い"
+     },
+     {
+      "text": "き"
+     },
+     {
+      "text": "たい",
+      "slot": true
+     },
+     {
+      "text": "です"
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "明日はどこに行きたいですか。",
+    "kana": "あしたはどこにいきたいですか。",
+    "translation": "¿A dónde quieres ir mañana?"
+   }
+  ]
+ },
+ {
+  "id": "mashou",
+  "title": "～ましょう・～ませんか",
+  "meaning": "Invitar y proponer",
+  "pattern": "［verbo］ませんか・［verbo］ましょう",
+  "explanation": [
+   [
+    {
+     "text": "〜ませんか invita con cortesía: «¿no quieres…?». Aunque parece negativo, es una invitación: "
+    },
+    {
+     "text": "一緒",
+     "reading": "いっしょ"
+    },
+    {
+     "text": "に"
+    },
+    {
+     "text": "行",
+     "reading": "い"
+    },
+    {
+     "text": "きませんか («¿vamos juntos?»)."
+    }
+   ],
+   [
+    {
+     "text": "〜ましょう propone o acepta: «hagámoslo». 〜ましょうか ofrece ayuda o pregunta qué hacer: "
+    },
+    {
+     "text": "窓",
+     "reading": "まど"
+    },
+    {
+     "text": "を"
+    },
+    {
+     "text": "開",
+     "reading": "あ"
+    },
+    {
+     "text": "けましょうか («¿abro la ventana?»)."
+    }
+   ]
+  ],
+  "notes": [
+   [
+    {
+     "text": "Para aceptar: ええ、"
+    },
+    {
+     "text": "行",
+     "reading": "い"
+    },
+    {
+     "text": "きましょう. Para rechazar con cortesía: すみません、ちょっと…"
+    }
+   ]
+  ],
+  "examples": [
+   {
+    "segments": [
+     {
+      "text": "一緒",
+      "reading": "いっしょ"
+     },
+     {
+      "text": "に"
+     },
+     {
+      "text": "映画",
+      "reading": "えいが"
+     },
+     {
+      "text": "を",
+      "slot": true
+     },
+     {
+      "text": "見",
+      "reading": "み"
+     },
+     {
+      "text": "ません",
+      "slot": true
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "一緒に映画を見ませんか。",
+    "kana": "いっしょにえいがをみませんか。",
+    "translation": "¿Vemos una película juntos?"
+   },
+   {
+    "segments": [
+     {
+      "text": "一緒",
+      "reading": "いっしょ"
+     },
+     {
+      "text": "に"
+     },
+     {
+      "text": "昼",
+      "reading": "ひる"
+     },
+     {
+      "text": "ごはん"
+     },
+     {
+      "text": "を",
+      "slot": true
+     },
+     {
+      "text": "食",
+      "reading": "た"
+     },
+     {
+      "text": "べ"
+     },
+     {
+      "text": "ましょう",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "一緒に昼ごはんを食べましょう。",
+    "kana": "いっしょにひるごはんをたべましょう。",
+    "translation": "Comamos juntos."
+   },
+   {
+    "segments": [
+     {
+      "text": "ちょっと"
+     },
+     {
+      "text": "休",
+      "reading": "やす"
+     },
+     {
+      "text": "み"
+     },
+     {
+      "text": "ましょう",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "ちょっと休みましょう。",
+    "kana": "ちょっとやすみましょう。",
+    "translation": "Descansemos un poco."
+   },
+   {
+    "segments": [
+     {
+      "text": "明日",
+      "reading": "あした"
+     },
+     {
+      "text": "、"
+     },
+     {
+      "text": "公園",
+      "reading": "こうえん"
+     },
+     {
+      "text": "に",
+      "slot": true,
+      "alts": [
+       "へ"
+      ]
+     },
+     {
+      "text": "行",
+      "reading": "い"
+     },
+     {
+      "text": "き"
+     },
+     {
+      "text": "ません",
+      "slot": true
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "明日、公園に行きませんか。",
+    "kana": "あした、こうえんにいきませんか。",
+    "translation": "¿Vamos al parque mañana?"
+   },
+   {
+    "segments": [
+     {
+      "text": "窓",
+      "reading": "まど"
+     },
+     {
+      "text": "を",
+      "slot": true
+     },
+     {
+      "text": "開",
+      "reading": "あ"
+     },
+     {
+      "text": "け"
+     },
+     {
+      "text": "ましょう",
+      "slot": true
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "窓を開けましょうか。",
+    "kana": "まどをあけましょうか。",
+    "translation": "¿Abro la ventana?"
+   },
+   {
+    "segments": [
+     {
+      "text": "コーヒー"
+     },
+     {
+      "text": "を",
+      "slot": true
+     },
+     {
+      "text": "飲",
+      "reading": "の"
+     },
+     {
+      "text": "み"
+     },
+     {
+      "text": "ません",
+      "slot": true
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "コーヒーを飲みませんか。",
+    "kana": "コーヒーをのみませんか。",
+    "translation": "¿Tomamos un café?"
+   },
+   {
+    "segments": [
+     {
+      "text": "駅",
+      "reading": "えき"
+     },
+     {
+      "text": "で",
+      "slot": true
+     },
+     {
+      "text": "会",
+      "reading": "あ"
+     },
+     {
+      "text": "い"
+     },
+     {
+      "text": "ましょう",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "駅で会いましょう。",
+    "kana": "えきであいましょう。",
+    "translation": "Veámonos en la estación."
+   },
+   {
+    "segments": [
+     {
+      "text": "何",
+      "reading": "なに"
+     },
+     {
+      "text": "を",
+      "slot": true
+     },
+     {
+      "text": "食",
+      "reading": "た"
+     },
+     {
+      "text": "べ"
+     },
+     {
+      "text": "ましょう",
+      "slot": true
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "何を食べましょうか。",
+    "kana": "なにをたべましょうか。",
+    "translation": "¿Qué comemos?"
+   }
+  ]
+ },
+ {
+  "id": "arimasu-imasu",
+  "title": "～があります・～がいます",
+  "meaning": "Hay / estar (cosas y seres vivos)",
+  "pattern": "［lugar］に［cosa］があります・［lugar］に［persona／animal］がいます",
+  "explanation": [
+   [
+    {
+     "text": "あります es para cosas y plantas; います, para personas y animales. Los dos significan «hay» o «estar»."
+    }
+   ],
+   [
+    {
+     "text": "El lugar va con に (no con で) y lo que hay va con が: "
+    },
+    {
+     "text": "机",
+     "reading": "つくえ"
+    },
+    {
+     "text": "の"
+    },
+    {
+     "text": "上",
+     "reading": "うえ"
+    },
+    {
+     "text": "に"
+    },
+    {
+     "text": "本",
+     "reading": "ほん"
+    },
+    {
+     "text": "があります («hay un libro sobre el escritorio»)."
+    }
+   ],
+   [
+    {
+     "text": "Para decir dónde está algo ya conocido, el tema va con は: "
+    },
+    {
+     "text": "田中",
+     "reading": "たなか"
+    },
+    {
+     "text": "さんは"
+    },
+    {
+     "text": "家",
+     "reading": "いえ"
+    },
+    {
+     "text": "にいます («Tanaka está en casa»)."
+    }
+   ]
+  ],
+  "notes": [
+   [
+    {
+     "text": "Negativo: ありません・いません. Pasado: ありました・いました. "
+    },
+    {
+     "text": "時間",
+     "reading": "じかん"
+    },
+    {
+     "text": "がありません = «no tengo tiempo»."
+    }
+   ]
+  ],
+  "examples": [
+   {
+    "segments": [
+     {
+      "text": "机",
+      "reading": "つくえ"
+     },
+     {
+      "text": "の",
+      "slot": true
+     },
+     {
+      "text": "上",
+      "reading": "うえ"
+     },
+     {
+      "text": "に",
+      "slot": true
+     },
+     {
+      "text": "本",
+      "reading": "ほん"
+     },
+     {
+      "text": "が",
+      "slot": true
+     },
+     {
+      "text": "あります",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "机の上に本があります。",
+    "kana": "つくえのうえにほんがあります。",
+    "translation": "Hay un libro sobre el escritorio."
+   },
+   {
+    "segments": [
+     {
+      "text": "公園",
+      "reading": "こうえん"
+     },
+     {
+      "text": "に",
+      "slot": true
+     },
+     {
+      "text": "犬",
+      "reading": "いぬ"
+     },
+     {
+      "text": "が",
+      "slot": true
+     },
+     {
+      "text": "います",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "公園に犬がいます。",
+    "kana": "こうえんにいぬがいます。",
+    "translation": "Hay un perro en el parque."
+   },
+   {
+    "segments": [
+     {
+      "text": "教室",
+      "reading": "きょうしつ"
+     },
+     {
+      "text": "に",
+      "slot": true
+     },
+     {
+      "text": "学生",
+      "reading": "がくせい"
+     },
+     {
+      "text": "が",
+      "slot": true
+     },
+     {
+      "text": "います",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "教室に学生がいます。",
+    "kana": "きょうしつにがくせいがいます。",
+    "translation": "Hay estudiantes en el salón."
+   },
+   {
+    "segments": [
+     {
+      "text": "駅",
+      "reading": "えき"
+     },
+     {
+      "text": "の",
+      "slot": true
+     },
+     {
+      "text": "前",
+      "reading": "まえ"
+     },
+     {
+      "text": "に",
+      "slot": true
+     },
+     {
+      "text": "銀行",
+      "reading": "ぎんこう"
+     },
+     {
+      "text": "が",
+      "slot": true
+     },
+     {
+      "text": "あります",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "駅の前に銀行があります。",
+    "kana": "えきのまえにぎんこうがあります。",
+    "translation": "Hay un banco frente a la estación."
+   },
+   {
+    "segments": [
+     {
+      "text": "田中",
+      "reading": "たなか"
+     },
+     {
+      "text": "さん"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "家",
+      "reading": "いえ"
+     },
+     {
+      "text": "に",
+      "slot": true
+     },
+     {
+      "text": "います",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "田中さんは家にいます。",
+    "kana": "たなかさんはいえにいます。",
+    "translation": "Tanaka está en casa."
+   },
+   {
+    "segments": [
+     {
+      "text": "時間",
+      "reading": "じかん"
+     },
+     {
+      "text": "が",
+      "slot": true
+     },
+     {
+      "text": "ありません",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "時間がありません。",
+    "kana": "じかんがありません。",
+    "translation": "No tengo tiempo."
+   },
+   {
+    "segments": [
+     {
+      "text": "兄弟",
+      "reading": "きょうだい"
+     },
+     {
+      "text": "が",
+      "slot": true
+     },
+     {
+      "text": "いません",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "兄弟がいません。",
+    "kana": "きょうだいがいません。",
+    "translation": "No tengo hermanos."
+   },
+   {
+    "segments": [
+     {
+      "text": "かばん"
+     },
+     {
+      "text": "の",
+      "slot": true
+     },
+     {
+      "text": "中",
+      "reading": "なか"
+     },
+     {
+      "text": "に",
+      "slot": true
+     },
+     {
+      "text": "何",
+      "reading": "なに"
+     },
+     {
+      "text": "が",
+      "slot": true
+     },
+     {
+      "text": "あります",
+      "slot": true
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "かばんの中に何がありますか。",
+    "kana": "かばんのなかになにがありますか。",
+    "translation": "¿Qué hay dentro de la bolsa?"
+   }
+  ]
+ },
+ {
+  "id": "ga-suki",
+  "title": "～が好きです・～が上手です",
+  "meaning": "Gustos, habilidades y entender",
+  "pattern": "［cosa］が 好きです／きらいです／上手です／わかります",
+  "explanation": [
+   [
+    {
+     "text": "Con "
+    },
+    {
+     "text": "好",
+     "reading": "す"
+    },
+    {
+     "text": "き («gustar»), きらい («no gustar»), "
+    },
+    {
+     "text": "上手",
+     "reading": "じょうず"
+    },
+    {
+     "text": " («hacer bien»), "
+    },
+    {
+     "text": "下手",
+     "reading": "へた"
+    },
+    {
+     "text": " («hacer mal») y わかります («entender»), lo que gusta o se entiende va con が, no con を."
+    }
+   ],
+   [
+    {
+     "text": "好",
+     "reading": "す"
+    },
+    {
+     "text": "き, きらい, "
+    },
+    {
+     "text": "上手",
+     "reading": "じょうず"
+    },
+    {
+     "text": " y "
+    },
+    {
+     "text": "下手",
+     "reading": "へた"
+    },
+    {
+     "text": " son adjetivos な: su negativo es "
+    },
+    {
+     "text": "好",
+     "reading": "す"
+    },
+    {
+     "text": "きじゃありません."
+    }
+   ]
+  ],
+  "notes": [
+   [
+    {
+     "text": "Cuidado: «me gusta el café» es コーヒーが"
+    },
+    {
+     "text": "好",
+     "reading": "す"
+    },
+    {
+     "text": "きです. Quien siente el gusto va con は: "
+    },
+    {
+     "text": "私",
+     "reading": "わたし"
+    },
+    {
+     "text": "は…"
+    }
+   ]
+  ],
+  "examples": [
+   {
+    "segments": [
+     {
+      "text": "私",
+      "reading": "わたし"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "猫",
+      "reading": "ねこ"
+     },
+     {
+      "text": "が",
+      "slot": true
+     },
+     {
+      "text": "好",
+      "reading": "す"
+     },
+     {
+      "text": "き"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "私は猫が好きです。",
+    "kana": "わたしはねこがすきです。",
+    "translation": "Me gustan los gatos."
+   },
+   {
+    "segments": [
+     {
+      "text": "田中",
+      "reading": "たなか"
+     },
+     {
+      "text": "さん"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "料理",
+      "reading": "りょうり"
+     },
+     {
+      "text": "が",
+      "slot": true
+     },
+     {
+      "text": "上手",
+      "reading": "じょうず"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "田中さんは料理が上手です。",
+    "kana": "たなかさんはりょうりがじょうずです。",
+    "translation": "Tanaka cocina bien."
+   },
+   {
+    "segments": [
+     {
+      "text": "日本語",
+      "reading": "にほんご"
+     },
+     {
+      "text": "が",
+      "slot": true
+     },
+     {
+      "text": "わかり"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "日本語がわかります。",
+    "kana": "にほんごがわかります。",
+    "translation": "Entiendo japonés."
+   },
+   {
+    "segments": [
+     {
+      "text": "私",
+      "reading": "わたし"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "魚",
+      "reading": "さかな"
+     },
+     {
+      "text": "が",
+      "slot": true
+     },
+     {
+      "text": "きらい"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "私は魚がきらいです。",
+    "kana": "わたしはさかながきらいです。",
+    "translation": "No me gusta el pescado."
+   },
+   {
+    "segments": [
+     {
+      "text": "何",
+      "reading": "なに"
+     },
+     {
+      "text": "が",
+      "slot": true
+     },
+     {
+      "text": "好",
+      "reading": "す"
+     },
+     {
+      "text": "き"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "何が好きですか。",
+    "kana": "なにがすきですか。",
+    "translation": "¿Qué te gusta?"
+   },
+   {
+    "segments": [
+     {
+      "text": "英語",
+      "reading": "えいご"
+     },
+     {
+      "text": "が",
+      "slot": true
+     },
+     {
+      "text": "わかり"
+     },
+     {
+      "text": "ません",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "英語がわかりません。",
+    "kana": "えいごがわかりません。",
+    "translation": "No entiendo inglés."
+   },
+   {
+    "segments": [
+     {
+      "text": "私",
+      "reading": "わたし"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "歌",
+      "reading": "うた"
+     },
+     {
+      "text": "が",
+      "slot": true
+     },
+     {
+      "text": "下手",
+      "reading": "へた"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "私は歌が下手です。",
+    "kana": "わたしはうたがへたです。",
+    "translation": "Canto mal."
+   },
+   {
+    "segments": [
+     {
+      "text": "山田",
+      "reading": "やまだ"
+     },
+     {
+      "text": "さん"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "スポーツ"
+     },
+     {
+      "text": "が",
+      "slot": true
+     },
+     {
+      "text": "好",
+      "reading": "す"
+     },
+     {
+      "text": "き"
+     },
+     {
+      "text": "じゃありません",
+      "slot": true,
+      "alts": [
+       "ではありません"
+      ]
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "山田さんはスポーツが好きじゃありません。",
+    "kana": "やまださんはスポーツがすきじゃありません。",
+    "translation": "A Yamada no le gustan los deportes."
+   }
+  ]
+ },
+ {
+  "id": "ne-yo",
+  "title": "～ね・～よ",
+  "meaning": "«¿Verdad?» y «¡te digo!»",
+  "pattern": "［oración］ね・［oración］よ",
+  "explanation": [
+   [
+    {
+     "text": "ね al final busca que el otro esté de acuerdo, como «¿verdad?» o «¿no?»: いい"
+    },
+    {
+     "text": "天気",
+     "reading": "てんき"
+    },
+    {
+     "text": "ですね."
+    }
+   ],
+   [
+    {
+     "text": "よ al final informa algo que el otro no sabe o insiste en ello: その"
+    },
+    {
+     "text": "店",
+     "reading": "みせ"
+    },
+    {
+     "text": "は"
+    },
+    {
+     "text": "高",
+     "reading": "たか"
+    },
+    {
+     "text": "いですよ («esa tienda es cara, ¿eh?»)."
+    }
+   ]
+  ],
+  "notes": [
+   [
+    {
+     "text": "よね junta las dos: confirma algo que crees saber."
+    }
+   ]
+  ],
+  "examples": [
+   {
+    "segments": [
+     {
+      "text": "今日",
+      "reading": "きょう"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "暑",
+      "reading": "あつ"
+     },
+     {
+      "text": "いです"
+     },
+     {
+      "text": "ね",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "今日は暑いですね。",
+    "kana": "きょうはあついですね。",
+    "translation": "Hoy hace calor, ¿verdad?"
+   },
+   {
+    "segments": [
+     {
+      "text": "この",
+      "slot": true
+     },
+     {
+      "text": "ケーキ"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "おいしいです"
+     },
+     {
+      "text": "ね",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "このケーキはおいしいですね。",
+    "kana": "このケーキはおいしいですね。",
+    "translation": "Este pastel está rico, ¿verdad?"
+   },
+   {
+    "segments": [
+     {
+      "text": "明日",
+      "reading": "あした"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "休",
+      "reading": "やす"
+     },
+     {
+      "text": "み"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "よ",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "明日は休みですよ。",
+    "kana": "あしたはやすみですよ。",
+    "translation": "Mañana es día libre, ¿eh?"
+   },
+   {
+    "segments": [
+     {
+      "text": "田中",
+      "reading": "たなか"
+     },
+     {
+      "text": "さん"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "来",
+      "reading": "き"
+     },
+     {
+      "text": "ません",
+      "slot": true
+     },
+     {
+      "text": "よ",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "田中さんは来ませんよ。",
+    "kana": "たなかさんはきませんよ。",
+    "translation": "Tanaka no va a venir, te digo."
+   },
+   {
+    "segments": [
+     {
+      "text": "その",
+      "slot": true
+     },
+     {
+      "text": "店",
+      "reading": "みせ"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "高",
+      "reading": "たか"
+     },
+     {
+      "text": "いです"
+     },
+     {
+      "text": "よ",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "その店は高いですよ。",
+    "kana": "そのみせはたかいですよ。",
+    "translation": "Esa tienda es cara, ¿eh?"
+   },
+   {
+    "segments": [
+     {
+      "text": "いい"
+     },
+     {
+      "text": "天気",
+      "reading": "てんき"
+     },
+     {
+      "text": "です"
+     },
+     {
+      "text": "ね",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "いい天気ですね。",
+    "kana": "いいてんきですね。",
+    "translation": "Hace buen tiempo, ¿verdad?"
+   },
+   {
+    "segments": [
+     {
+      "text": "日本語",
+      "reading": "にほんご"
+     },
+     {
+      "text": "が",
+      "slot": true
+     },
+     {
+      "text": "上手",
+      "reading": "じょうず"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "ね",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "日本語が上手ですね。",
+    "kana": "にほんごがじょうずですね。",
+    "translation": "Hablas bien japonés, ¿eh?"
+   },
+   {
+    "segments": [
+     {
+      "text": "駅",
+      "reading": "えき"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "あそこ",
+      "slot": true
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "よ",
+      "slot": true
+     },
+     {
+      "text": "。"
+     }
+    ],
+    "text": "駅はあそこですよ。",
+    "kana": "えきはあそこですよ。",
+    "translation": "La estación está allá, ¿eh?"
    }
   ]
  }

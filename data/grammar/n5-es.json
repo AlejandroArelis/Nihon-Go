@@ -1,5 +1,5 @@
 {
-  "_nota": "Gramática N5 (piloto de 10 puntos). Notación: [漢字:かな] pone la lectura sobre el kanji; {は} marca una pieza de gramática (partícula, terminación, これ/この...) que los ejercicios pueden preguntar; {に|へ} = la primera es la respuesta y las demás también son correctas. Los ejercicios se generan solos a partir de los ejemplos. Revisa aquí y corre npm run data:grammar.",
+  "_nota": "Gramática N5 (18 puntos, 8 ejemplos cada uno). Notación: [漢字:かな] pone la lectura sobre el kanji; {は} marca una pieza de gramática (partícula, terminación, これ/この...) que los ejercicios pueden preguntar; {に|へ} = la primera es la respuesta y las demás también son correctas. Los ejercicios se generan solos a partir de los ejemplos. Revisa aquí y corre npm run data:grammar.",
   "points": [
     {
       "id": "wa-desu",
@@ -13,7 +13,10 @@
         ["[田中:たなか]さん{は}[先生:せんせい]{です}。", "Tanaka es profesor."],
         ["{これ}{は}[本:ほん]{です}。", "Esto es un libro."],
         ["[今日:きょう]{は}[月曜日:げつようび]{です}。", "Hoy es lunes."],
-        ["[山田:やまだ]さん{は}[日本人:にほんじん]{です}。", "Yamada es japonés."]
+        ["[山田:やまだ]さん{は}[日本人:にほんじん]{です}。", "Yamada es japonés."],
+        ["[私:わたし]{は}メキシコ[人:じん]{です}。", "Soy mexicano."],
+        ["[父:ちち]{は}[医者:いしゃ]{です}。", "Mi papá es médico."],
+        ["[今:いま]{は}[三時:さんじ]{です}。", "Ahora son las tres."]
       ]
     },
     {
@@ -22,14 +25,16 @@
       "meaning": "A no es B",
       "pattern": "［tema］は［sustantivo］じゃありません",
       "explanation": ["Es la forma negativa de です. Se usa para decir que algo no es lo que se dice.", "じゃありません es la forma más común al hablar; ではありません significa lo mismo y suena un poco más formal."],
-      "notes": [
-        "También se oye じゃないです, más informal."
-      ],
+      "notes": ["También se oye じゃないです, más informal."],
       "examples": [
         ["[私:わたし]{は}[先生:せんせい]{じゃありません|ではありません}。", "Yo no soy profesor."],
         ["{これ}{は}[水:みず]{じゃありません|ではありません}。", "Esto no es agua."],
         ["[今日:きょう]{は}[日曜日:にちようび]{じゃありません|ではありません}。", "Hoy no es domingo."],
-        ["[山田:やまだ]さん{は}[学生:がくせい]{ではありません|じゃありません}。", "Yamada no es estudiante."]
+        ["[山田:やまだ]さん{は}[学生:がくせい]{ではありません|じゃありません}。", "Yamada no es estudiante."],
+        ["{あれ}{は}[私:わたし]{の}[車:くるま]{じゃありません|ではありません}。", "Aquel no es mi carro."],
+        ["[田中:たなか]さん{は}[医者:いしゃ]{じゃありません|ではありません}。", "Tanaka no es médico."],
+        ["{それ}{は}[日本:にほん]{の}[本:ほん]{じゃありません|ではありません}。", "Eso no es un libro japonés."],
+        ["[明日:あした]{は}[休:やす]み{じゃありません|ではありません}。", "Mañana no es día libre."]
       ]
     },
     {
@@ -38,15 +43,34 @@
       "meaning": "Pregunta",
       "pattern": "［oración］か",
       "explanation": ["Para hacer una pregunta basta con agregar か al final de la oración. No se usa signo de interrogación: el punto 。 es suficiente.", "Con palabras interrogativas como [何:なん] (qué), だれ (quién) o どこ (dónde) también se termina con か."],
-      "notes": [
-        "Al hablar, la voz sube al final, igual que en español."
-      ],
+      "notes": ["Al hablar, la voz sube al final, igual que en español."],
       "examples": [
         ["[学生:がくせい]{です}{か}。", "¿Eres estudiante?"],
         ["{これ}{は}[何:なん]{です}{か}。", "¿Qué es esto?"],
         ["[田中:たなか]さん{は}[先生:せんせい]{です}{か}。", "¿Tanaka es profesor?"],
         ["{あの}[人:ひと]{は}だれ{です}{か}。", "¿Quién es esa persona?"],
-        ["トイレ{は}{どこ}{です}{か}。", "¿Dónde está el baño?"]
+        ["トイレ{は}{どこ}{です}{か}。", "¿Dónde está el baño?"],
+        ["[山田:やまだ]さん{は}[日本人:にほんじん]{です}{か}。", "¿Yamada es japonés?"],
+        ["コーヒー{を}[飲:の]み{ます}{か}。", "¿Tomas café?"],
+        ["[今:いま]、[何時:なんじ]{です}{か}。", "¿Qué hora es ahora?"]
+      ]
+    },
+    {
+      "id": "mo",
+      "title": "～も",
+      "meaning": "También / tampoco",
+      "pattern": "［A］も［B］です・［objeto］も［verbo］",
+      "explanation": ["も significa «también». Va en el lugar de は, が o を: [私:わたし]は[学生:がくせい]です → [田中:たなか]さんも[学生:がくせい]です («Tanaka también es estudiante»).", "Con un verbo en negativo significa «tampoco»: [田中:たなか]さんも[来:き]ませんでした («Tanaka tampoco vino»)."],
+      "notes": ["Nunca se dice はも ni をも: も los reemplaza. Con に, で o へ se suma: [学校:がっこう]にも[行:い]きます."],
+      "examples": [
+        ["[私:わたし]{も}[学生:がくせい]{です}。", "Yo también soy estudiante."],
+        ["[山田:やまだ]さん{も}[先生:せんせい]{です}。", "Yamada también es profesor."],
+        ["{これ}{も}[私:わたし]{の}[本:ほん]{です}。", "Este también es mi libro."],
+        ["パン{も}[食:た]べ{ます}。", "También como pan."],
+        ["コーヒー{も}[飲:の]み{ます}。", "También tomo café."],
+        ["[私:わたし]{も}[日本:にほん]{に|へ}[行:い]き{たい}です。", "Yo también quiero ir a Japón."],
+        ["[田中:たなか]さん{も}[来:き]{ませんでした}。", "Tanaka tampoco vino."],
+        ["[今日:きょう]{も}[雨:あめ]{です}。", "Hoy también llueve."]
       ]
     },
     {
@@ -55,9 +79,7 @@
       "meaning": "B de A (posesión y relación)",
       "pattern": "［sustantivo］の［sustantivo］",
       "explanation": ["の une dos sustantivos: el primero describe o es dueño del segundo. Es como «de» en español, pero en orden inverso: [私:わたし]の[本:ほん] = «el libro de mí» → «mi libro».", "También indica origen o tipo: [日本:にほん]の[車:くるま] = «carro de Japón», «carro japonés»."],
-      "notes": [
-        "だれの = «de quién»: だれのかさですか = «¿De quién es el paraguas?»."
-      ],
+      "notes": ["だれの = «de quién»: だれのかさですか = «¿De quién es el paraguas?»."],
       "examples": [
         ["[私:わたし]{の}[本:ほん]{です}。", "Es mi libro."],
         ["[田中:たなか]さん{の}[車:くるま]{です}。", "Es el carro de Tanaka."],
@@ -65,7 +87,8 @@
         ["[友:とも]だち{の}[名前:なまえ]{は}[山田:やまだ]{です}。", "El nombre de mi amigo es Yamada."],
         ["{これ}{は}だれ{の}かさ{です}{か}。", "¿De quién es este paraguas?"],
         ["{これ}{は}[私:わたし]{の}[本:ほん]{です}。", "Este es mi libro."],
-        ["{これ}{は}[田中:たなか]さん{の}[車:くるま]{です}。", "Este es el carro de Tanaka."]
+        ["{これ}{は}[田中:たなか]さん{の}[車:くるま]{です}。", "Este es el carro de Tanaka."],
+        ["[日本語:にほんご]{の}[先生:せんせい]{は}[田中:たなか]さん{です}。", "El profesor de japonés es Tanaka."]
       ]
     },
     {
@@ -74,15 +97,34 @@
       "meaning": "Esto, eso, aquello, ¿cuál?",
       "pattern": "これ／それ／あれ は［sustantivo］です",
       "explanation": ["Indican cosas según la distancia: これ = esto (cerca de quien habla), それ = eso (cerca de quien escucha), あれ = aquello (lejos de los dos). どれ pregunta «¿cuál?».", "Antes de un sustantivo se usan この、その、あの、どの: この[本:ほん] = «este libro»."],
-      "notes": [
-        "これ・それ・あれ van solos; この・その・あの siempre llevan un sustantivo después."
-      ],
+      "notes": ["これ・それ・あれ van solos; この・その・あの siempre llevan un sustantivo después."],
       "examples": [
         ["{これ}{は}[水:みず]{です}。", "Esto es agua."],
         ["{それ}{は}[何:なん]{です}{か}。", "¿Qué es eso?"],
         ["{あれ}{は}[山:やま]{です}。", "Aquello es una montaña."],
         ["[私:わたし]{の}かばん{は}{どれ}{です}{か}。", "¿Cuál es mi bolsa?"],
-        ["{この}[本:ほん]{は}[高:たか]いです。", "Este libro es caro."]
+        ["{この}[本:ほん]{は}[高:たか]いです。", "Este libro es caro."],
+        ["{その}かばん{は}[私:わたし]{の}{です}。", "Esa bolsa es mía."],
+        ["{あの}[人:ひと]{は}[先生:せんせい]{です}。", "Aquella persona es profesora."],
+        ["{どの}[本:ほん]{が}いいです{か}。", "¿Qué libro te parece bien?"]
+      ]
+    },
+    {
+      "id": "koko-soko",
+      "title": "ここ・そこ・あそこ・どこ",
+      "meaning": "Aquí, ahí, allá, ¿dónde?",
+      "pattern": "［lugar］は ここ／そこ／あそこ です",
+      "explanation": ["Como これ・それ・あれ, pero para lugares: ここ = aquí (cerca de quien habla), そこ = ahí (cerca de quien escucha), あそこ = allá (lejos de los dos). どこ pregunta «¿dónde?».", "Se usan como cualquier lugar, con sus partículas: ここで[食:た]べます («como aquí»)."],
+      "notes": ["Más formales: こちら・そちら・あちら・どちら."],
+      "examples": [
+        ["{ここ}{は}[学校:がっこう]{です}。", "Aquí es la escuela."],
+        ["トイレ{は}{あそこ}{です}。", "El baño está allá."],
+        ["[駅:えき]{は}{どこ}{です}{か}。", "¿Dónde está la estación?"],
+        ["{そこ}{は}[私:わたし]{の}[席:せき]{です}。", "Ahí es mi asiento."],
+        ["{ここ}{で}[食:た]べ{ます}。", "Como aquí."],
+        ["[田中:たなか]さん{は}{どこ}{に|へ}[行:い]き{ました}{か}。", "¿A dónde fue Tanaka?"],
+        ["{あそこ}{に}[銀行:ぎんこう]{が}{あります}。", "Allá hay un banco."],
+        ["[先生:せんせい]{は}{そこ}{に}{います}。", "El profesor está ahí."]
       ]
     },
     {
@@ -91,15 +133,16 @@
       "meaning": "Objeto directo",
       "pattern": "［objeto］を［verbo］ます",
       "explanation": ["を marca el objeto: lo que recibe la acción del verbo. [水:みず]を[飲:の]みます = «tomo agua».", "El verbo va siempre al final. La forma ～ます es la forma cortés del presente y del futuro: [飲:の]みます = «tomo» o «voy a tomar»."],
-      "notes": [
-        "を se pronuncia «o»; solo se usa como partícula."
-      ],
+      "notes": ["を se pronuncia «o»; solo se usa como partícula."],
       "examples": [
         ["[水:みず]{を}[飲:の]み{ます}。", "Tomo agua."],
         ["パン{を}[食:た]べ{ます}。", "Como pan."],
         ["[本:ほん]{を}[読:よ]み{ます}。", "Leo un libro."],
         ["[日本語:にほんご]{を}[話:はな]し{ます}。", "Hablo japonés."],
-        ["テレビ{を}[見:み]{ます}。", "Veo la tele."]
+        ["テレビ{を}[見:み]{ます}。", "Veo la tele."],
+        ["[毎朝:まいあさ]、コーヒー{を}[飲:の]み{ます}。", "Todas las mañanas tomo café."],
+        ["[手紙:てがみ]{を}[書:か]き{ます}。", "Escribo una carta."],
+        ["[音楽:おんがく]{を}[聞:き]き{ます}。", "Escucho música."]
       ]
     },
     {
@@ -108,15 +151,16 @@
       "meaning": "Destino y momento",
       "pattern": "［lugar］に／へ　行きます・来ます・帰ります",
       "explanation": ["Con verbos de movimiento (ir, venir, regresar), に o へ marcan el destino: [学校:がっこう]に[行:い]きます = «voy a la escuela». へ se pronuncia «e» y significa lo mismo.", "に también marca un momento exacto: [七時:しちじ]に = «a las siete», [日曜日:にちようび]に = «el domingo»."],
-      "notes": [
-        "Con palabras relativas como [今日:きょう] (hoy) o [明日:あした] (mañana) no se usa に."
-      ],
+      "notes": ["Con palabras relativas como [今日:きょう] (hoy) o [明日:あした] (mañana) no se usa に."],
       "examples": [
         ["[学校:がっこう]{に|へ}[行:い]き{ます}。", "Voy a la escuela."],
         ["[日本:にほん]{へ|に}[行:い]き{ます}。", "Voy a Japón."],
         ["[七時:しちじ]{に}おき{ます}。", "Me levanto a las siete."],
         ["[日曜日:にちようび]{に}[友:とも]だち{に}[会:あ]い{ます}。", "El domingo veo a un amigo."],
-        ["うち{に|へ}[帰:かえ]り{ます}。", "Regreso a casa."]
+        ["うち{に|へ}[帰:かえ]り{ます}。", "Regreso a casa."],
+        ["[毎日:まいにち]、[会社:かいしゃ]{に|へ}[行:い]き{ます}。", "Todos los días voy a la empresa."],
+        ["[十二時:じゅうにじ]{に}[寝:ね]{ます}。", "Me duermo a las doce."],
+        ["[先生:せんせい]{に}[手紙:てがみ]{を}[書:か]き{ます}。", "Le escribo una carta al profesor."]
       ]
     },
     {
@@ -125,15 +169,52 @@
       "meaning": "Dónde ocurre algo y con qué",
       "pattern": "［lugar］で［acción］ます・［medio］で",
       "explanation": ["で marca el lugar donde se hace una acción: [家:いえ]でテレビを[見:み]ます = «veo la tele en casa».", "También marca el medio o instrumento: バスで = «en autobús», [日本語:にほんご]で = «en japonés»."],
-      "notes": [
-        "Compara: [学校:がっこう]に[行:い]きます (destino) / [学校:がっこう]で[勉強:べんきょう]します (lugar de la acción)."
-      ],
+      "notes": ["Compara: [学校:がっこう]に[行:い]きます (destino) / [学校:がっこう]で[勉強:べんきょう]します (lugar de la acción)."],
       "examples": [
         ["[図書館:としょかん]{で}[本:ほん]{を}[読:よ]み{ます}。", "Leo libros en la biblioteca."],
         ["[家:いえ]{で}テレビ{を}[見:み]{ます}。", "Veo la tele en casa."],
         ["バス{で}[学校:がっこう]{に|へ}[行:い]き{ます}。", "Voy a la escuela en autobús."],
         ["[日本語:にほんご]{で}[話:はな]し{ます}。", "Hablo en japonés."],
-        ["レストラン{で}[食:た]べ{ます}。", "Como en un restaurante."]
+        ["レストラン{で}[食:た]べ{ます}。", "Como en un restaurante."],
+        ["はし{で}[食:た]べ{ます}。", "Como con palillos."],
+        ["[公園:こうえん]{で}[友:とも]だち{に|と}[会:あ]い{ます}。", "Veo a un amigo en el parque."],
+        ["ペン{で}[名前:なまえ]{を}[書:か]き{ます}。", "Escribo el nombre con pluma."]
+      ]
+    },
+    {
+      "id": "to",
+      "title": "AとB・［persona］と",
+      "meaning": "«Y» entre cosas; «con» alguien",
+      "pattern": "［sustantivo］と［sustantivo］・［persona］と［verbo］",
+      "explanation": ["Entre dos sustantivos, と es «y»: パンと[卵:たまご] («pan y huevo»). Solo une sustantivos, no oraciones.", "Después de una persona, と es «con»: [友:とも]だちと[行:い]きます («voy con un amigo»)."],
+      "notes": ["Para decir «solo», sin compañía: [一人:ひとり]で[行:い]きます."],
+      "examples": [
+        ["パン{と}[卵:たまご]{を}[食:た]べ{ます}。", "Como pan y huevo."],
+        ["[友:とも]だち{と}[映画:えいが]{を}[見:み]{ます}。", "Veo una película con un amigo."],
+        ["[母:はは]{と}[買:か]い[物:もの]{に}[行:い]き{ます}。", "Voy de compras con mi mamá."],
+        ["[田中:たなか]さん{と}[山田:やまだ]さん{は}[学生:がくせい]{です}。", "Tanaka y Yamada son estudiantes."],
+        ["[家族:かぞく]{と}[日本:にほん]{に|へ}[行:い]き{ました}。", "Fui a Japón con mi familia."],
+        ["[犬:いぬ]{と}[公園:こうえん]{に|へ}[行:い]き{ます}。", "Voy al parque con mi perro."],
+        ["[姉:あね]{と}テニス{を}し{ます}。", "Juego tenis con mi hermana mayor."],
+        ["[本:ほん]{と}ペン{を}[買:か]い{ました}。", "Compré un libro y una pluma."]
+      ]
+    },
+    {
+      "id": "kara-made",
+      "title": "～から～まで",
+      "meaning": "Desde… hasta…",
+      "pattern": "［hora／lugar］から［hora／lugar］まで",
+      "explanation": ["から marca el punto de partida («desde») y まで el límite («hasta»), en el tiempo o en el espacio.", "Pueden ir juntas o solas: [銀行:ぎんこう]は[三時:さんじ]までです («el banco abre hasta las tres»)."],
+      "notes": ["Para decir de dónde es alguien también sirve から: メキシコから[来:き]ました («vengo de México»)."],
+      "examples": [
+        ["[九時:くじ]{から}[五時:ごじ]{まで}[働:はたら]き{ます}。", "Trabajo de nueve a cinco."],
+        ["[銀行:ぎんこう]{は}[三時:さんじ]{まで}{です}。", "El banco abre hasta las tres."],
+        ["[家:いえ]{から}[駅:えき]{まで}[歩:ある]き{ます}。", "Camino de mi casa a la estación."],
+        ["[学校:がっこう]{は}[八時:はちじ]{から}{です}。", "La escuela empieza a las ocho."],
+        ["[東京:とうきょう]{から}[大阪:おおさか]{まで}[新幹線:しんかんせん]{で}[行:い]き{ます}。", "Voy de Tokio a Osaka en tren bala."],
+        ["[月曜日:げつようび]{から}[金曜日:きんようび]{まで}[学校:がっこう]{に|へ}[行:い]き{ます}。", "Voy a la escuela de lunes a viernes."],
+        ["[昨日:きのう]{は}[十時:じゅうじ]{まで}[寝:ね]{ました}。", "Ayer dormí hasta las diez."],
+        ["メキシコ{から}[来:き]{ました}。", "Vengo de México."]
       ]
     },
     {
@@ -142,15 +223,16 @@
       "meaning": "Pasado cortés",
       "pattern": "［verbo］ます → ました（afirmativo）・ませんでした（negativo）",
       "explanation": ["Para hablar del pasado se cambia ～ます por ～ました: [見:み]ます (veo) → [見:み]ました (vi).", "Para el pasado negativo, ～ませんでした: [食:た]べませんでした = «no comí»."],
-      "notes": [
-        "Presente negativo: ～ません ([飲:の]みません = «no tomo»)."
-      ],
+      "notes": ["Presente negativo: ～ません ([飲:の]みません = «no tomo»)."],
       "examples": [
         ["[昨日:きのう]、[映画:えいが]{を}[見:み]{ました}。", "Ayer vi una película."],
         ["[朝:あさ]ごはん{を}[食:た]べ{ませんでした}。", "No desayuné."],
         ["[先週:せんしゅう]、[京都:きょうと]{に|へ}[行:い]き{ました}。", "La semana pasada fui a Kioto."],
         ["[昨日:きのう]{は}[勉強:べんきょう]し{ませんでした}。", "Ayer no estudié."],
-        ["[昨日:きのう]、テレビ{を}[見:み]{ました}。", "Ayer vi la tele."]
+        ["[昨日:きのう]、テレビ{を}[見:み]{ました}。", "Ayer vi la tele."],
+        ["[昨日:きのう]、[友:とも]だち{に|と}[会:あ]い{ました}。", "Ayer vi a un amigo."],
+        ["[今朝:けさ]、コーヒー{を}[飲:の]み{ませんでした}。", "Esta mañana no tomé café."],
+        ["[去年:きょねん]、[日本:にほん]{に|へ}[行:い]き{ました}。", "El año pasado fui a Japón."]
       ]
     },
     {
@@ -159,14 +241,88 @@
       "meaning": "Querer hacer algo",
       "pattern": "［verbo sin ます］＋たいです",
       "explanation": ["Para decir que quieres hacer algo, quita ます al verbo y agrega たいです: [行:い]きます → [行:い]きたいです = «quiero ir».", "Negativo: ～たくないです ([行:い]きたくないです = «no quiero ir»). Para preguntar: ～たいですか."],
-      "notes": [
-        "Con ～たい, el objeto puede marcarse con を o con が: [水:みず]が[飲:の]みたいです."
-      ],
+      "notes": ["Con ～たい, el objeto puede marcarse con を o con が: [水:みず]が[飲:の]みたいです."],
       "examples": [
         ["[日本:にほん]{に|へ}[行:い]き{たい}です。", "Quiero ir a Japón."],
         ["[水:みず]{が|を}[飲:の]み{たい}です。", "Quiero tomar agua."],
         ["[何:なに]{を}[食:た]べ{たい}です{か}。", "¿Qué quieres comer?"],
-        ["[今日:きょう]{は}[何:なに]もし{たくない}です。", "Hoy no quiero hacer nada."]
+        ["[今日:きょう]{は}[何:なに]もし{たくない}です。", "Hoy no quiero hacer nada."],
+        ["[新:あたら]しい[車:くるま]{が|を}[買:か]い{たい}です。", "Quiero comprar un carro nuevo."],
+        ["[映画:えいが]{が|を}[見:み]{たい}です。", "Quiero ver una película."],
+        ["[日本語:にほんご]{を}[勉強:べんきょう]し{たい}です。", "Quiero estudiar japonés."],
+        ["[明日:あした]{は}{どこ}{に|へ}[行:い]き{たい}です{か}。", "¿A dónde quieres ir mañana?"]
+      ]
+    },
+    {
+      "id": "mashou",
+      "title": "～ましょう・～ませんか",
+      "meaning": "Invitar y proponer",
+      "pattern": "［verbo］ませんか・［verbo］ましょう",
+      "explanation": ["〜ませんか invita con cortesía: «¿no quieres…?». Aunque parece negativo, es una invitación: [一緒:いっしょ]に[行:い]きませんか («¿vamos juntos?»).", "〜ましょう propone o acepta: «hagámoslo». 〜ましょうか ofrece ayuda o pregunta qué hacer: [窓:まど]を[開:あ]けましょうか («¿abro la ventana?»)."],
+      "notes": ["Para aceptar: ええ、[行:い]きましょう. Para rechazar con cortesía: すみません、ちょっと…"],
+      "examples": [
+        ["[一緒:いっしょ]に[映画:えいが]{を}[見:み]{ません}{か}。", "¿Vemos una película juntos?"],
+        ["[一緒:いっしょ]に[昼:ひる]ごはん{を}[食:た]べ{ましょう}。", "Comamos juntos."],
+        ["ちょっと[休:やす]み{ましょう}。", "Descansemos un poco."],
+        ["[明日:あした]、[公園:こうえん]{に|へ}[行:い]き{ません}{か}。", "¿Vamos al parque mañana?"],
+        ["[窓:まど]{を}[開:あ]け{ましょう}{か}。", "¿Abro la ventana?"],
+        ["コーヒー{を}[飲:の]み{ません}{か}。", "¿Tomamos un café?"],
+        ["[駅:えき]{で}[会:あ]い{ましょう}。", "Veámonos en la estación."],
+        ["[何:なに]{を}[食:た]べ{ましょう}{か}。", "¿Qué comemos?"]
+      ]
+    },
+    {
+      "id": "arimasu-imasu",
+      "title": "～があります・～がいます",
+      "meaning": "Hay / estar (cosas y seres vivos)",
+      "pattern": "［lugar］に［cosa］があります・［lugar］に［persona／animal］がいます",
+      "explanation": ["あります es para cosas y plantas; います, para personas y animales. Los dos significan «hay» o «estar».", "El lugar va con に (no con で) y lo que hay va con が: [机:つくえ]の[上:うえ]に[本:ほん]があります («hay un libro sobre el escritorio»).", "Para decir dónde está algo ya conocido, el tema va con は: [田中:たなか]さんは[家:いえ]にいます («Tanaka está en casa»)."],
+      "notes": ["Negativo: ありません・いません. Pasado: ありました・いました. [時間:じかん]がありません = «no tengo tiempo»."],
+      "examples": [
+        ["[机:つくえ]{の}[上:うえ]{に}[本:ほん]{が}{あります}。", "Hay un libro sobre el escritorio."],
+        ["[公園:こうえん]{に}[犬:いぬ]{が}{います}。", "Hay un perro en el parque."],
+        ["[教室:きょうしつ]{に}[学生:がくせい]{が}{います}。", "Hay estudiantes en el salón."],
+        ["[駅:えき]{の}[前:まえ]{に}[銀行:ぎんこう]{が}{あります}。", "Hay un banco frente a la estación."],
+        ["[田中:たなか]さん{は}[家:いえ]{に}{います}。", "Tanaka está en casa."],
+        ["[時間:じかん]{が}{ありません}。", "No tengo tiempo."],
+        ["[兄弟:きょうだい]{が}{いません}。", "No tengo hermanos."],
+        ["かばん{の}[中:なか]{に}[何:なに]{が}{あります}{か}。", "¿Qué hay dentro de la bolsa?"]
+      ]
+    },
+    {
+      "id": "ga-suki",
+      "title": "～が好きです・～が上手です",
+      "meaning": "Gustos, habilidades y entender",
+      "pattern": "［cosa］が 好きです／きらいです／上手です／わかります",
+      "explanation": ["Con [好:す]き («gustar»), きらい («no gustar»), [上手:じょうず] («hacer bien»), [下手:へた] («hacer mal») y わかります («entender»), lo que gusta o se entiende va con が, no con を.", "[好:す]き, きらい, [上手:じょうず] y [下手:へた] son adjetivos な: su negativo es [好:す]きじゃありません."],
+      "notes": ["Cuidado: «me gusta el café» es コーヒーが[好:す]きです. Quien siente el gusto va con は: [私:わたし]は…"],
+      "examples": [
+        ["[私:わたし]{は}[猫:ねこ]{が}[好:す]き{です}。", "Me gustan los gatos."],
+        ["[田中:たなか]さん{は}[料理:りょうり]{が}[上手:じょうず]{です}。", "Tanaka cocina bien."],
+        ["[日本語:にほんご]{が}わかり{ます}。", "Entiendo japonés."],
+        ["[私:わたし]{は}[魚:さかな]{が}きらい{です}。", "No me gusta el pescado."],
+        ["[何:なに]{が}[好:す]き{です}{か}。", "¿Qué te gusta?"],
+        ["[英語:えいご]{が}わかり{ません}。", "No entiendo inglés."],
+        ["[私:わたし]{は}[歌:うた]{が}[下手:へた]{です}。", "Canto mal."],
+        ["[山田:やまだ]さん{は}スポーツ{が}[好:す]き{じゃありません|ではありません}。", "A Yamada no le gustan los deportes."]
+      ]
+    },
+    {
+      "id": "ne-yo",
+      "title": "～ね・～よ",
+      "meaning": "«¿Verdad?» y «¡te digo!»",
+      "pattern": "［oración］ね・［oración］よ",
+      "explanation": ["ね al final busca que el otro esté de acuerdo, como «¿verdad?» o «¿no?»: いい[天気:てんき]ですね.", "よ al final informa algo que el otro no sabe o insiste en ello: その[店:みせ]は[高:たか]いですよ («esa tienda es cara, ¿eh?»)."],
+      "notes": ["よね junta las dos: confirma algo que crees saber."],
+      "examples": [
+        ["[今日:きょう]{は}[暑:あつ]いです{ね}。", "Hoy hace calor, ¿verdad?"],
+        ["{この}ケーキ{は}おいしいです{ね}。", "Este pastel está rico, ¿verdad?"],
+        ["[明日:あした]{は}[休:やす]み{です}{よ}。", "Mañana es día libre, ¿eh?"],
+        ["[田中:たなか]さん{は}[来:き]{ません}{よ}。", "Tanaka no va a venir, te digo."],
+        ["{その}[店:みせ]{は}[高:たか]いです{よ}。", "Esa tienda es cara, ¿eh?"],
+        ["いい[天気:てんき]です{ね}。", "Hace buen tiempo, ¿verdad?"],
+        ["[日本語:にほんご]{が}[上手:じょうず]{です}{ね}。", "Hablas bien japonés, ¿eh?"],
+        ["[駅:えき]{は}{あそこ}{です}{よ}。", "La estación está allá, ¿eh?"]
       ]
     }
   ]

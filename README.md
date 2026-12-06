@@ -70,13 +70,14 @@ para revisar y ampliar). Se importan desde `@nihon-go/shared/kana-data` para que
 carguen las páginas de kana. En la base de datos los kana viven en la tabla `Kanji` con
 `script = hiragana | katakana`, así comparten el sistema de tarjetas y progreso.
 
-## Gramática N5 (piloto)
+## Gramática N5
 
-`/n5/gramatica` tiene 10 puntos de gramática del N5 con explicación, ejemplos con furigana y
+`/n5/gramatica` tiene 18 puntos de gramática del N5 con explicación, 8 ejemplos con furigana y
 audio. Los ejercicios se generan de los ejemplos, donde cada pieza de gramática va marcada
 (`[図書館:としょかん]{で}[本:ほん]{を}[読:よ]み{ます}`): completar, elegir la oración correcta entre
 otras casi iguales, escuchar (dictado en Difícil), armar en japonés con fichas de sobra,
-transformar (negativo, pasado, 〜たい, pregunta) y pronunciar. Cada punto tiene dos tarjetas,
+transformar (negativo, pasado, 〜たい, pregunta) y pronunciar. Al responder se explica para qué
+sirve la pieza correcta y la elegida por error (`GRAMMAR_PIECE_INFO`). Cada punto tiene dos tarjetas,
 `grammar` (comprensión) y `grammar-use` (producción), con su repaso diario
 (`/n5/gramatica/repaso`, 2 puntos nuevos por día) y su Refuerzo (`/n5/gramatica/refuerzo`). El
 contenido está en `data/grammar/n5-es.json` y se genera con `npm run data:grammar`
