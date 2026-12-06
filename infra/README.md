@@ -94,6 +94,11 @@ escribir datos, pero no crear, cambiar ni borrar tablas. No hay contraseña de p
 | --- | --- |
 | `POST /api/auth/login` | 5 por minuto |
 | `POST /api/auth/register` | 5 por hora |
+| `POST /api/auth/refresh` | 10 por minuto |
+| `PATCH /api/auth/preferences` | 20 por minuto |
+| `POST /api/auth/logout-all` | 5 por hora |
+| `POST /api/progress/reviews` | 40 por minuto |
+| `POST /api/progress/import` y `DELETE /api/progress` | 3 por hora |
 | Todas las demás | 50 por minuto |
 
 Al pasarse, la API responde `429`. La app hace una petición por tarjeta repasada, así que 50 por
@@ -102,6 +107,39 @@ reenvía a los 30 s (un `429` no descarta nada). La IP sale de la última entrad
 agrega el proxy de App Service, sin el puerto (`apps/api/src/rate-limit/client-ip.ts`). Los
 contadores viven en memoria: se reinician cuando la API se reinicia, lo que basta para una sola
 instancia.
+
+### Protección de la base de datos
+
+Azure SQL serverless se pausa sin uso y cobra (o agota el free tier) mientras está despierta, así
+que la API evita leerla cuando no hace falta:
+
+- **Sesiones en caché**: `AuthGuard` guarda 60 s en memoria el `tokenVersion` de cada usuario
+  (`apps/api/src/auth/session-cache.ts`). Las peticiones con sesión ya no leen la base cada vez.
+  «Cerrar todas las sesiones» limpia la caché de ese usuario, así que el efecto es inmediato en
+  esta instancia.
+- **Kanji en caché**: la lista, los datos de práctica y cada kanji se leen una vez y se quedan en
+  memoria (son contenido fijo). Un kanji que no existe responde 404 sin consultar la base.
+- **Cuota diaria de repasos**: cada cuenta puede guardar hasta 3000 repasos por día UTC
+  (`apps/api/src/progress/review-quota.ts`); después responde `429` hasta el día siguiente.
+
+### CAPTCHA en registro y login (Cloudflare Turnstile)
+
+El registro y el login piden el widget «No soy un robot» de Turnstile (gratis) **solo si está
+configurado**. Sin claves, todo funciona igual que antes. Para activarlo:
+
+1. En el panel de Cloudflare: *Turnstile → Add widget*, con el dominio de la Static Web App
+   (y `localhost` si lo quieres probar en local). Modo *Managed*.
+2. Copia la **site key** (pública) en `turnstileSiteKey` de
+   `apps/web/src/environments/environment.prod.ts` y despliega la web.
+3. Guarda la **secret key** como setting `TURNSTILE_SECRET` de la App Service (o como referencia
+   a Key Vault: `@Microsoft.KeyVault(SecretUri=...)`). La API la lee al arrancar.
+
+Despliega primero la web (paso 2) y después pon la secreta (paso 3): con solo la site key la API
+ignora el token y todo sigue funcionando, pero con solo la secreta nadie podría entrar porque la
+web no mandaría el token. La CSP de
+`staticwebapp.config.json` ya permite `https://challenges.cloudflare.com`. Para pruebas locales
+Cloudflare publica claves que siempre aprueban (site key `1x00000000000000000000AA`, secret
+`1x0000000000000000000000000000000AA`).
 
 ### Secreto JWT en Key Vault
 

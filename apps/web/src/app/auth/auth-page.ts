@@ -1,13 +1,15 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MIN_PASSWORD_LENGTH } from '@nihon-go/shared';
+import { environment } from '../../environments/environment';
 import { AuthService, apiErrorMessage } from './auth.service';
+import { TurnstileWidget } from './turnstile-widget';
 
 /** Página de entrar (/entrar) y de crear cuenta (/registro). */
 @Component({
   selector: 'app-auth-page',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, TurnstileWidget],
   template: `
     <section class="mx-auto max-w-sm rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
       <h1 class="text-xl font-bold">{{ isRegister() ? 'Crear cuenta' : 'Entrar' }}</h1>
@@ -39,11 +41,15 @@ import { AuthService, apiErrorMessage } from './auth.service';
           }
         </label>
 
+        @if (siteKey) {
+          <app-turnstile [siteKey]="siteKey" (token)="captcha.set($event)" />
+        }
+
         @if (error()) {
           <p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{{ error() }}</p>
         }
 
-        <button type="submit" class="btn-primary w-full" [disabled]="busy()">
+        <button type="submit" class="btn-primary w-full" [disabled]="busy() || (!!siteKey && !captcha())">
           {{ busy() ? 'Un momento…' : isRegister() ? 'Crear cuenta' : 'Entrar' }}
         </button>
         @if (slow()) {
@@ -79,6 +85,11 @@ export class AuthPage {
   protected readonly slow = signal(false);
   protected readonly error = signal('');
 
+  /** Clave pública de Turnstile: si hay, se pide la verificación «No soy un robot». */
+  protected readonly siteKey = environment.turnstileSiteKey;
+  protected readonly captcha = signal('');
+  private readonly turnstile = viewChild(TurnstileWidget);
+
   protected name = '';
   protected email = '';
   protected password = '';
@@ -94,15 +105,18 @@ export class AuthPage {
     // Si tarda, avisar: la API (plan gratuito) y la base se apagan cuando nadie las usa.
     const slowTimer = setTimeout(() => this.slow.set(true), 5000);
     try {
+      const captcha = this.siteKey ? this.captcha() : undefined;
       if (this.isRegister()) {
-        await this.auth.register({ name: this.name, email: this.email, password: this.password });
+        await this.auth.register({ name: this.name, email: this.email, password: this.password, captcha });
       } else {
-        await this.auth.login({ email: this.email, password: this.password });
+        await this.auth.login({ email: this.email, password: this.password, captcha });
       }
       const target = this.volver();
       await this.router.navigateByUrl(target?.startsWith('/') && !target.startsWith('//') ? target : '/');
     } catch (err) {
       this.error.set(apiErrorMessage(err, 'No se pudo completar. Intenta de nuevo.'));
+      // Cada token de Turnstile sirve una vez: se pide otro para el siguiente intento.
+      this.turnstile()?.reset();
     } finally {
       clearTimeout(slowTimer);
       this.busy.set(false);
