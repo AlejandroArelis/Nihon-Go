@@ -73,13 +73,15 @@ carguen las páginas de kana. En la base de datos los kana viven en la tabla `Ka
 ## Gramática N5 (piloto)
 
 `/n5/gramatica` tiene 10 puntos de gramática del N5 con explicación, ejemplos con furigana y
-audio, y cinco tipos de ejercicio: completar, ordenar, traducir, escuchar (dictado en Difícil) y
-pronunciar. Tiene su repaso diario (`/n5/gramatica/repaso`, 2 puntos nuevos por día: cada
-repaso es un ejercicio al azar del punto) y su Refuerzo (`/n5/gramatica/refuerzo`). El
+audio. Los ejercicios se generan de los ejemplos, donde cada pieza de gramática va marcada
+(`[図書館:としょかん]{で}[本:ほん]{を}[読:よ]み{ます}`): completar, elegir la oración correcta entre
+otras casi iguales, escuchar (dictado en Difícil), armar en japonés con fichas de sobra,
+transformar (negativo, pasado, 〜たい, pregunta) y pronunciar. Cada punto tiene dos tarjetas,
+`grammar` (comprensión) y `grammar-use` (producción), con su repaso diario
+(`/n5/gramatica/repaso`, 2 puntos nuevos por día) y su Refuerzo (`/n5/gramatica/refuerzo`). El
 contenido está en `data/grammar/n5-es.json` y se genera con `npm run data:grammar`
 (`data/scripts/build-grammar.mjs` → `@nihon-go/shared/grammar-data`). En la base, cada punto
-vive en la tabla `Kanji` con `script = grammar` y `character = g:<id>`, con una tarjeta de tipo
-`grammar`.
+vive en la tabla `Kanji` con `script = grammar` y `character = g:<id>`.
 
 ## Práctica de trazos
 

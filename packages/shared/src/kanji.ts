@@ -5,7 +5,7 @@ export type ReadingType = 'on' | 'kun';
  * Tipo de repaso. Kanji: significado, lectura y trazo. Kana: lectura, sonido (elegir el kana
  * que suena) y trazo (las combinaciones como きゃ no tienen trazo propio).
  */
-export type CardKind = 'meaning' | 'reading' | 'stroke' | 'sound' | 'grammar';
+export type CardKind = 'meaning' | 'reading' | 'stroke' | 'sound' | 'grammar' | 'grammar-use';
 
 /**
  * Un fragmento de una palabra de ejemplo.

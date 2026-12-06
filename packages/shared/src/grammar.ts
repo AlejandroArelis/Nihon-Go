@@ -1,48 +1,35 @@
 /**
- * Gramática N5: puntos de gramática con explicación, ejemplos (con furigana y audio) y
- * ejercicios. Cada punto es una tarjeta de repaso ('grammar') con clave "g:<id>"; cada repaso
- * pregunta un ejercicio al azar de ese punto.
+ * Gramática N5: puntos de gramática con explicación y ejemplos (con furigana y audio). Los
+ * ejercicios se generan a partir de los ejemplos: cada pieza de gramática marcada en un ejemplo
+ * ({は}, {ます}, {これ}...) puede preguntarse, cambiarse por una parecida o transformarse.
+ *
+ * Cada punto tiene dos tarjetas de repaso con clave "g:<id>":
+ *   - 'grammar' (comprensión): completar, elegir la oración correcta y escuchar.
+ *   - 'grammar-use' (producción): armar la oración en japonés y transformarla.
  */
 import type { CardKind } from './kanji.js';
 import { pick, shuffle, type QuizMode, type Rng } from './quiz.js';
 import { scoreDictation, type DictationScore } from './dictation.js';
 
-/** Fragmento de texto; si trae `reading`, se muestra como furigana sobre `text`. */
+/**
+ * Fragmento de texto; si trae `reading`, se muestra como furigana sobre `text`. `slot` marca una
+ * pieza de gramática (siempre en kana); `alts` son otras piezas igual de correctas ahí (に/へ).
+ */
 export interface Ruby {
   text: string;
   reading?: string;
+  slot?: boolean;
+  alts?: string[];
 }
 
 export interface GrammarSentence {
   segments: Ruby[];
-  /** Texto tal cual (con kanji). */
+  /** Texto tal cual (con kanji). También es la clave de su audio. */
   text: string;
-  /** Lectura completa en kana (para audio, dictado y pronunciación). */
+  /** Lectura completa en kana (para dictado y pronunciación). */
   kana: string;
+  /** Traducción; vacía en oraciones generadas (transformadas). */
   translation: string;
-}
-
-export interface GrammarFill {
-  type: 'fill';
-  before: Ruby[];
-  after: Ruby[];
-  answer: string;
-  options: string[];
-  hint?: string;
-  /** La oración completa (con la respuesta puesta). */
-  full: GrammarSentence;
-}
-
-export interface GrammarOrderToken {
-  segments: Ruby[];
-  text: string;
-}
-
-export interface GrammarOrder {
-  type: 'order';
-  /** Fichas en el orden correcto. */
-  tokens: GrammarOrderToken[];
-  full: GrammarSentence;
 }
 
 export interface GrammarPoint {
@@ -54,89 +41,385 @@ export interface GrammarPoint {
   explanation: Ruby[][];
   notes: Ruby[][];
   examples: GrammarSentence[];
-  exercises: (GrammarFill | GrammarOrder)[];
 }
 
-export const GRAMMAR_CARD_KINDS: CardKind[] = ['grammar'];
+export const GRAMMAR_CARD_KINDS: CardKind[] = ['grammar', 'grammar-use'];
 export const grammarKey = (id: string) => `g:${id}`;
 export const grammarIdFromKey = (key: string) => (key.startsWith('g:') ? key.slice(2) : key);
+
+// ---------------------------------------------------------------------------
+// Piezas de gramática
+// ---------------------------------------------------------------------------
+
+/** Partículas que cierran un bloque de la oración (el bloque puede cambiar de lugar). */
+const PHRASE_PARTICLES = new Set(['は', 'が', 'を', 'に', 'へ', 'で', 'も']);
+/** Terminaciones que van pegadas al verbo (食べ + ます). */
+const VERB_ENDINGS = new Set(['ます', 'ません', 'ました', 'ませんでした', 'たい', 'たくない']);
+
+/**
+ * Piezas parecidas a cada pieza marcada: las opciones incorrectas de «completar», las fichas de
+ * sobra de «armar» y las oraciones casi iguales de «elegir». Toda pieza marcada en los datos
+ * debe estar aquí (lo comprueban las pruebas).
+ */
+export const GRAMMAR_CONFUSABLES: Record<string, string[]> = {
+  // Partículas
+  は: ['を', 'に', 'の', 'で'],
+  が: ['に', 'で', 'の'],
+  を: ['に', 'で', 'は', 'の'],
+  に: ['で', 'を', 'は', 'の'],
+  へ: ['で', 'を', 'は'],
+  で: ['に', 'を', 'は', 'の'],
+  の: ['は', 'を', 'に'],
+  か: ['の', 'は', 'を'],
+  // Demostrativos
+  これ: ['それ', 'あれ', 'この'],
+  それ: ['これ', 'あれ', 'その'],
+  あれ: ['これ', 'それ', 'あの'],
+  どれ: ['これ', 'どこ', 'どの'],
+  この: ['これ', 'その', 'あの'],
+  その: ['それ', 'この', 'あの'],
+  あの: ['あれ', 'この', 'その'],
+  どの: ['どれ', 'この', 'どこ'],
+  どこ: ['どれ', 'これ', 'だれ'],
+  // です y su negativo
+  です: ['じゃありません', 'ます', 'ました'],
+  じゃありません: ['です', 'ません', 'ました'],
+  ではありません: ['です', 'ません', 'ました'],
+  // Terminaciones del verbo
+  ます: ['ました', 'ません', 'ませんでした'],
+  ました: ['ます', 'ませんでした', 'ません'],
+  ません: ['ます', 'ませんでした', 'ました'],
+  ませんでした: ['ました', 'ません', 'ます'],
+  たい: ['ます', 'ました', 'たくない'],
+  たくない: ['たい', 'ません', 'ました'],
+};
+
+/** Piezas que podrían ir en lugar de un slot sin dejar de ser correctas (la suya y sus alts). */
+const accepted = (s: Ruby) => [s.text, ...(s.alts ?? [])];
+
+/** Opciones incorrectas para un slot (sin las alternativas válidas). */
+function wrongFor(s: Ruby): string[] {
+  const ok = new Set(accepted(s));
+  return (GRAMMAR_CONFUSABLES[s.text] ?? []).filter((c) => !ok.has(c));
+}
+
+/** Arma una oración a partir de fragmentos (sin traducción si no se da). */
+export function makeSentence(segments: Ruby[], translation = ''): GrammarSentence {
+  return { segments, text: rubyText(segments), kana: rubyKana(segments), translation };
+}
+
+/** La oración con el slot `index` cambiado por `text` (la pieza nueva no tiene alternativas). */
+function replaceSlot(s: GrammarSentence, index: number, text: string, extra: Ruby[] = []): GrammarSentence {
+  const segments = s.segments.flatMap((seg, i) => (i === index ? [{ text, slot: true }, ...extra] : [seg]));
+  return makeSentence(segments);
+}
+
+const slotIndexes = (s: GrammarSentence) => s.segments.flatMap((seg, i) => (seg.slot ? [i] : []));
+const isQuestion = (s: GrammarSentence) => s.segments.some((seg) => seg.slot && seg.text === 'か');
+
+// ---------------------------------------------------------------------------
+// Transformaciones (negativo, pasado, 〜たい, pregunta)
+// ---------------------------------------------------------------------------
+
+export interface GrammarTransform {
+  /** Instrucción: «En negativo», «En pasado»... */
+  label: string;
+  /** Índice del slot que cambia (o tras el que se agrega か). */
+  slot: number;
+  /** Lo que se teclea en Difícil (la pieza nueva y sus alternativas). */
+  answers: string[];
+  result: GrammarSentence;
+}
+
+const TRANSFORMS: Record<string, { to: string; label: string; alts?: string[]; desu?: boolean }[]> = {
+  ます: [
+    { to: 'ません', label: 'En negativo' },
+    { to: 'ました', label: 'En pasado' },
+    { to: 'ませんでした', label: 'En pasado negativo' },
+    { to: 'たい', label: 'Con «quiero» (〜たい)', desu: true },
+  ],
+  ました: [
+    { to: 'ます', label: 'En presente' },
+    { to: 'ませんでした', label: 'En negativo' },
+  ],
+  ませんでした: [
+    { to: 'ました', label: 'En afirmativo' },
+    { to: 'ません', label: 'En presente' },
+  ],
+  ません: [
+    { to: 'ます', label: 'En afirmativo' },
+    { to: 'ませんでした', label: 'En pasado' },
+  ],
+  たい: [{ to: 'たくない', label: 'En negativo' }],
+  たくない: [{ to: 'たい', label: 'En afirmativo' }],
+  です: [{ to: 'じゃありません', label: 'En negativo', alts: ['ではありません'] }],
+  じゃありません: [{ to: 'です', label: 'En afirmativo' }],
+  ではありません: [{ to: 'です', label: 'En afirmativo' }],
+};
+
+/**
+ * Transformaciones posibles de una oración: se cambia la última pieza del predicado (です, ます,
+ * ました...). Las preguntas no se transforman; a una afirmación con です o ます se le puede
+ * agregar か.
+ */
+export function grammarTransforms(s: GrammarSentence): GrammarTransform[] {
+  // 何も, だれも, どこも solo van con negativo: cambiar el tiempo o la polaridad las rompe.
+  if (isQuestion(s) || /(なに|なん|だれ|どこ)も/.test(s.kana)) return [];
+  const slots = slotIndexes(s).filter((i) => TRANSFORMS[s.segments[i].text]);
+  if (!slots.length) return [];
+  const i = slots[slots.length - 1];
+  const seg = s.segments[i];
+  const out: GrammarTransform[] = TRANSFORMS[seg.text].map((t) => ({
+    label: t.label,
+    slot: i,
+    answers: t.desu ? [`${t.to}です`, t.to] : [t.to, ...(t.alts ?? [])],
+    result: replaceSlot(s, i, t.to, t.desu ? [{ text: 'です' }] : []),
+  }));
+  // Pregunta: solo si です/ます cierran la oración (〜です。 → 〜ですか。).
+  const rest = rubyText(s.segments.slice(i + 1));
+  if ((seg.text === 'です' || seg.text === 'ます') && /^[。]?$/.test(rest)) {
+    const segments = [...s.segments.slice(0, i + 1), { text: 'か', slot: true }, ...s.segments.slice(i + 1)];
+    out.push({ label: 'Como pregunta', slot: i + 1, answers: ['か'], result: makeSentence(segments) });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Armar la oración: fichas
+// ---------------------------------------------------------------------------
+
+export interface GrammarTile {
+  segments: Ruby[];
+  text: string;
+  /** Cierra un bloque (sustantivo + partícula): los bloques pueden cambiar de orden. */
+  phraseEnd?: boolean;
+}
+
+/**
+ * Parte una oración en fichas: cada partícula o demostrativo marcado es una ficha; las
+ * terminaciones del verbo van pegadas a su verbo (食べ+ます = 食べます). Sin puntuación.
+ */
+export function grammarTiles(s: GrammarSentence): GrammarTile[] {
+  const tiles: GrammarTile[] = [];
+  let chunk: Ruby[] = [];
+  const close = () => {
+    if (chunk.length) tiles.push({ segments: chunk, text: rubyText(chunk) });
+    chunk = [];
+  };
+  for (const seg of s.segments) {
+    if (seg.slot) {
+      if (VERB_ENDINGS.has(seg.text)) {
+        chunk.push(seg);
+        close();
+      } else {
+        close();
+        tiles.push({ segments: [seg], text: seg.text, ...(PHRASE_PARTICLES.has(seg.text) ? { phraseEnd: true } : {}) });
+      }
+      continue;
+    }
+    // Texto suelto: la puntuación separa (、 también cierra un bloque) y no es ficha.
+    for (const part of seg.text.split(/([、。？！?!])/)) {
+      if (!part) continue;
+      if (/^[、。？！?!]$/.test(part)) {
+        close();
+        if (part === '、' && tiles.length) tiles[tiles.length - 1] = { ...tiles[tiles.length - 1], phraseEnd: true };
+      } else chunk.push(seg.reading ? seg : { text: part });
+    }
+  }
+  close();
+  return tiles;
+}
+
+/**
+ * ¿Las fichas elegidas forman la oración? Vale el orden original y también cambiar de lugar los
+ * bloques que terminan en partícula (バスで学校に行きます = 学校にバスで行きます), con el
+ * predicado al final.
+ */
+export function checkGrammarTiles(tiles: GrammarTile[], picked: string[]): boolean {
+  if (picked.length !== tiles.length) return false;
+  if (picked.join('') === tiles.map((t) => t.text).join('')) return true;
+  const phrases: string[][] = [];
+  let cur: string[] = [];
+  for (const t of tiles) {
+    cur.push(t.text);
+    if (t.phraseEnd) {
+      phrases.push(cur);
+      cur = [];
+    }
+  }
+  const predicate = cur;
+  if (!predicate.length) return false;
+  const tail = picked.slice(picked.length - predicate.length);
+  if (tail.join('\u0000') !== predicate.join('\u0000')) return false;
+  const head = picked.slice(0, picked.length - predicate.length);
+  const used = phrases.map(() => false);
+  const fits = (pos: number): boolean => {
+    if (pos === head.length) return used.every(Boolean);
+    return phrases.some((p, i) => {
+      if (used[i] || head.slice(pos, pos + p.length).join('\u0000') !== p.join('\u0000')) return false;
+      used[i] = true;
+      const ok = fits(pos + p.length);
+      used[i] = false;
+      return ok;
+    });
+  };
+  return fits(0);
+}
+
+/** Fichas de sobra: una partícula o terminación incorrecta que no esté ya entre las fichas. */
+function extraTiles(s: GrammarSentence, tiles: GrammarTile[], count: number, rng: Rng): GrammarTile[] {
+  const have = new Set(tiles.map((t) => t.text));
+  const candidates: GrammarTile[] = [];
+  for (const tile of tiles) {
+    const last = tile.segments[tile.segments.length - 1];
+    if (!last.slot) continue;
+    for (const w of wrongFor(last)) {
+      const segments = [...tile.segments.slice(0, -1), { text: w, slot: true }];
+      const t = { segments, text: rubyText(segments) };
+      if (!have.has(t.text) && !candidates.some((c) => c.text === t.text)) candidates.push(t);
+    }
+  }
+  return shuffle(candidates, rng).slice(0, count);
+}
 
 // ---------------------------------------------------------------------------
 // Ejercicios
 // ---------------------------------------------------------------------------
 
 /**
- * fill: completar el hueco (fácil: opciones; difícil: teclear en kana).
- * order: tocar las fichas en orden.
- * translate: elegir la traducción de una oración.
- * listen: oír la oración (fácil: elegir la traducción; difícil: escribirla en kana).
- * pronounce: decir la oración en voz alta.
+ * Comprensión ('grammar'):
+ *   fill: completar una pieza (fácil: opciones parecidas; difícil: teclear en kana).
+ *   choose: ver la traducción y elegir la oración japonesa correcta entre otras casi iguales.
+ *   listen: oír la oración (fácil: elegir la traducción; difícil: dictado).
+ * Producción ('grammar-use'):
+ *   build: armar la oración en japonés desde el español, con fichas de sobra.
+ *   transform: ponerla en negativo, pasado, 〜たい o pregunta (difícil: teclear la pieza).
+ * pronounce: decir la oración en voz alta (solo en refuerzo y en la ficha).
  */
-export type GrammarExerciseKind = 'fill' | 'order' | 'translate' | 'listen' | 'pronounce';
+export type GrammarExerciseKind = 'fill' | 'choose' | 'listen' | 'build' | 'transform' | 'pronounce';
+
+export const GRAMMAR_EXERCISES_BY_CARD: Partial<Record<CardKind, GrammarExerciseKind[]>> = {
+  grammar: ['fill', 'choose', 'listen'],
+  'grammar-use': ['build', 'transform'],
+};
+
+/** Tarjeta de repaso a la que pertenece un tipo de ejercicio. */
+export const grammarCardFor = (kind: GrammarExerciseKind): CardKind =>
+  kind === 'build' || kind === 'transform' ? 'grammar-use' : 'grammar';
 
 export type GrammarExercise =
-  | { kind: 'fill'; point: string; fill: GrammarFill; typed: boolean }
-  | { kind: 'order'; point: string; order: GrammarOrder; shuffled: number[] }
-  | { kind: 'translate'; point: string; sentence: GrammarSentence; options: string[] }
+  | { kind: 'fill'; point: string; sentence: GrammarSentence; slot: number; options: string[]; typed: boolean }
+  | { kind: 'choose'; point: string; sentence: GrammarSentence; options: GrammarSentence[] }
   | { kind: 'listen'; point: string; sentence: GrammarSentence; options: string[]; typed: boolean }
+  | { kind: 'build'; point: string; sentence: GrammarSentence; tiles: GrammarTile[]; pool: GrammarTile[] }
+  | {
+      kind: 'transform';
+      point: string;
+      sentence: GrammarSentence;
+      transform: GrammarTransform;
+      options: GrammarSentence[];
+      typed: boolean;
+    }
   | { kind: 'pronounce'; point: string; sentence: GrammarSentence };
 
+/** Respuestas aceptadas al completar el slot de un ejercicio 'fill'. */
+export const fillAnswers = (ex: { sentence: GrammarSentence; slot: number }) => accepted(ex.sentence.segments[ex.slot]);
+
+/** Traducciones para elegir: primero de otros ejemplos del mismo punto (más parecidos). */
 function translationOptions(answer: string, point: GrammarPoint, all: GrammarPoint[], rng: Rng): string[] {
-  const others = shuffle(
-    [...new Set(all.filter((p) => p.id !== point.id).flatMap((p) => p.examples.map((e) => e.translation)))].filter(
-      (t) => t !== answer,
-    ),
-    rng,
-  );
-  return shuffle([answer, ...others.slice(0, 3)], rng);
+  const same = shuffle(point.examples.map((e) => e.translation), rng);
+  const others = shuffle(all.filter((p) => p.id !== point.id).flatMap((p) => p.examples.map((e) => e.translation)), rng);
+  const distractors = [...new Set([...same.slice(0, 2), ...others])].filter((t) => t !== answer).slice(0, 3);
+  return shuffle([answer, ...distractors], rng);
 }
 
-/** Desordena índices asegurando que no queden en el orden correcto. */
-function scramble(n: number, rng: Rng): number[] {
-  const ids = [...Array(n).keys()];
-  if (n < 2) return ids;
-  for (let i = 0; i < 10; i++) {
-    const s = shuffle(ids, rng);
-    if (s.some((v, j) => v !== j)) return s;
+/**
+ * Oraciones casi iguales a la correcta (una pieza cambiada, sin o con か, otro tiempo verbal),
+ * tomando cada una de un lugar distinto de la oración cuando se puede.
+ */
+function nearMisses(s: GrammarSentence, count: number, rng: Rng): GrammarSentence[] {
+  const groups: GrammarSentence[][] = [];
+  for (const i of slotIndexes(s)) {
+    const seg = s.segments[i];
+    if (seg.text === 'か') {
+      // Quitar か: la pregunta se vuelve afirmación.
+      groups.push([makeSentence(s.segments.filter((_, j) => j !== i))]);
+      continue;
+    }
+    groups.push(wrongFor(seg).map((w) => replaceSlot(s, i, w)));
   }
-  return [...ids].reverse();
+  const q = grammarTransforms(s).find((t) => t.label === 'Como pregunta');
+  if (q) groups.push([q.result]);
+  const seen = new Set([s.text]);
+  const pool = shuffle(groups, rng).map((g) => shuffle(g, rng));
+  const out: GrammarSentence[] = [];
+  for (let round = 0; out.length < count && pool.some((g) => g.length > round); round++) {
+    for (const g of pool) {
+      const v = g[round];
+      if (v && !seen.has(v.text) && out.length < count) {
+        seen.add(v.text);
+        out.push(v);
+      }
+    }
+  }
+  return out;
 }
+
+const canBuild = (s: GrammarSentence) => grammarTiles(s).length >= 3;
 
 /** Arma un ejercicio de un punto. `kinds` limita los tipos (p. ej. sin 'pronounce' si no hay micrófono). */
 export function buildGrammarExercise(
   point: GrammarPoint,
   all: GrammarPoint[],
   mode: QuizMode,
-  kinds: GrammarExerciseKind[] = ['fill', 'order', 'translate', 'listen'],
+  kinds: GrammarExerciseKind[] = ['fill', 'choose', 'listen', 'build', 'transform'],
   rng: Rng = Math.random,
 ): GrammarExercise {
-  const fills = point.exercises.filter((e): e is GrammarFill => e.type === 'fill');
-  const orders = point.exercises.filter((e): e is GrammarOrder => e.type === 'order');
-  const available = kinds.filter((k) => (k === 'fill' ? fills.length : k === 'order' ? orders.length : point.examples.length));
-  const kind = pick(available.length ? available : ['translate'], rng);
-  const sentence = pick(point.examples, rng);
+  const usable = (k: GrammarExerciseKind) =>
+    point.examples.filter((e) => (k === 'build' ? canBuild(e) : k === 'transform' ? grammarTransforms(e).length > 0 : true));
+  const available = kinds.filter((k) => usable(k).length);
+  const kind = available.length ? pick(available, rng) : 'choose';
+  const sentence = pick(usable(kind).length ? usable(kind) : point.examples, rng);
   switch (kind) {
-    case 'fill':
-      return { kind, point: point.id, fill: pick(fills, rng), typed: mode === 'hard' };
-    case 'order': {
-      const order = pick(orders, rng);
-      return { kind, point: point.id, order, shuffled: scramble(order.tokens.length, rng) };
+    case 'fill': {
+      const slot = pick(slotIndexes(sentence), rng);
+      const seg = sentence.segments[slot];
+      return { kind, point: point.id, sentence, slot, options: shuffle([seg.text, ...wrongFor(seg).slice(0, 3)], rng), typed: mode === 'hard' };
+    }
+    case 'build': {
+      const tiles = grammarTiles(sentence);
+      const pool = [...tiles, ...extraTiles(sentence, tiles, mode === 'hard' ? 2 : 1, rng)];
+      let shuffled = shuffle(pool, rng);
+      for (let i = 0; i < 10 && shuffled.slice(0, tiles.length).every((t, j) => t.text === tiles[j].text); i++) shuffled = shuffle(pool, rng);
+      return { kind, point: point.id, sentence, tiles, pool: shuffled };
+    }
+    case 'transform': {
+      const all = grammarTransforms(sentence);
+      const transform = pick(all, rng);
+      const others = all.filter((t) => t !== transform).map((t) => t.result);
+      const options = shuffle([transform.result, ...shuffle([sentence, ...others], rng).slice(0, 3)], rng);
+      return { kind, point: point.id, sentence, transform, options, typed: mode === 'hard' };
     }
     case 'listen':
       return { kind, point: point.id, sentence, options: translationOptions(sentence.translation, point, all, rng), typed: mode === 'hard' };
     case 'pronounce':
       return { kind, point: point.id, sentence };
     default:
-      return { kind: 'translate', point: point.id, sentence, options: translationOptions(sentence.translation, point, all, rng) };
+      return { kind: 'choose', point: point.id, sentence, options: shuffle([sentence, ...nearMisses(sentence, 3, rng)], rng) };
   }
 }
+
+// ---------------------------------------------------------------------------
+// Respuestas tecleadas
+// ---------------------------------------------------------------------------
 
 /** Quita espacios y signos de puntuación para comparar respuestas en kana. */
 export const normalizeJapanese = (s: string) => s.replace(/[\s、。，．,.!?！？「」]/g, '');
 
-/** ¿La respuesta tecleada (kana) coincide? Acepta la respuesta del hueco o la lectura completa. */
-export function checkGrammarTyped(expected: string, input: string): boolean {
-  return normalizeJapanese(input) === normalizeJapanese(expected);
+/** ¿La respuesta tecleada (kana) es alguna de las aceptadas? */
+export function checkGrammarTyped(expected: string | string[], input: string): boolean {
+  const given = normalizeJapanese(input);
+  return (Array.isArray(expected) ? expected : [expected]).some((e) => normalizeJapanese(e) === given);
 }
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

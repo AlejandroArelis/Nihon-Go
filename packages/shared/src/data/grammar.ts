@@ -60,14 +60,19 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "わたし"
      },
      {
-      "text": "は"
+      "text": "は",
+      "slot": true
      },
      {
       "text": "学生",
       "reading": "がくせい"
      },
      {
-      "text": "です。"
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "私は学生です。",
@@ -81,14 +86,22 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "たなか"
      },
      {
-      "text": "さんは"
+      "text": "さん"
+     },
+     {
+      "text": "は",
+      "slot": true
      },
      {
       "text": "先生",
       "reading": "せんせい"
      },
      {
-      "text": "です。"
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "田中さんは先生です。",
@@ -98,14 +111,23 @@ export const GRAMMAR_N5: GrammarPoint[] = [
    {
     "segments": [
      {
-      "text": "これは"
+      "text": "これ",
+      "slot": true
+     },
+     {
+      "text": "は",
+      "slot": true
      },
      {
       "text": "本",
       "reading": "ほん"
      },
      {
-      "text": "です。"
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "これは本です。",
@@ -119,14 +141,19 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "きょう"
      },
      {
-      "text": "は"
+      "text": "は",
+      "slot": true
      },
      {
       "text": "月曜日",
       "reading": "げつようび"
      },
      {
-      "text": "です。"
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "今日は月曜日です。",
@@ -140,171 +167,27 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "やまだ"
      },
      {
-      "text": "さんは"
+      "text": "さん"
+     },
+     {
+      "text": "は",
+      "slot": true
      },
      {
       "text": "日本人",
       "reading": "にほんじん"
      },
      {
-      "text": "です。"
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "山田さんは日本人です。",
     "kana": "やまださんはにほんじんです。",
     "translation": "Yamada es japonés."
-   }
-  ],
-  "exercises": [
-   {
-    "type": "fill",
-    "before": [
-     {
-      "text": "私",
-      "reading": "わたし"
-     }
-    ],
-    "after": [
-     {
-      "text": "学生",
-      "reading": "がくせい"
-     },
-     {
-      "text": "です。"
-     }
-    ],
-    "answer": "は",
-    "options": [
-     "は",
-     "を",
-     "に",
-     "で"
-    ],
-    "full": {
-     "segments": [
-      {
-       "text": "私",
-       "reading": "わたし"
-      },
-      {
-       "text": "は"
-      },
-      {
-       "text": "学生",
-       "reading": "がくせい"
-      },
-      {
-       "text": "です。"
-      }
-     ],
-     "text": "私は学生です。",
-     "kana": "わたしはがくせいです。",
-     "translation": "Yo soy estudiante."
-    }
-   },
-   {
-    "type": "fill",
-    "before": [
-     {
-      "text": "これは"
-     },
-     {
-      "text": "本",
-      "reading": "ほん"
-     }
-    ],
-    "after": [
-     {
-      "text": "。"
-     }
-    ],
-    "answer": "です",
-    "options": [
-     "です",
-     "ます",
-     "か",
-     "の"
-    ],
-    "full": {
-     "segments": [
-      {
-       "text": "これは"
-      },
-      {
-       "text": "本",
-       "reading": "ほん"
-      },
-      {
-       "text": "です。"
-      }
-     ],
-     "text": "これは本です。",
-     "kana": "これはほんです。",
-     "translation": "Esto es un libro."
-    }
-   },
-   {
-    "type": "order",
-    "tokens": [
-     {
-      "segments": [
-       {
-        "text": "田中",
-        "reading": "たなか"
-       },
-       {
-        "text": "さん"
-       }
-      ],
-      "text": "田中さん"
-     },
-     {
-      "segments": [
-       {
-        "text": "は"
-       }
-      ],
-      "text": "は"
-     },
-     {
-      "segments": [
-       {
-        "text": "先生",
-        "reading": "せんせい"
-       }
-      ],
-      "text": "先生"
-     },
-     {
-      "segments": [
-       {
-        "text": "です"
-       }
-      ],
-      "text": "です"
-     }
-    ],
-    "full": {
-     "segments": [
-      {
-       "text": "田中",
-       "reading": "たなか"
-      },
-      {
-       "text": "さんは"
-      },
-      {
-       "text": "先生",
-       "reading": "せんせい"
-      },
-      {
-       "text": "です。"
-      }
-     ],
-     "text": "田中さんは先生です。",
-     "kana": "たなかさんはせんせいです。",
-     "translation": "Tanaka es profesor."
-    }
    }
   ]
  },
@@ -340,14 +223,22 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "わたし"
      },
      {
-      "text": "は"
+      "text": "は",
+      "slot": true
      },
      {
       "text": "先生",
       "reading": "せんせい"
      },
      {
-      "text": "じゃありません。"
+      "text": "じゃありません",
+      "slot": true,
+      "alts": [
+       "ではありません"
+      ]
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "私は先生じゃありません。",
@@ -357,14 +248,26 @@ export const GRAMMAR_N5: GrammarPoint[] = [
    {
     "segments": [
      {
-      "text": "これは"
+      "text": "これ",
+      "slot": true
+     },
+     {
+      "text": "は",
+      "slot": true
      },
      {
       "text": "水",
       "reading": "みず"
      },
      {
-      "text": "じゃありません。"
+      "text": "じゃありません",
+      "slot": true,
+      "alts": [
+       "ではありません"
+      ]
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "これは水じゃありません。",
@@ -378,14 +281,22 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "きょう"
      },
      {
-      "text": "は"
+      "text": "は",
+      "slot": true
      },
      {
       "text": "日曜日",
       "reading": "にちようび"
      },
      {
-      "text": "じゃありません。"
+      "text": "じゃありません",
+      "slot": true,
+      "alts": [
+       "ではありません"
+      ]
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "今日は日曜日じゃありません。",
@@ -399,122 +310,30 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "やまだ"
      },
      {
-      "text": "さんは"
+      "text": "さん"
+     },
+     {
+      "text": "は",
+      "slot": true
      },
      {
       "text": "学生",
       "reading": "がくせい"
      },
      {
-      "text": "ではありません。"
+      "text": "ではありません",
+      "slot": true,
+      "alts": [
+       "じゃありません"
+      ]
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "山田さんは学生ではありません。",
     "kana": "やまださんはがくせいではありません。",
     "translation": "Yamada no es estudiante."
-   }
-  ],
-  "exercises": [
-   {
-    "type": "fill",
-    "before": [
-     {
-      "text": "これは"
-     },
-     {
-      "text": "水",
-      "reading": "みず"
-     }
-    ],
-    "after": [
-     {
-      "text": "ありません。"
-     }
-    ],
-    "answer": "じゃ",
-    "options": [
-     "じゃ",
-     "は",
-     "を",
-     "か"
-    ],
-    "full": {
-     "segments": [
-      {
-       "text": "これは"
-      },
-      {
-       "text": "水",
-       "reading": "みず"
-      },
-      {
-       "text": "じゃありません。"
-      }
-     ],
-     "text": "これは水じゃありません。",
-     "kana": "これはみずじゃありません。",
-     "translation": "Esto no es agua."
-    }
-   },
-   {
-    "type": "order",
-    "tokens": [
-     {
-      "segments": [
-       {
-        "text": "私",
-        "reading": "わたし"
-       }
-      ],
-      "text": "私"
-     },
-     {
-      "segments": [
-       {
-        "text": "は"
-       }
-      ],
-      "text": "は"
-     },
-     {
-      "segments": [
-       {
-        "text": "先生",
-        "reading": "せんせい"
-       }
-      ],
-      "text": "先生"
-     },
-     {
-      "segments": [
-       {
-        "text": "じゃありません"
-       }
-      ],
-      "text": "じゃありません"
-     }
-    ],
-    "full": {
-     "segments": [
-      {
-       "text": "私",
-       "reading": "わたし"
-      },
-      {
-       "text": "は"
-      },
-      {
-       "text": "先生",
-       "reading": "せんせい"
-      },
-      {
-       "text": "じゃありません。"
-      }
-     ],
-     "text": "私は先生じゃありません。",
-     "kana": "わたしはせんせいじゃありません。",
-     "translation": "Yo no soy profesor."
-    }
    }
   ]
  },
@@ -557,7 +376,15 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "がくせい"
      },
      {
-      "text": "ですか。"
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "学生ですか。",
@@ -567,14 +394,27 @@ export const GRAMMAR_N5: GrammarPoint[] = [
    {
     "segments": [
      {
-      "text": "これは"
+      "text": "これ",
+      "slot": true
+     },
+     {
+      "text": "は",
+      "slot": true
      },
      {
       "text": "何",
       "reading": "なん"
      },
      {
-      "text": "ですか。"
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "これは何ですか。",
@@ -588,14 +428,26 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "たなか"
      },
      {
-      "text": "さんは"
+      "text": "さん"
+     },
+     {
+      "text": "は",
+      "slot": true
      },
      {
       "text": "先生",
       "reading": "せんせい"
      },
      {
-      "text": "ですか。"
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "田中さんは先生ですか。",
@@ -605,14 +457,30 @@ export const GRAMMAR_N5: GrammarPoint[] = [
    {
     "segments": [
      {
-      "text": "あの"
+      "text": "あの",
+      "slot": true
      },
      {
       "text": "人",
       "reading": "ひと"
      },
      {
-      "text": "はだれですか。"
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "だれ"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "あの人はだれですか。",
@@ -622,105 +490,31 @@ export const GRAMMAR_N5: GrammarPoint[] = [
    {
     "segments": [
      {
-      "text": "トイレはどこですか。"
+      "text": "トイレ"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "どこ",
+      "slot": true
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "トイレはどこですか。",
     "kana": "トイレはどこですか。",
     "translation": "¿Dónde está el baño?"
-   }
-  ],
-  "exercises": [
-   {
-    "type": "fill",
-    "before": [
-     {
-      "text": "これは"
-     },
-     {
-      "text": "何",
-      "reading": "なん"
-     },
-     {
-      "text": "です"
-     }
-    ],
-    "after": [
-     {
-      "text": "。"
-     }
-    ],
-    "answer": "か",
-    "options": [
-     "か",
-     "は",
-     "の",
-     "を"
-    ],
-    "full": {
-     "segments": [
-      {
-       "text": "これは"
-      },
-      {
-       "text": "何",
-       "reading": "なん"
-      },
-      {
-       "text": "ですか。"
-      }
-     ],
-     "text": "これは何ですか。",
-     "kana": "これはなんですか。",
-     "translation": "¿Qué es esto?"
-    }
-   },
-   {
-    "type": "order",
-    "tokens": [
-     {
-      "segments": [
-       {
-        "text": "トイレ"
-       }
-      ],
-      "text": "トイレ"
-     },
-     {
-      "segments": [
-       {
-        "text": "は"
-       }
-      ],
-      "text": "は"
-     },
-     {
-      "segments": [
-       {
-        "text": "どこ"
-       }
-      ],
-      "text": "どこ"
-     },
-     {
-      "segments": [
-       {
-        "text": "ですか"
-       }
-      ],
-      "text": "ですか"
-     }
-    ],
-    "full": {
-     "segments": [
-      {
-       "text": "トイレはどこですか。"
-      }
-     ],
-     "text": "トイレはどこですか。",
-     "kana": "トイレはどこですか。",
-     "translation": "¿Dónde está el baño?"
-    }
    }
   ]
  },
@@ -784,14 +578,19 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "わたし"
      },
      {
-      "text": "の"
+      "text": "の",
+      "slot": true
      },
      {
       "text": "本",
       "reading": "ほん"
      },
      {
-      "text": "です。"
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "私の本です。",
@@ -805,14 +604,22 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "たなか"
      },
      {
-      "text": "さんの"
+      "text": "さん"
+     },
+     {
+      "text": "の",
+      "slot": true
      },
      {
       "text": "車",
       "reading": "くるま"
      },
      {
-      "text": "です。"
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "田中さんの車です。",
@@ -826,14 +633,19 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "にほん"
      },
      {
-      "text": "の"
+      "text": "の",
+      "slot": true
      },
      {
       "text": "車",
       "reading": "くるま"
      },
      {
-      "text": "です。"
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "日本の車です。",
@@ -847,21 +659,30 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "とも"
      },
      {
-      "text": "だちの"
+      "text": "だち"
+     },
+     {
+      "text": "の",
+      "slot": true
      },
      {
       "text": "名前",
       "reading": "なまえ"
      },
      {
-      "text": "は"
+      "text": "は",
+      "slot": true
      },
      {
       "text": "山田",
       "reading": "やまだ"
      },
      {
-      "text": "です。"
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "友だちの名前は山田です。",
@@ -871,148 +692,109 @@ export const GRAMMAR_N5: GrammarPoint[] = [
    {
     "segments": [
      {
-      "text": "これはだれのかさですか。"
+      "text": "これ",
+      "slot": true
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "だれ"
+     },
+     {
+      "text": "の",
+      "slot": true
+     },
+     {
+      "text": "かさ"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "これはだれのかさですか。",
     "kana": "これはだれのかさですか。",
     "translation": "¿De quién es este paraguas?"
-   }
-  ],
-  "exercises": [
+   },
    {
-    "type": "fill",
-    "before": [
+    "segments": [
      {
-      "text": "これは"
+      "text": "これ",
+      "slot": true
+     },
+     {
+      "text": "は",
+      "slot": true
      },
      {
       "text": "私",
       "reading": "わたし"
-     }
-    ],
-    "after": [
+     },
+     {
+      "text": "の",
+      "slot": true
+     },
      {
       "text": "本",
       "reading": "ほん"
      },
      {
-      "text": "です。"
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
-    "answer": "の",
-    "options": [
-     "の",
-     "は",
-     "を",
-     "に"
-    ],
-    "full": {
-     "segments": [
-      {
-       "text": "これは"
-      },
-      {
-       "text": "私",
-       "reading": "わたし"
-      },
-      {
-       "text": "の"
-      },
-      {
-       "text": "本",
-       "reading": "ほん"
-      },
-      {
-       "text": "です。"
-      }
-     ],
-     "text": "これは私の本です。",
-     "kana": "これはわたしのほんです。",
-     "translation": "Este es mi libro."
-    }
+    "text": "これは私の本です。",
+    "kana": "これはわたしのほんです。",
+    "translation": "Este es mi libro."
    },
    {
-    "type": "order",
-    "tokens": [
+    "segments": [
      {
-      "segments": [
-       {
-        "text": "これ"
-       }
-      ],
-      "text": "これ"
+      "text": "これ",
+      "slot": true
      },
      {
-      "segments": [
-       {
-        "text": "は"
-       }
-      ],
-      "text": "は"
+      "text": "は",
+      "slot": true
      },
      {
-      "segments": [
-       {
-        "text": "田中",
-        "reading": "たなか"
-       },
-       {
-        "text": "さん"
-       }
-      ],
-      "text": "田中さん"
+      "text": "田中",
+      "reading": "たなか"
      },
      {
-      "segments": [
-       {
-        "text": "の"
-       }
-      ],
-      "text": "の"
+      "text": "さん"
      },
      {
-      "segments": [
-       {
-        "text": "車",
-        "reading": "くるま"
-       }
-      ],
-      "text": "車"
+      "text": "の",
+      "slot": true
      },
      {
-      "segments": [
-       {
-        "text": "です"
-       }
-      ],
-      "text": "です"
+      "text": "車",
+      "reading": "くるま"
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
-    "full": {
-     "segments": [
-      {
-       "text": "これは"
-      },
-      {
-       "text": "田中",
-       "reading": "たなか"
-      },
-      {
-       "text": "さんの"
-      },
-      {
-       "text": "車",
-       "reading": "くるま"
-      },
-      {
-       "text": "です。"
-      }
-     ],
-     "text": "これは田中さんの車です。",
-     "kana": "これはたなかさんのくるまです。",
-     "translation": "Este es el carro de Tanaka."
-    }
+    "text": "これは田中さんの車です。",
+    "kana": "これはたなかさんのくるまです。",
+    "translation": "Este es el carro de Tanaka."
    }
   ]
  },
@@ -1051,14 +833,23 @@ export const GRAMMAR_N5: GrammarPoint[] = [
    {
     "segments": [
      {
-      "text": "これは"
+      "text": "これ",
+      "slot": true
+     },
+     {
+      "text": "は",
+      "slot": true
      },
      {
       "text": "水",
       "reading": "みず"
      },
      {
-      "text": "です。"
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "これは水です。",
@@ -1068,14 +859,27 @@ export const GRAMMAR_N5: GrammarPoint[] = [
    {
     "segments": [
      {
-      "text": "それは"
+      "text": "それ",
+      "slot": true
+     },
+     {
+      "text": "は",
+      "slot": true
      },
      {
       "text": "何",
       "reading": "なん"
      },
      {
-      "text": "ですか。"
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "それは何ですか。",
@@ -1085,14 +889,23 @@ export const GRAMMAR_N5: GrammarPoint[] = [
    {
     "segments": [
      {
-      "text": "あれは"
+      "text": "あれ",
+      "slot": true
+     },
+     {
+      "text": "は",
+      "slot": true
      },
      {
       "text": "山",
       "reading": "やま"
      },
      {
-      "text": "です。"
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "あれは山です。",
@@ -1106,7 +919,30 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "わたし"
      },
      {
-      "text": "のかばんはどれですか。"
+      "text": "の",
+      "slot": true
+     },
+     {
+      "text": "かばん"
+     },
+     {
+      "text": "は",
+      "slot": true
+     },
+     {
+      "text": "どれ",
+      "slot": true
+     },
+     {
+      "text": "です",
+      "slot": true
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "私のかばんはどれですか。",
@@ -1116,14 +952,16 @@ export const GRAMMAR_N5: GrammarPoint[] = [
    {
     "segments": [
      {
-      "text": "この"
+      "text": "この",
+      "slot": true
      },
      {
       "text": "本",
       "reading": "ほん"
      },
      {
-      "text": "は"
+      "text": "は",
+      "slot": true
      },
      {
       "text": "高",
@@ -1136,156 +974,6 @@ export const GRAMMAR_N5: GrammarPoint[] = [
     "text": "この本は高いです。",
     "kana": "このほんはたかいです。",
     "translation": "Este libro es caro."
-   }
-  ],
-  "exercises": [
-   {
-    "type": "fill",
-    "before": [],
-    "after": [
-     {
-      "text": "は"
-     },
-     {
-      "text": "山",
-      "reading": "やま"
-     },
-     {
-      "text": "です。"
-     }
-    ],
-    "answer": "あれ",
-    "options": [
-     "これ",
-     "それ",
-     "あれ",
-     "どれ"
-    ],
-    "hint": "La montaña está lejos de los dos.",
-    "full": {
-     "segments": [
-      {
-       "text": "あれは"
-      },
-      {
-       "text": "山",
-       "reading": "やま"
-      },
-      {
-       "text": "です。"
-      }
-     ],
-     "text": "あれは山です。",
-     "kana": "あれはやまです。",
-     "translation": "Aquello es una montaña."
-    }
-   },
-   {
-    "type": "fill",
-    "before": [],
-    "after": [
-     {
-      "text": "本",
-      "reading": "ほん"
-     },
-     {
-      "text": "は"
-     },
-     {
-      "text": "高",
-      "reading": "たか"
-     },
-     {
-      "text": "いです。"
-     }
-    ],
-    "answer": "この",
-    "options": [
-     "この",
-     "これ",
-     "その",
-     "どの"
-    ],
-    "hint": "Tengo el libro en mi mano.",
-    "full": {
-     "segments": [
-      {
-       "text": "この"
-      },
-      {
-       "text": "本",
-       "reading": "ほん"
-      },
-      {
-       "text": "は"
-      },
-      {
-       "text": "高",
-       "reading": "たか"
-      },
-      {
-       "text": "いです。"
-      }
-     ],
-     "text": "この本は高いです。",
-     "kana": "このほんはたかいです。",
-     "translation": "Este libro es caro."
-    }
-   },
-   {
-    "type": "order",
-    "tokens": [
-     {
-      "segments": [
-       {
-        "text": "それ"
-       }
-      ],
-      "text": "それ"
-     },
-     {
-      "segments": [
-       {
-        "text": "は"
-       }
-      ],
-      "text": "は"
-     },
-     {
-      "segments": [
-       {
-        "text": "何",
-        "reading": "なん"
-       }
-      ],
-      "text": "何"
-     },
-     {
-      "segments": [
-       {
-        "text": "ですか"
-       }
-      ],
-      "text": "ですか"
-     }
-    ],
-    "full": {
-     "segments": [
-      {
-       "text": "それは"
-      },
-      {
-       "text": "何",
-       "reading": "なん"
-      },
-      {
-       "text": "ですか。"
-      }
-     ],
-     "text": "それは何ですか。",
-     "kana": "それはなんですか。",
-     "translation": "¿Qué es eso?"
-    }
    }
   ]
  },
@@ -1342,14 +1030,22 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "みず"
      },
      {
-      "text": "を"
+      "text": "を",
+      "slot": true
      },
      {
       "text": "飲",
       "reading": "の"
      },
      {
-      "text": "みます。"
+      "text": "み"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "水を飲みます。",
@@ -1359,14 +1055,25 @@ export const GRAMMAR_N5: GrammarPoint[] = [
    {
     "segments": [
      {
-      "text": "パンを"
+      "text": "パン"
+     },
+     {
+      "text": "を",
+      "slot": true
      },
      {
       "text": "食",
       "reading": "た"
      },
      {
-      "text": "べます。"
+      "text": "べ"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "パンを食べます。",
@@ -1380,14 +1087,22 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "ほん"
      },
      {
-      "text": "を"
+      "text": "を",
+      "slot": true
      },
      {
       "text": "読",
       "reading": "よ"
      },
      {
-      "text": "みます。"
+      "text": "み"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "本を読みます。",
@@ -1401,14 +1116,22 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "にほんご"
      },
      {
-      "text": "を"
+      "text": "を",
+      "slot": true
      },
      {
       "text": "話",
       "reading": "はな"
      },
      {
-      "text": "します。"
+      "text": "し"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "日本語を話します。",
@@ -1418,117 +1141,27 @@ export const GRAMMAR_N5: GrammarPoint[] = [
    {
     "segments": [
      {
-      "text": "テレビを"
+      "text": "テレビ"
+     },
+     {
+      "text": "を",
+      "slot": true
      },
      {
       "text": "見",
       "reading": "み"
      },
      {
-      "text": "ます。"
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "テレビを見ます。",
     "kana": "テレビをみます。",
     "translation": "Veo la tele."
-   }
-  ],
-  "exercises": [
-   {
-    "type": "fill",
-    "before": [
-     {
-      "text": "パン"
-     }
-    ],
-    "after": [
-     {
-      "text": "食",
-      "reading": "た"
-     },
-     {
-      "text": "べます。"
-     }
-    ],
-    "answer": "を",
-    "options": [
-     "を",
-     "は",
-     "に",
-     "で"
-    ],
-    "full": {
-     "segments": [
-      {
-       "text": "パンを"
-      },
-      {
-       "text": "食",
-       "reading": "た"
-      },
-      {
-       "text": "べます。"
-      }
-     ],
-     "text": "パンを食べます。",
-     "kana": "パンをたべます。",
-     "translation": "Como pan."
-    }
-   },
-   {
-    "type": "order",
-    "tokens": [
-     {
-      "segments": [
-       {
-        "text": "日本語",
-        "reading": "にほんご"
-       }
-      ],
-      "text": "日本語"
-     },
-     {
-      "segments": [
-       {
-        "text": "を"
-       }
-      ],
-      "text": "を"
-     },
-     {
-      "segments": [
-       {
-        "text": "話",
-        "reading": "はな"
-       },
-       {
-        "text": "します"
-       }
-      ],
-      "text": "話します"
-     }
-    ],
-    "full": {
-     "segments": [
-      {
-       "text": "日本語",
-       "reading": "にほんご"
-      },
-      {
-       "text": "を"
-      },
-      {
-       "text": "話",
-       "reading": "はな"
-      },
-      {
-       "text": "します。"
-      }
-     ],
-     "text": "日本語を話します。",
-     "kana": "にほんごをはなします。",
-     "translation": "Hablo japonés."
-    }
    }
   ]
  },
@@ -1606,14 +1239,25 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "がっこう"
      },
      {
-      "text": "に"
+      "text": "に",
+      "slot": true,
+      "alts": [
+       "へ"
+      ]
      },
      {
       "text": "行",
       "reading": "い"
      },
      {
-      "text": "きます。"
+      "text": "き"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "学校に行きます。",
@@ -1627,14 +1271,25 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "にほん"
      },
      {
-      "text": "へ"
+      "text": "へ",
+      "slot": true,
+      "alts": [
+       "に"
+      ]
      },
      {
       "text": "行",
       "reading": "い"
      },
      {
-      "text": "きます。"
+      "text": "き"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "日本へ行きます。",
@@ -1648,7 +1303,18 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "しちじ"
      },
      {
-      "text": "におきます。"
+      "text": "に",
+      "slot": true
+     },
+     {
+      "text": "おき"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "七時におきます。",
@@ -1662,21 +1328,33 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "にちようび"
      },
      {
-      "text": "に"
+      "text": "に",
+      "slot": true
      },
      {
       "text": "友",
       "reading": "とも"
      },
      {
-      "text": "だちに"
+      "text": "だち"
+     },
+     {
+      "text": "に",
+      "slot": true
      },
      {
       "text": "会",
       "reading": "あ"
      },
      {
-      "text": "います。"
+      "text": "い"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "日曜日に友だちに会います。",
@@ -1686,152 +1364,33 @@ export const GRAMMAR_N5: GrammarPoint[] = [
    {
     "segments": [
      {
-      "text": "うちに"
+      "text": "うち"
+     },
+     {
+      "text": "に",
+      "slot": true,
+      "alts": [
+       "へ"
+      ]
      },
      {
       "text": "帰",
       "reading": "かえ"
      },
      {
-      "text": "ります。"
+      "text": "り"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "うちに帰ります。",
     "kana": "うちにかえります。",
     "translation": "Regreso a casa."
-   }
-  ],
-  "exercises": [
-   {
-    "type": "fill",
-    "before": [
-     {
-      "text": "学校",
-      "reading": "がっこう"
-     }
-    ],
-    "after": [
-     {
-      "text": "行",
-      "reading": "い"
-     },
-     {
-      "text": "きます。"
-     }
-    ],
-    "answer": "に",
-    "options": [
-     "に",
-     "を",
-     "で",
-     "の"
-    ],
-    "full": {
-     "segments": [
-      {
-       "text": "学校",
-       "reading": "がっこう"
-      },
-      {
-       "text": "に"
-      },
-      {
-       "text": "行",
-       "reading": "い"
-      },
-      {
-       "text": "きます。"
-      }
-     ],
-     "text": "学校に行きます。",
-     "kana": "がっこうにいきます。",
-     "translation": "Voy a la escuela."
-    }
-   },
-   {
-    "type": "fill",
-    "before": [
-     {
-      "text": "七時",
-      "reading": "しちじ"
-     }
-    ],
-    "after": [
-     {
-      "text": "おきます。"
-     }
-    ],
-    "answer": "に",
-    "options": [
-     "に",
-     "を",
-     "で",
-     "は"
-    ],
-    "full": {
-     "segments": [
-      {
-       "text": "七時",
-       "reading": "しちじ"
-      },
-      {
-       "text": "におきます。"
-      }
-     ],
-     "text": "七時におきます。",
-     "kana": "しちじにおきます。",
-     "translation": "Me levanto a las siete."
-    }
-   },
-   {
-    "type": "order",
-    "tokens": [
-     {
-      "segments": [
-       {
-        "text": "うち"
-       }
-      ],
-      "text": "うち"
-     },
-     {
-      "segments": [
-       {
-        "text": "に"
-       }
-      ],
-      "text": "に"
-     },
-     {
-      "segments": [
-       {
-        "text": "帰",
-        "reading": "かえ"
-       },
-       {
-        "text": "ります"
-       }
-      ],
-      "text": "帰ります"
-     }
-    ],
-    "full": {
-     "segments": [
-      {
-       "text": "うちに"
-      },
-      {
-       "text": "帰",
-       "reading": "かえ"
-      },
-      {
-       "text": "ります。"
-      }
-     ],
-     "text": "うちに帰ります。",
-     "kana": "うちにかえります。",
-     "translation": "Regreso a casa."
-    }
    }
   ]
  },
@@ -1916,21 +1475,30 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "としょかん"
      },
      {
-      "text": "で"
+      "text": "で",
+      "slot": true
      },
      {
       "text": "本",
       "reading": "ほん"
      },
      {
-      "text": "を"
+      "text": "を",
+      "slot": true
      },
      {
       "text": "読",
       "reading": "よ"
      },
      {
-      "text": "みます。"
+      "text": "み"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "図書館で本を読みます。",
@@ -1944,14 +1512,26 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "いえ"
      },
      {
-      "text": "でテレビを"
+      "text": "で",
+      "slot": true
+     },
+     {
+      "text": "テレビ"
+     },
+     {
+      "text": "を",
+      "slot": true
      },
      {
       "text": "見",
       "reading": "み"
      },
      {
-      "text": "ます。"
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "家でテレビを見ます。",
@@ -1961,21 +1541,36 @@ export const GRAMMAR_N5: GrammarPoint[] = [
    {
     "segments": [
      {
-      "text": "バスで"
+      "text": "バス"
+     },
+     {
+      "text": "で",
+      "slot": true
      },
      {
       "text": "学校",
       "reading": "がっこう"
      },
      {
-      "text": "に"
+      "text": "に",
+      "slot": true,
+      "alts": [
+       "へ"
+      ]
      },
      {
       "text": "行",
       "reading": "い"
      },
      {
-      "text": "きます。"
+      "text": "き"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "バスで学校に行きます。",
@@ -1989,14 +1584,22 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "にほんご"
      },
      {
-      "text": "で"
+      "text": "で",
+      "slot": true
      },
      {
       "text": "話",
       "reading": "はな"
      },
      {
-      "text": "します。"
+      "text": "し"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "日本語で話します。",
@@ -2006,188 +1609,30 @@ export const GRAMMAR_N5: GrammarPoint[] = [
    {
     "segments": [
      {
-      "text": "レストランで"
+      "text": "レストラン"
+     },
+     {
+      "text": "で",
+      "slot": true
      },
      {
       "text": "食",
       "reading": "た"
      },
      {
-      "text": "べます。"
+      "text": "べ"
+     },
+     {
+      "text": "ます",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "レストランで食べます。",
     "kana": "レストランでたべます。",
     "translation": "Como en un restaurante."
-   }
-  ],
-  "exercises": [
-   {
-    "type": "fill",
-    "before": [
-     {
-      "text": "レストラン"
-     }
-    ],
-    "after": [
-     {
-      "text": "食",
-      "reading": "た"
-     },
-     {
-      "text": "べます。"
-     }
-    ],
-    "answer": "で",
-    "options": [
-     "で",
-     "に",
-     "を",
-     "は"
-    ],
-    "full": {
-     "segments": [
-      {
-       "text": "レストランで"
-      },
-      {
-       "text": "食",
-       "reading": "た"
-      },
-      {
-       "text": "べます。"
-      }
-     ],
-     "text": "レストランで食べます。",
-     "kana": "レストランでたべます。",
-     "translation": "Como en un restaurante."
-    }
-   },
-   {
-    "type": "fill",
-    "before": [
-     {
-      "text": "バス"
-     }
-    ],
-    "after": [
-     {
-      "text": "学校",
-      "reading": "がっこう"
-     },
-     {
-      "text": "に"
-     },
-     {
-      "text": "行",
-      "reading": "い"
-     },
-     {
-      "text": "きます。"
-     }
-    ],
-    "answer": "で",
-    "options": [
-     "で",
-     "に",
-     "を",
-     "の"
-    ],
-    "full": {
-     "segments": [
-      {
-       "text": "バスで"
-      },
-      {
-       "text": "学校",
-       "reading": "がっこう"
-      },
-      {
-       "text": "に"
-      },
-      {
-       "text": "行",
-       "reading": "い"
-      },
-      {
-       "text": "きます。"
-      }
-     ],
-     "text": "バスで学校に行きます。",
-     "kana": "バスでがっこうにいきます。",
-     "translation": "Voy a la escuela en autobús."
-    }
-   },
-   {
-    "type": "order",
-    "tokens": [
-     {
-      "segments": [
-       {
-        "text": "家",
-        "reading": "いえ"
-       }
-      ],
-      "text": "家"
-     },
-     {
-      "segments": [
-       {
-        "text": "で"
-       }
-      ],
-      "text": "で"
-     },
-     {
-      "segments": [
-       {
-        "text": "テレビ"
-       }
-      ],
-      "text": "テレビ"
-     },
-     {
-      "segments": [
-       {
-        "text": "を"
-       }
-      ],
-      "text": "を"
-     },
-     {
-      "segments": [
-       {
-        "text": "見",
-        "reading": "み"
-       },
-       {
-        "text": "ます"
-       }
-      ],
-      "text": "見ます"
-     }
-    ],
-    "full": {
-     "segments": [
-      {
-       "text": "家",
-       "reading": "いえ"
-      },
-      {
-       "text": "でテレビを"
-      },
-      {
-       "text": "見",
-       "reading": "み"
-      },
-      {
-       "text": "ます。"
-      }
-     ],
-     "text": "家でテレビを見ます。",
-     "kana": "いえでテレビをみます。",
-     "translation": "Veo la tele en casa."
-    }
    }
   ]
  },
@@ -2258,14 +1703,19 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "えいが"
      },
      {
-      "text": "を"
+      "text": "を",
+      "slot": true
      },
      {
       "text": "見",
       "reading": "み"
      },
      {
-      "text": "ました。"
+      "text": "ました",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "昨日、映画を見ました。",
@@ -2279,14 +1729,25 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "あさ"
      },
      {
-      "text": "ごはんを"
+      "text": "ごはん"
+     },
+     {
+      "text": "を",
+      "slot": true
      },
      {
       "text": "食",
       "reading": "た"
      },
      {
-      "text": "べませんでした。"
+      "text": "べ"
+     },
+     {
+      "text": "ませんでした",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "朝ごはんを食べませんでした。",
@@ -2307,14 +1768,25 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "きょうと"
      },
      {
-      "text": "に"
+      "text": "に",
+      "slot": true,
+      "alts": [
+       "へ"
+      ]
      },
      {
       "text": "行",
       "reading": "い"
      },
      {
-      "text": "きました。"
+      "text": "き"
+     },
+     {
+      "text": "ました",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "先週、京都に行きました。",
@@ -2328,192 +1800,56 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "きのう"
      },
      {
-      "text": "は"
+      "text": "は",
+      "slot": true
      },
      {
       "text": "勉強",
       "reading": "べんきょう"
      },
      {
-      "text": "しませんでした。"
+      "text": "し"
+     },
+     {
+      "text": "ませんでした",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "昨日は勉強しませんでした。",
     "kana": "きのうはべんきょうしませんでした。",
     "translation": "Ayer no estudié."
-   }
-  ],
-  "exercises": [
+   },
    {
-    "type": "fill",
-    "before": [
+    "segments": [
      {
       "text": "昨日",
       "reading": "きのう"
      },
      {
-      "text": "、テレビを"
+      "text": "、テレビ"
+     },
+     {
+      "text": "を",
+      "slot": true
      },
      {
       "text": "見",
       "reading": "み"
-     }
-    ],
-    "after": [
+     },
+     {
+      "text": "ました",
+      "slot": true
+     },
      {
       "text": "。"
      }
     ],
-    "answer": "ました",
-    "options": [
-     "ました",
-     "ます",
-     "ません",
-     "ませんでした"
-    ],
-    "hint": "Pasado afirmativo.",
-    "full": {
-     "segments": [
-      {
-       "text": "昨日",
-       "reading": "きのう"
-      },
-      {
-       "text": "、テレビを"
-      },
-      {
-       "text": "見",
-       "reading": "み"
-      },
-      {
-       "text": "ました。"
-      }
-     ],
-     "text": "昨日、テレビを見ました。",
-     "kana": "きのう、テレビをみました。",
-     "translation": "Ayer vi la tele."
-    }
-   },
-   {
-    "type": "fill",
-    "before": [
-     {
-      "text": "朝",
-      "reading": "あさ"
-     },
-     {
-      "text": "ごはんを"
-     },
-     {
-      "text": "食",
-      "reading": "た"
-     },
-     {
-      "text": "べ"
-     }
-    ],
-    "after": [
-     {
-      "text": "。"
-     }
-    ],
-    "answer": "ませんでした",
-    "options": [
-     "ませんでした",
-     "ました",
-     "ません",
-     "ます"
-    ],
-    "hint": "Pasado negativo.",
-    "full": {
-     "segments": [
-      {
-       "text": "朝",
-       "reading": "あさ"
-      },
-      {
-       "text": "ごはんを"
-      },
-      {
-       "text": "食",
-       "reading": "た"
-      },
-      {
-       "text": "べませんでした。"
-      }
-     ],
-     "text": "朝ごはんを食べませんでした。",
-     "kana": "あさごはんをたべませんでした。",
-     "translation": "No desayuné."
-    }
-   },
-   {
-    "type": "order",
-    "tokens": [
-     {
-      "segments": [
-       {
-        "text": "昨日",
-        "reading": "きのう"
-       }
-      ],
-      "text": "昨日"
-     },
-     {
-      "segments": [
-       {
-        "text": "映画",
-        "reading": "えいが"
-       }
-      ],
-      "text": "映画"
-     },
-     {
-      "segments": [
-       {
-        "text": "を"
-       }
-      ],
-      "text": "を"
-     },
-     {
-      "segments": [
-       {
-        "text": "見",
-        "reading": "み"
-       },
-       {
-        "text": "ました"
-       }
-      ],
-      "text": "見ました"
-     }
-    ],
-    "full": {
-     "segments": [
-      {
-       "text": "昨日",
-       "reading": "きのう"
-      },
-      {
-       "text": "映画",
-       "reading": "えいが"
-      },
-      {
-       "text": "を"
-      },
-      {
-       "text": "見",
-       "reading": "み"
-      },
-      {
-       "text": "ました。"
-      }
-     ],
-     "text": "昨日映画を見ました。",
-     "kana": "きのうえいがをみました。",
-     "translation": "Ayer vi una película."
-    }
+    "text": "昨日、テレビを見ました。",
+    "kana": "きのう、テレビをみました。",
+    "translation": "Ayer vi la tele."
    }
   ]
  },
@@ -2584,14 +1920,25 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "にほん"
      },
      {
-      "text": "に"
+      "text": "に",
+      "slot": true,
+      "alts": [
+       "へ"
+      ]
      },
      {
       "text": "行",
       "reading": "い"
      },
      {
-      "text": "きたいです。"
+      "text": "き"
+     },
+     {
+      "text": "たい",
+      "slot": true
+     },
+     {
+      "text": "です。"
      }
     ],
     "text": "日本に行きたいです。",
@@ -2605,14 +1952,25 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "みず"
      },
      {
-      "text": "が"
+      "text": "が",
+      "slot": true,
+      "alts": [
+       "を"
+      ]
      },
      {
       "text": "飲",
       "reading": "の"
      },
      {
-      "text": "みたいです。"
+      "text": "み"
+     },
+     {
+      "text": "たい",
+      "slot": true
+     },
+     {
+      "text": "です。"
      }
     ],
     "text": "水が飲みたいです。",
@@ -2626,14 +1984,29 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "なに"
      },
      {
-      "text": "を"
+      "text": "を",
+      "slot": true
      },
      {
       "text": "食",
       "reading": "た"
      },
      {
-      "text": "べたいですか。"
+      "text": "べ"
+     },
+     {
+      "text": "たい",
+      "slot": true
+     },
+     {
+      "text": "です"
+     },
+     {
+      "text": "か",
+      "slot": true
+     },
+     {
+      "text": "。"
      }
     ],
     "text": "何を食べたいですか。",
@@ -2647,136 +2020,27 @@ export const GRAMMAR_N5: GrammarPoint[] = [
       "reading": "きょう"
      },
      {
-      "text": "は"
+      "text": "は",
+      "slot": true
      },
      {
       "text": "何",
       "reading": "なに"
      },
      {
-      "text": "もしたくないです。"
+      "text": "もし"
+     },
+     {
+      "text": "たくない",
+      "slot": true
+     },
+     {
+      "text": "です。"
      }
     ],
     "text": "今日は何もしたくないです。",
     "kana": "きょうはなにもしたくないです。",
     "translation": "Hoy no quiero hacer nada."
-   }
-  ],
-  "exercises": [
-   {
-    "type": "fill",
-    "before": [
-     {
-      "text": "日本",
-      "reading": "にほん"
-     },
-     {
-      "text": "に"
-     },
-     {
-      "text": "行",
-      "reading": "い"
-     },
-     {
-      "text": "き"
-     }
-    ],
-    "after": [
-     {
-      "text": "です。"
-     }
-    ],
-    "answer": "たい",
-    "options": [
-     "たい",
-     "ます",
-     "ました",
-     "ない"
-    ],
-    "full": {
-     "segments": [
-      {
-       "text": "日本",
-       "reading": "にほん"
-      },
-      {
-       "text": "に"
-      },
-      {
-       "text": "行",
-       "reading": "い"
-      },
-      {
-       "text": "きたいです。"
-      }
-     ],
-     "text": "日本に行きたいです。",
-     "kana": "にほんにいきたいです。",
-     "translation": "Quiero ir a Japón."
-    }
-   },
-   {
-    "type": "order",
-    "tokens": [
-     {
-      "segments": [
-       {
-        "text": "何",
-        "reading": "なに"
-       }
-      ],
-      "text": "何"
-     },
-     {
-      "segments": [
-       {
-        "text": "を"
-       }
-      ],
-      "text": "を"
-     },
-     {
-      "segments": [
-       {
-        "text": "食",
-        "reading": "た"
-       },
-       {
-        "text": "べたい"
-       }
-      ],
-      "text": "食べたい"
-     },
-     {
-      "segments": [
-       {
-        "text": "ですか"
-       }
-      ],
-      "text": "ですか"
-     }
-    ],
-    "full": {
-     "segments": [
-      {
-       "text": "何",
-       "reading": "なに"
-      },
-      {
-       "text": "を"
-      },
-      {
-       "text": "食",
-       "reading": "た"
-      },
-      {
-       "text": "べたいですか。"
-      }
-     ],
-     "text": "何を食べたいですか。",
-     "kana": "なにをたべたいですか。",
-     "translation": "¿Qué quieres comer?"
-    }
    }
   ]
  }

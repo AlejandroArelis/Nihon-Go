@@ -3,7 +3,7 @@
 //   - cada kana (あ, きゃ, ア...),
 //   - cada palabra de ejemplo de kana (data/kana/palabras-es.json),
 //   - la lectura en kana de cada ejemplo de kanji (ひとつ, いちがつ...),
-//   - cada oración de gramática (ejemplos y ejercicios), con el texto en kanji: escrita solo en
+//   - cada oración de gramática (ejemplos y sus transformaciones), con el texto en kanji: escrita solo en
 //     kana, la voz no distingue la partícula は (wa) de la sílaba ha. Las palabras de lectura
 //     ambigua (家 いえ/うち, 七時 しちじ/ななじ...) se fijan con <sub alias> en katakana.
 // Se guardan en apps/web/public/audio/<código>.mp3 (ver audioFileName en @nihon-go/shared).
@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const outDir = join(root, 'apps', 'web', 'public', 'audio');
-const { N5_KANJI, wordKana, audioFileName } = await import(new URL('../../packages/shared/dist/index.js', import.meta.url));
+const { N5_KANJI, wordKana, audioFileName, grammarTransforms } = await import(new URL('../../packages/shared/dist/index.js', import.meta.url));
 const { KANA, KANA_WORDS } = await import(new URL('../../packages/shared/dist/data/kana.js', import.meta.url));
 const { GRAMMAR_N5 } = await import(new URL('../../packages/shared/dist/data/grammar.js', import.meta.url));
 
@@ -61,7 +61,8 @@ const add = (text, ssml = escapeXml(text)) => entries.has(text) || entries.set(t
 KANA.forEach((k) => add(k.character));
 KANA_WORDS.forEach((w) => add(w.word));
 N5_KANJI.forEach((k) => k.examples.forEach((e) => add(wordKana(e))));
-GRAMMAR_N5.forEach((g) => [...g.examples, ...g.exercises.map((x) => x.full)].forEach((s) => add(s.text, sentenceSsml(s))));
+// Ejemplos de gramática y sus transformaciones (negativo, pasado...), que se oyen al responder.
+GRAMMAR_N5.forEach((g) => g.examples.forEach((s) => [s, ...grammarTransforms(s).map((t) => t.result)].forEach((x) => add(x.text, sentenceSsml(x)))));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function synthesize(text, body) {

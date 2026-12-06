@@ -10,7 +10,7 @@ import type { CardKind } from './kanji.js';
 /** Tarjetas de cada kanji. */
 export const CARD_KINDS: CardKind[] = ['meaning', 'reading', 'stroke'];
 /** Todos los tipos de tarjeta (kanji y kana). */
-export const ALL_CARD_KINDS: CardKind[] = ['meaning', 'reading', 'stroke', 'sound', 'grammar'];
+export const ALL_CARD_KINDS: CardKind[] = ['meaning', 'reading', 'stroke', 'sound', 'grammar', 'grammar-use'];
 
 /** 1 olvidado, 2 difícil, 3 bien, 4 fácil (igual que Rating de FSRS). */
 export type ReviewRating = 1 | 2 | 3 | 4;
@@ -111,6 +111,11 @@ export interface SessionOptions {
    * saltan), van antes que los vencidos y no cuentan contra el límite de hoy.
    */
   startFrom?: string;
+  /**
+   * Agrega como nuevas las tarjetas que le faltan a un carácter ya estudiado (p. ej. una tarjeta
+   * que se añadió después). No cuentan contra el límite de nuevos.
+   */
+  fillMissingKinds?: boolean;
 }
 
 /**
@@ -121,7 +126,7 @@ export interface SessionOptions {
 export function buildSession(
   kanjiOrder: string[],
   cards: Record<string, ProgressCard>,
-  { newPerDay, now = new Date(), kinds = () => CARD_KINDS, startFrom }: SessionOptions,
+  { newPerDay, now = new Date(), kinds = () => CARD_KINDS, startFrom, fillMissingKinds }: SessionOptions,
 ): SessionItem[] {
   const inDeck = new Set(kanjiOrder);
   const all = Object.values(cards).filter((c) => inDeck.has(c.kanji));
@@ -140,7 +145,13 @@ export function buildSession(
     .slice(0, remaining)
     .flatMap((kanji) => kinds(kanji).map((kind) => ({ kanji, kind, isNew: true })));
 
-  return startFrom ? [...fresh, ...due] : [...due, ...fresh];
+  const missing = fillMissingKinds
+    ? kanjiOrder
+        .filter((k) => studied.has(k))
+        .flatMap((kanji) => kinds(kanji).filter((kind) => !cards[cardKey(kanji, kind)]).map((kind) => ({ kanji, kind, isNew: true })))
+    : [];
+
+  return startFrom ? [...fresh, ...due, ...missing] : [...due, ...missing, ...fresh];
 }
 
 /** Primer carácter que se introduciría como nuevo en la próxima sesión (null si ninguno). */

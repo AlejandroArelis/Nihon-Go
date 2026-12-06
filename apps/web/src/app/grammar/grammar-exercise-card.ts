@@ -2,15 +2,18 @@ import { Component, ElementRef, computed, effect, inject, input, output, signal,
 import { FormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
+  checkGrammarTiles,
   checkGrammarTyped,
   dictationRating,
   DICTATION_PASS,
+  fillAnswers,
   hasLatin,
   scoreGrammarDictation,
   type DictationScore,
   type GrammarExercise,
   type GrammarSentence,
   type QuizMode,
+  type Ruby,
 } from '@nihon-go/shared';
 import { DictationMarks, answerFrom, feedbackClass, feedbackTitle, type QuizAnswer } from '../study/dictation-marks';
 import { Furigana } from '../study/furigana';
@@ -21,11 +24,19 @@ import { withoutPunctuation } from './grammar-data';
 
 const PROMPT: Record<GrammarExercise['kind'], string> = {
   fill: 'Completa la oración',
-  order: 'Ordena la oración',
-  translate: '¿Qué significa?',
+  choose: '¿Cuál es la oración correcta?',
   listen: 'Escucha',
+  build: 'Arma la oración en japonés',
+  transform: 'Transforma la oración',
   pronounce: 'Dilo en voz alta',
 };
+
+/** Una opción para elegir: texto plano (traducción, partícula) u oración con furigana. */
+interface Option {
+  key: string;
+  label?: string;
+  segments?: Ruby[];
+}
 
 /**
  * Un ejercicio de gramática. `answered` emite el resultado al continuar (el dictado se puntúa
@@ -43,45 +54,15 @@ const PROMPT: Record<GrammarExercise['kind'], string> = {
 
       @switch (ex.kind) {
         @case ('fill') {
-          <p class="mt-3 text-center text-3xl">
-            <app-furigana [segments]="ex.fill.before" />
-            <span class="mx-1 inline-block min-w-[2em] rounded-lg border-2 border-dashed border-shu-500 bg-orange-50 px-2 font-jp text-shu-600">{{ checked() ? ex.fill.answer : '?' }}</span>
-            <app-furigana [segments]="ex.fill.after" />
+          <p class="mt-3 text-center text-3xl leading-relaxed">
+            <app-furigana [segments]="blank().before" />
+            <span class="mx-1 inline-block min-w-[2em] rounded-lg border-2 border-dashed border-shu-500 bg-orange-50 px-2 font-jp text-shu-600">{{ checked() ? correctKey() : '?' }}</span>
+            <app-furigana [segments]="blank().after" />
           </p>
-          <p class="mt-1 text-center text-stone-600">{{ ex.fill.full.translation }}</p>
-          @if (ex.fill.hint) {
-            <p class="mt-1 text-center text-xs text-stone-500">Pista: {{ ex.fill.hint }}</p>
-          }
+          <p class="mt-1 text-center text-stone-600">{{ ex.sentence.translation }}</p>
         }
-        @case ('order') {
-          <p class="mt-2 text-center text-stone-700">{{ ex.order.full.translation }}</p>
-          <div class="mt-4 flex min-h-[3.5rem] flex-wrap items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-300 p-2">
-            @for (i of picked(); track $index) {
-              <button type="button" class="rounded-lg border border-shu-500 bg-orange-50 px-3 py-1 text-xl" [disabled]="checked()" (click)="unpick($index)">
-                <app-furigana [segments]="ex.order.tokens[i].segments" />
-              </button>
-            } @empty {
-              <span class="text-sm text-stone-400">Toca las fichas en orden</span>
-            }
-          </div>
-          <div class="mt-3 flex flex-wrap justify-center gap-2">
-            @for (i of ex.shuffled; track i) {
-              @if (!picked().includes(i)) {
-                <button type="button" class="rounded-lg border border-stone-300 bg-white px-3 py-1 text-xl hover:border-shu-500" [disabled]="checked()" (click)="pick(i)">
-                  <app-furigana [segments]="ex.order.tokens[i].segments" />
-                </button>
-              }
-            }
-          </div>
-          @if (!checked()) {
-            <button type="button" class="btn-primary mt-4 w-full" [disabled]="picked().length !== ex.order.tokens.length" (click)="checkOrder()">Comprobar</button>
-          }
-        }
-        @case ('translate') {
-          <div class="mt-3 flex items-center justify-center gap-1 text-3xl">
-            <app-furigana [segments]="ex.sentence.segments" />
-            <app-speak [text]="ex.sentence.text" />
-          </div>
+        @case ('choose') {
+          <p class="mt-3 text-center text-2xl font-medium text-stone-800">{{ ex.sentence.translation }}</p>
         }
         @case ('listen') {
           <div class="mt-3 flex justify-center">
@@ -90,15 +71,52 @@ const PROMPT: Record<GrammarExercise['kind'], string> = {
             </button>
           </div>
         }
+        @case ('build') {
+          <p class="mt-2 text-center text-xl text-stone-800">{{ ex.sentence.translation }}</p>
+          <div class="mt-4 flex min-h-[3.5rem] flex-wrap items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-300 p-2">
+            @for (i of picked(); track $index) {
+              <button type="button" class="rounded-lg border border-shu-500 bg-orange-50 px-3 py-1 text-xl" [disabled]="checked()" (click)="unpick($index)">
+                <app-furigana [segments]="ex.pool[i].segments" />
+              </button>
+            } @empty {
+              <span class="text-sm text-stone-400">Toca las fichas en orden (sobra alguna)</span>
+            }
+          </div>
+          <div class="mt-3 flex flex-wrap justify-center gap-2">
+            @for (t of ex.pool; track $index) {
+              @if (!picked().includes($index)) {
+                <button type="button" class="rounded-lg border border-stone-300 bg-white px-3 py-1 text-xl hover:border-shu-500" [disabled]="checked()" (click)="pick($index)">
+                  <app-furigana [segments]="t.segments" />
+                </button>
+              }
+            }
+          </div>
+          @if (!checked()) {
+            <button type="button" class="btn-primary mt-4 w-full" [disabled]="picked().length < 2" (click)="checkBuild()">Comprobar</button>
+          }
+        }
+        @case ('transform') {
+          <div class="mt-3 flex flex-wrap items-center justify-center gap-1 text-2xl">
+            <app-furigana [segments]="ex.sentence.segments" />
+            <app-speak [text]="ex.sentence.text" />
+          </div>
+          <p class="text-center text-stone-600">{{ ex.sentence.translation }}</p>
+          <p class="mx-auto mt-3 w-fit rounded-full bg-orange-100 px-4 py-1 text-center font-bold text-shu-700">{{ ex.transform.label }}</p>
+          @if (ex.typed) {
+            <p class="mt-3 text-center text-2xl leading-relaxed">
+              <app-furigana [segments]="blank().before" />
+              <span class="mx-1 inline-block min-w-[2em] rounded-lg border-2 border-dashed border-shu-500 bg-orange-50 px-2 font-jp text-shu-600">{{ checked() ? correctKey() : '?' }}</span>
+              <app-furigana [segments]="blank().after" />
+            </p>
+          }
+        }
       }
 
       <!-- Respuesta con opciones o tecleada -->
-      @if (ex.kind === 'fill' || ex.kind === 'translate' || ex.kind === 'listen') {
+      @if (ex.kind !== 'build') {
         @if (typed()) {
           <form class="mt-5" (ngSubmit)="checkTyped()">
-            <label class="block text-sm font-medium" for="grammar-input">
-              {{ ex.kind === 'listen' ? 'Escribe lo que oíste (teclado japonés, en kana o kanji)' : 'Escribe la respuesta en kana' }}
-            </label>
+            <label class="block text-sm font-medium" for="grammar-input">{{ inputLabel() }}</label>
             <input
               #answerInput
               id="grammar-input"
@@ -119,18 +137,24 @@ const PROMPT: Record<GrammarExercise['kind'], string> = {
           </form>
         } @else {
           <div class="mt-5 grid gap-2" [class]="ex.kind === 'fill' ? 'grid-cols-2' : 'grid-cols-1'">
-            @for (o of options(); track o) {
+            @for (o of options(); track o.key) {
               <button
                 type="button"
-                class="rounded-xl border-2 px-3 py-3 text-left transition disabled:cursor-default"
-                [class]="optionClass(o)"
-                [class.font-jp]="ex.kind === 'fill'"
+                class="rounded-xl border-2 px-3 py-3 transition disabled:cursor-default"
+                [class]="optionClass(o.key)"
+                [class.font-jp]="!o.label"
                 [class.text-center]="ex.kind === 'fill'"
+                [class.text-left]="ex.kind !== 'fill'"
                 [class.text-2xl]="ex.kind === 'fill'"
+                [class.text-xl]="!!o.segments"
                 [disabled]="checked()"
-                (click)="choose(o)"
+                (click)="choose(o.key)"
               >
-                {{ o }}
+                @if (o.segments) {
+                  <app-furigana [segments]="o.segments" />
+                } @else {
+                  {{ o.label ?? o.key }}
+                }
               </button>
             }
           </div>
@@ -150,7 +174,11 @@ const PROMPT: Record<GrammarExercise['kind'], string> = {
               <app-furigana [segments]="s.segments" />
               <app-speak [text]="s.text" />
             </p>
-            <p class="text-stone-700">{{ s.translation }}</p>
+            @if (ex.kind === 'transform') {
+              <p class="text-stone-700">{{ ex.transform.label }} de: {{ ex.sentence.translation }}</p>
+            } @else {
+              <p class="text-stone-700">{{ s.translation }}</p>
+            }
           }
         </div>
         <button #continueButton type="button" class="btn-primary mt-4 w-full" (click)="answered.emit(r)">Continuar</button>
@@ -176,37 +204,53 @@ export class GrammarExerciseCard {
   protected readonly feedbackClass = feedbackClass;
   protected readonly answerFrom = answerFrom;
   protected readonly chosen = signal<string | null>(null);
+  /** Fichas elegidas (índices de `pool`). */
   protected readonly picked = signal<number[]>([]);
   protected readonly needsKana = signal(false);
 
   private readonly answerInput = viewChild<ElementRef<HTMLInputElement>>('answerInput');
   private readonly continueButton = viewChild<ElementRef<HTMLButtonElement>>('continueButton');
 
-  /** La oración completa del ejercicio (para la retroalimentación y el audio). */
-  protected readonly sentence = computed<GrammarSentence | null>(() => {
+  /** La oración que se muestra y se oye al responder (en «transformar», la transformada). */
+  protected readonly sentence = computed<GrammarSentence>(() => {
     const ex = this.exercise();
-    if (ex.kind === 'fill') return ex.fill.full;
-    if (ex.kind === 'order') return ex.order.full;
-    return ex.sentence;
+    return ex.kind === 'transform' ? ex.transform.result : ex.sentence;
+  });
+
+  /** Oración con hueco: en «completar» el slot preguntado; en «transformar» la pieza nueva. */
+  protected readonly blank = computed(() => {
+    const ex = this.exercise();
+    const [segments, slot] = ex.kind === 'fill' ? [ex.sentence.segments, ex.slot] : ex.kind === 'transform' ? [ex.transform.result.segments, ex.transform.slot] : [[], 0];
+    return { before: segments.slice(0, slot), after: segments.slice(slot + 1) };
   });
 
   protected readonly typed = computed(() => {
     const ex = this.exercise();
-    return (ex.kind === 'fill' || ex.kind === 'listen') && ex.typed;
+    return (ex.kind === 'fill' || ex.kind === 'listen' || ex.kind === 'transform') && ex.typed;
   });
 
-  protected readonly options = computed(() => {
+  protected readonly inputLabel = computed(() => {
+    const kind = this.exercise().kind;
+    if (kind === 'listen') return 'Escribe lo que oíste (teclado japonés, en kana o kanji)';
+    if (kind === 'transform') return 'Escribe la parte que cambia, en kana';
+    return 'Escribe la respuesta en kana';
+  });
+
+  protected readonly options = computed<Option[]>(() => {
     const ex = this.exercise();
-    if (ex.kind === 'fill') return ex.fill.options;
-    if (ex.kind === 'translate' || ex.kind === 'listen') return ex.options;
+    if (ex.kind === 'fill') return ex.options.map((key) => ({ key }));
+    if (ex.kind === 'listen') return ex.options.map((key) => ({ key, label: key }));
+    if (ex.kind === 'choose' || ex.kind === 'transform') return ex.options.map((s) => ({ key: s.text, segments: s.segments }));
     return [];
   });
 
-  private readonly answer = computed(() => {
+  /** La opción correcta (o la pieza que va en el hueco). */
+  protected readonly correctKey = computed(() => {
     const ex = this.exercise();
-    if (ex.kind === 'fill') return ex.fill.answer;
-    if (ex.kind === 'translate') return ex.sentence.translation;
-    if (ex.kind === 'listen') return ex.typed ? ex.sentence.kana : ex.sentence.translation;
+    if (ex.kind === 'fill') return ex.sentence.segments[ex.slot].text;
+    if (ex.kind === 'listen') return ex.sentence.translation;
+    if (ex.kind === 'choose') return ex.sentence.text;
+    if (ex.kind === 'transform') return ex.typed ? ex.transform.result.segments[ex.transform.slot].text : ex.transform.result.text;
     return '';
   });
 
@@ -217,10 +261,7 @@ export class GrammarExerciseCard {
     return { text: s.text, segments: s.segments, reading: withoutPunctuation(s.kana), audio: s.text, meaning: s.translation };
   });
 
-  protected readonly playing = computed(() => {
-    const s = this.sentence();
-    return !!s && this.player.playing() === s.text;
-  });
+  protected readonly playing = computed(() => this.player.playing() === this.sentence().text);
 
   constructor() {
     effect(() => {
@@ -240,14 +281,13 @@ export class GrammarExerciseCard {
   }
 
   protected play() {
-    const s = this.sentence();
-    if (s) this.player.play(s.text);
+    this.player.play(this.sentence().text);
   }
 
-  protected choose(o: string) {
+  protected choose(key: string) {
     if (this.checked()) return;
-    this.chosen.set(o);
-    this.finish(answerFrom(o === this.answer()));
+    this.chosen.set(key);
+    this.finish(answerFrom(key === this.correctKey()));
   }
 
   protected checkTyped() {
@@ -264,7 +304,8 @@ export class GrammarExerciseCard {
       this.finish({ correct: d.score >= DICTATION_PASS, rating: dictationRating(d.score), score: d.score });
       return;
     }
-    this.finish(answerFrom(checkGrammarTyped(this.answer(), this.text)));
+    const answers = ex.kind === 'fill' ? fillAnswers(ex) : ex.kind === 'transform' ? ex.transform.answers : [];
+    this.finish(answerFrom(checkGrammarTyped(answers, this.text)));
   }
 
   protected pick(i: number) {
@@ -275,28 +316,24 @@ export class GrammarExerciseCard {
     this.picked.update((p) => p.filter((_, j) => j !== position));
   }
 
-  protected checkOrder() {
+  protected checkBuild() {
     const ex = this.exercise();
-    if (ex.kind !== 'order') return;
-    // Correcto si el texto armado coincide (por si hay fichas repetidas).
-    const built = this.picked().map((i) => ex.order.tokens[i].text).join('');
-    const expected = ex.order.tokens.map((t) => t.text).join('');
-    this.finish(answerFrom(built === expected));
+    if (ex.kind !== 'build') return;
+    this.finish(answerFrom(checkGrammarTiles(ex.tiles, this.picked().map((i) => ex.pool[i].text))));
   }
 
-  protected optionClass(o: string): string {
+  protected optionClass(key: string): string {
     if (!this.checked()) return 'border-stone-200 bg-white hover:border-shu-500';
-    if (o === this.answer()) return 'border-emerald-500 bg-emerald-50 text-emerald-800';
-    if (o === this.chosen()) return 'border-red-400 bg-red-50 text-red-700';
+    if (key === this.correctKey()) return 'border-emerald-500 bg-emerald-50 text-emerald-800';
+    if (key === this.chosen()) return 'border-red-400 bg-red-50 text-red-700';
     return 'border-stone-200 bg-white text-stone-400';
   }
 
   private finish(answer: QuizAnswer) {
     this.result.set(answer);
     this.checked.set(true);
-    const s = this.sentence();
     // Al responder, se oye la oración completa (refuerza la escucha).
-    if (s && this.exercise().kind !== 'listen') this.player.play(s.text);
+    if (this.exercise().kind !== 'listen') this.play();
     setTimeout(() => this.continueButton()?.nativeElement.focus());
   }
 }

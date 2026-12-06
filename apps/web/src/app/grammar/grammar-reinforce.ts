@@ -1,13 +1,23 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { buildGrammarExercise, cardKey, grammarKey, pick, reviewCard, type GrammarExercise, type GrammarExerciseKind } from '@nihon-go/shared';
+import {
+  buildGrammarExercise,
+  cardKey,
+  grammarCardFor,
+  grammarKey,
+  pick,
+  reviewCard,
+  type CardKind,
+  type GrammarExercise,
+  type GrammarExerciseKind,
+} from '@nihon-go/shared';
 import { ProgressStore } from '../review/progress-store';
 import { faDumbbell, faTrophy } from '../study/icons';
 import { canRecord } from '../study/pronunciation';
 import { ModePicker, StudyMode } from '../study/study-mode';
 import { GrammarExerciseCard } from './grammar-exercise-card';
-import { GRAMMAR_N5, isGrammarStudied } from './grammar-data';
+import { ALL_GRAMMAR_EXERCISES, GRAMMAR_N5, isGrammarStudied } from './grammar-data';
 
 interface Item {
   id: string;
@@ -121,7 +131,7 @@ export class GrammarReinforcePage {
       this.answered.update((n) => n + 1);
       if (correct) this.firstTry.update((n) => n + 1);
     }
-    if (!correct) this.sendToReview(item.id);
+    if (!correct) this.sendToReview(item.id, grammarCardFor(this.exercise()?.kind ?? 'fill'));
     const rest = this.queue().slice(1);
     this.queue.set(correct ? rest : [...rest, { ...item, retry: true }]);
     this.prepare();
@@ -134,14 +144,15 @@ export class GrammarReinforcePage {
     this.prepare();
   }
 
-  private sendToReview(id: string) {
-    const key = cardKey(grammarKey(id), 'grammar');
+  /** El fallo devuelve al repaso de hoy la tarjeta del tipo de ejercicio (comprensión o producción). */
+  private sendToReview(id: string, kind: CardKind) {
+    const key = cardKey(grammarKey(id), kind);
     if (this.sentToReview.has(key)) return;
     this.sentToReview.add(key);
     const card = this.store.cards()[key];
     if (!card) return;
     const now = new Date();
-    this.store.save(reviewCard(card, 1, now), { kanji: grammarKey(id), kind: 'grammar', rating: 1, reviewedAt: now.toISOString() });
+    this.store.save(reviewCard(card, 1, now), { kanji: grammarKey(id), kind, rating: 1, reviewedAt: now.toISOString() });
     const title = GRAMMAR_N5.find((g) => g.id === id)?.title ?? id;
     if (!this.failed().includes(title)) this.failed.update((f) => [...f, title]);
   }
@@ -150,7 +161,7 @@ export class GrammarReinforcePage {
     this.attempt.update((n) => n + 1);
     const item = this.current();
     const g = item && GRAMMAR_N5.find((p) => p.id === item.id);
-    const kinds: GrammarExerciseKind[] = ['fill', 'order', 'translate', 'listen'];
+    const kinds: GrammarExerciseKind[] = [...ALL_GRAMMAR_EXERCISES];
     if (canRecord()) kinds.push('pronounce');
     this.exercise.set(g ? buildGrammarExercise(g, GRAMMAR_N5, this.study.mode(), kinds) : null);
   }
