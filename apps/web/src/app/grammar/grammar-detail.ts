@@ -6,7 +6,7 @@ import { faArrowLeft, faPlay } from '../study/icons';
 import { canRecord } from '../study/pronunciation';
 import { StudyMode } from '../study/study-mode';
 import { GrammarExerciseCard } from './grammar-exercise-card';
-import { GRAMMAR_BY_ID, GRAMMAR_N5, isGrammarStudied } from './grammar-data';
+import { ALL_GRAMMAR_EXERCISES, GRAMMAR_BY_ID, GRAMMAR_N5, isGrammarStudied } from './grammar-data';
 import { GrammarLesson } from './grammar-lesson';
 import { ProgressStore } from '../review/progress-store';
 
@@ -35,7 +35,7 @@ import { ProgressStore } from '../review/progress-store';
             <app-grammar-exercise-card [exercise]="ex" [mode]="study.mode()" (answered)="next()" />
           }
         } @else {
-          <p class="text-sm text-stone-600">Ejercicios de este punto: completar, ordenar, traducir, escuchar y pronunciar. No cambian tu repaso.</p>
+          <p class="text-sm text-stone-600">Ejercicios de este punto: completar, elegir la oración, escuchar, armar en japonés, transformar y pronunciar. No cambian tu repaso.</p>
           <button type="button" class="btn-primary mt-3 w-full" (click)="next()">Practicar</button>
         }
       </section>
@@ -57,7 +57,7 @@ export class GrammarDetailPage {
   protected next() {
     const g = this.point();
     if (!g) return;
-    const kinds: GrammarExerciseKind[] = ['fill', 'order', 'translate', 'listen'];
+    const kinds: GrammarExerciseKind[] = [...ALL_GRAMMAR_EXERCISES];
     if (canRecord()) kinds.push('pronounce');
     this.attempt.update((n) => n + 1);
     this.exercise.set(buildGrammarExercise(g, GRAMMAR_N5, this.study.mode(), kinds));

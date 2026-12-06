@@ -345,26 +345,38 @@ tiene 10: は〜です, じゃありません, か, の, これ/それ/あれ, �
   explicación, notas y ejemplos con furigana, botón 🔊 y botón **Pronunciar**. Abajo,
   **Practicar** da ejercicios sueltos de ese punto que no cambian tu repaso. Si aún no lo
   estudias, **Estudiar desde aquí** empieza el repaso con ese punto.
-- **Repaso de hoy:** entran hasta **2 puntos nuevos** por día. Un punto nuevo se presenta
-  primero con su explicación (**Entendido, practícalo**) y luego se pregunta. Cada repaso es
-  **un ejercicio al azar** de ese punto: acertar cuenta como **Bien** y fallar como **Otra vez**.
+- **Repaso de hoy:** entran hasta **2 puntos nuevos** por día. Cada punto tiene **dos
+  tarjetas**: **Comprensión** y **Producción** (como significado y lectura en los kanji). Un
+  punto nuevo se presenta primero con su explicación (**Entendido, practícalo**) y luego se
+  pregunta con las dos tarjetas; si aciertas, cada una vuelve unos minutos después en la misma
+  sesión, así que el primer día se practica unas 4 veces. Cada repaso es **un ejercicio al azar**
+  de esa tarjeta: acertar cuenta como **Bien** y fallar como **Otra vez**. A los puntos que ya
+  estudiabas antes les llega su tarjeta de Producción como nueva (sin repetir la lección).
+- **Los ejercicios se arman solos a partir de los ejemplos:** cualquier partícula, terminación
+  o demostrativo de cualquier ejemplo puede preguntarse, así que no siempre es la del punto que
+  repasas (en el repaso de で también te pueden preguntar la を o la に de la misma oración).
 - **Tipos de ejercicio:**
 
-| Ejercicio | Fácil | Difícil |
-| --- | --- | --- |
-| **Completar** | Eliges la partícula o palabra que falta entre opciones | La **escribes** en kana con teclado japonés |
-| **Ordenar** | Tocas las fichas en el orden correcto | Igual |
-| **Traducir** | Ves la oración (con 🔊) y eliges su traducción | Igual |
-| **Escuchar** | Oyes la oración y eliges su traducción | **Dictado**: la escribes con teclado japonés (en kana o kanji) |
-| **Pronunciar** | Dices la oración en voz alta (solo en Refuerzo y en la ficha; se puede saltar) | Igual |
+| Tarjeta | Ejercicio | Fácil | Difícil |
+| --- | --- | --- | --- |
+| Comprensión | **Completar** | Eliges la pieza que falta entre otras parecidas (に/で/を, ます/ました…) | La **escribes** en kana con teclado japonés |
+| Comprensión | **Elegir la oración** | Ves la traducción y eliges la oración japonesa correcta entre otras casi iguales (otra partícula, negativo, pasado, pregunta) | Igual |
+| Comprensión | **Escuchar** | Oyes la oración y eliges su traducción | **Dictado**: la escribes con teclado japonés (en kana o kanji) |
+| Producción | **Armar en japonés** | Ves la frase en español y tocas las fichas en orden; sobra 1 ficha (una partícula o conjugación incorrecta) | Sobran 2 fichas |
+| Producción | **Transformar** | Ves una oración y la instrucción («En negativo», «En pasado», «En pasado negativo», «Con quiero (〜たい)», «Como pregunta») y eliges la oración transformada | **Escribes** la parte que cambia |
+| — | **Pronunciar** | Dices la oración en voz alta (solo en Refuerzo y en la ficha; se puede saltar) | Igual |
+
+  Al armar, también vale cambiar de lugar los bloques que terminan en partícula, como en
+  japonés real: バスで学校に行きます y 学校にバスで行きます son correctas (el verbo, al final).
 
 - **Dictados con puntaje:** en los dictados (de gramática y de palabras de kana) se cuentan las
   letras bien escritas y se marcan en rojo las que fallaste. **100%** cuenta como **Bien**, de
   **80% a 99%** es **¡Casi!** (cuenta como **Difícil**: aprobado, pero vuelve antes) y menos de
   **80%** es **Otra vez**. Lo escrito en kanji se compara con su lectura: 学生 vale lo mismo que
   がくせい.
-- **Refuerzo de gramática:** 10, 20 o 30 ejercicios al azar de los puntos que ya estudiaste.
-  Un fallo devuelve el punto al repaso de hoy y el ejercicio se repite al final.
+- **Refuerzo de gramática:** 10, 20 o 30 ejercicios al azar (de todos los tipos) de los puntos
+  que ya estudiaste, mezclados. Un fallo devuelve al repaso de hoy la tarjeta de ese ejercicio
+  (Comprensión o Producción) y el ejercicio se repite al final.
 
 ### 5. Dónde se guarda tu progreso
 
@@ -480,15 +492,23 @@ Si un texto no tiene MP3, la app usa la voz del navegador como respaldo.
 
 ### Editar la gramática: `npm run data:grammar`
 
-Los puntos de gramática están en `data/grammar/n5-es.json`. En los textos, los kanji llevan su
-lectura con la notación `[漢字:かんじ]` (se muestra como furigana). Cada punto tiene `id`,
-`title`, `meaning`, `pattern`, `explanation`, `notes`, `examples` (`["oración", "traducción"]`)
-y `exercises`:
+Los puntos de gramática están en `data/grammar/n5-es.json`. Cada punto tiene `id`, `title`,
+`meaning`, `pattern`, `explanation`, `notes` y `examples` (`["oración", "traducción"]`). No hay
+ejercicios escritos a mano: **se generan de los ejemplos**. En los textos:
 
-- `{"type": "fill", "sentence": "パン＿[食:た]べます。", "answer": "を", "options": [...], "translation": "..."}`:
-  un solo hueco `＿`; la respuesta en kana y dentro de las opciones.
-- `{"type": "order", "tokens": ["[田中:たなか]さん", "は", ...], "translation": "..."}`: las
-  fichas en el orden correcto.
+- `[漢字:かんじ]` pone la lectura sobre el kanji (furigana).
+- `{は}` marca una **pieza de gramática** que los ejercicios pueden preguntar: partículas,
+  です/じゃありません, terminaciones del verbo (`[食:た]べ{ます}`) y これ/この/どれ… Marca todas
+  las de cada ejemplo: de ellas salen los huecos de «completar», las fichas de «armar», las
+  oraciones casi iguales de «elegir» y las transformaciones.
+- `{に|へ}` = la primera va en el ejemplo y las demás también son correctas ahí: no salen como
+  opción incorrecta y se aceptan al teclear (`{じゃありません|ではありません}`, `{が|を}`…).
+- No marques el です de un adjetivo (`[高:たか]いです`) ni el de 〜たいです: su negativo no es
+  じゃありません. Las oraciones con か o con 何も/だれも no se transforman.
+
+Las piezas parecidas de cada pieza marcada están en `GRAMMAR_CONFUSABLES`
+(`packages/shared/src/grammar.ts`); las pruebas de shared fallan si marcas una pieza que no
+esté ahí.
 
 Después de editar:
 
@@ -498,7 +518,7 @@ npm run build -w @nihon-go/shared
 npm run data:audio
 ```
 
-El script valida la notación y los ejercicios y escribe `packages/shared/src/data/grammar.ts`
+El script valida la notación (cada ejemplo con al menos una pieza `{…}` en kana) y escribe `packages/shared/src/data/grammar.ts`
 (se importa desde `@nihon-go/shared/grammar-data`). En la base, cada punto es una fila de la
 tabla `Kanji` con `script = grammar` y `character = g:<id>`; al hacer push a `main`, el seed los
 carga.

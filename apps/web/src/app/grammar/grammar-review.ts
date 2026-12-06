@@ -2,6 +2,7 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
+  GRAMMAR_EXERCISES_BY_CARD,
   buildGrammarExercise,
   buildSession,
   cardKey,
@@ -15,7 +16,7 @@ import { ProgressStore } from '../review/progress-store';
 import { faTrophy } from '../study/icons';
 import { ModePicker, StudyMode } from '../study/study-mode';
 import { GrammarExerciseCard } from './grammar-exercise-card';
-import { GRAMMAR_BY_ID, GRAMMAR_N5, GRAMMAR_ORDER, NEW_GRAMMAR_PER_DAY, grammarKinds } from './grammar-data';
+import { GRAMMAR_BY_ID, GRAMMAR_CARD_LABEL, GRAMMAR_N5, GRAMMAR_ORDER, grammarSession, isGrammarStudied } from './grammar-data';
 import { GrammarLesson } from './grammar-lesson';
 import { answerFrom, type QuizAnswer } from '../study/dictation-marks';
 
@@ -40,7 +41,7 @@ const REQUEUE_MS = 15 * 60 * 1000;
       } @else if (current(); as item) {
         <div class="mb-3 flex items-center justify-between text-sm text-stone-500">
           <span>
-            Gramática
+            Gramática · {{ cardLabel[item.kind] }}
             @if (item.isNew) {
               <span class="ml-1 rounded-full bg-shu-600 px-2 py-0.5 text-xs text-white">nuevo</span>
             }
@@ -86,7 +87,7 @@ export class GrammarReviewPage {
 
   private readonly initial = computed(() => {
     const startFrom = this.desde() && GRAMMAR_ORDER.includes(this.desde()!) ? this.desde() : undefined;
-    return buildSession(GRAMMAR_ORDER, this.store.cards(), { newPerDay: NEW_GRAMMAR_PER_DAY, kinds: grammarKinds, startFrom });
+    return buildSession(GRAMMAR_ORDER, this.store.cards(), grammarSession(startFrom));
   });
   private readonly queue = signal<SessionItem[] | null>(null);
   protected readonly items = computed(() => this.queue() ?? this.initial());
@@ -102,15 +103,19 @@ export class GrammarReviewPage {
   protected readonly exercise = signal<GrammarExercise | null>(null);
   protected readonly attempt = signal(0);
   private readonly seen = new Set<string>();
+  /** Puntos que ya se estudiaban al empezar (su tarjeta nueva de producción no repite la lección). */
+  private studiedAtStart = new Set<string>();
+  protected readonly cardLabel = GRAMMAR_CARD_LABEL;
 
   protected readonly answerFrom = answerFrom;
 
   protected readonly needsIntro = computed(() => {
     const item = this.current();
-    return !!item && item.isNew && !this.introduced().has(item.kanji);
+    return !!item && item.isNew && !this.introduced().has(item.kanji) && !this.studiedAtStart.has(item.kanji);
   });
 
   protected start() {
+    this.studiedAtStart = new Set(GRAMMAR_ORDER.filter((k) => isGrammarStudied(this.store.cards(), grammarIdFromKey(k))));
     this.queue.set(this.initial());
     this.started.set(true);
     this.prepare();
@@ -141,10 +146,14 @@ export class GrammarReviewPage {
     this.prepare();
   }
 
-  /** Un ejercicio al azar del punto (sin pronunciación: en el repaso no se puede saltar). */
+  /**
+   * Un ejercicio al azar del punto según la tarjeta: comprensión (completar, elegir, escuchar) o
+   * producción (armar, transformar). Sin pronunciación: en el repaso no se puede saltar.
+   */
   private prepare() {
     this.attempt.update((n) => n + 1);
     const g = this.point();
-    this.exercise.set(g ? buildGrammarExercise(g, GRAMMAR_N5, this.study.mode(), ['fill', 'order', 'translate', 'listen']) : null);
+    const kinds = GRAMMAR_EXERCISES_BY_CARD[this.current()?.kind ?? 'grammar'];
+    this.exercise.set(g ? buildGrammarExercise(g, GRAMMAR_N5, this.study.mode(), kinds) : null);
   }
 }

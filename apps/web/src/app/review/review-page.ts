@@ -22,7 +22,7 @@ import { StrokeCard, type StrokeResult } from '../study/stroke-card';
 import { ModePicker, StudyMode } from '../study/study-mode';
 import { NEW_KANJI_PER_DAY, ProgressStore } from './progress-store';
 
-const KIND_LABEL = { meaning: 'Significado', reading: 'Lectura', stroke: 'Trazo', sound: 'Sonido', grammar: 'Gramática' } as const;
+const KIND_LABEL = { meaning: 'Significado', reading: 'Lectura', stroke: 'Trazo', sound: 'Sonido', grammar: 'Gramática', 'grammar-use': 'Gramática' } as const;
 
 /** Si una tarjeta vuelve a vencer en menos de esto, se repite al final de la sesión. */
 const REQUEUE_MS = 15 * 60 * 1000;

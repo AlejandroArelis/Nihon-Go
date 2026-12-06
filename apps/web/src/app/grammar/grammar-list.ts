@@ -5,7 +5,7 @@ import { buildSession } from '@nihon-go/shared';
 import { ProgressStore } from '../review/progress-store';
 import { faArrowLeft, faCircleCheck } from '../study/icons';
 import { ProgressBars } from '../study/progress-bars';
-import { GRAMMAR_N5, GRAMMAR_ORDER, NEW_GRAMMAR_PER_DAY, grammarKinds, grammarProgress, isGrammarStudied } from './grammar-data';
+import { GRAMMAR_N5, GRAMMAR_ORDER, grammarProgress, grammarSession, isGrammarStudied } from './grammar-data';
 
 /** /n5/gramatica: puntos de gramática N5, avance y repaso de hoy. */
 @Component({
@@ -70,7 +70,7 @@ export class GrammarListPage {
   protected readonly studied = (id: string) => isGrammarStudied(this.store.cards(), id);
   protected readonly progress = computed(() => grammarProgress(this.store.cards()));
   protected readonly today = computed(() => {
-    const session = buildSession(GRAMMAR_ORDER, this.store.cards(), { newPerDay: NEW_GRAMMAR_PER_DAY, kinds: grammarKinds });
+    const session = buildSession(GRAMMAR_ORDER, this.store.cards(), grammarSession());
     return { due: session.filter((i) => !i.isNew).length, fresh: session.filter((i) => i.isNew).length };
   });
 }
