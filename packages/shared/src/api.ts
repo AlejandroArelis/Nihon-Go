@@ -68,3 +68,32 @@ export interface ClientErrorReport {
   /** Ruta de la página, p. ej. '/entrar'. */
   page?: string;
 }
+
+/** Pedir un enlace para restablecer la contraseña. */
+export interface ForgotPasswordRequest {
+  email: string;
+  captcha?: string;
+}
+
+/** Contraseña nueva con el token del enlace del correo. */
+export interface ResetPasswordRequest {
+  token: string;
+  password: string;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
+/** Borrar la cuenta pide la contraseña. */
+export interface DeleteAccountRequest {
+  password: string;
+}
+
+/** Qué progreso borrar. */
+export type ProgressScope = 'kana' | 'kanji' | 'grammar' | 'all';
+export const PROGRESS_SCOPES: readonly ProgressScope[] = ['kana', 'kanji', 'grammar', 'all'];
+
+/** Minutos que sirve un enlace para restablecer la contraseña. */
+export const PASSWORD_RESET_MINUTES = 30;

@@ -11,6 +11,7 @@ Enterprise – MPN*. Se eligieron niveles gratuitos para que el costo sea US$0.
 | Secretos | `kv-nihongo-zyfi6` | West US 3 | Key Vault Standard (RBAC) | centavos al mes |
 | Despliegue | `id-nihongo-github` | West US 3 | Managed identity (OIDC para GitHub Actions) | $0 |
 | Pronunciación | `speech-nihongo-zyfi6` | West US 3 | Azure AI Speech **F0** (5 h de audio al mes) | $0 |
+| Correo | `acs-nihongo-dev` + `ecs-nihongo-dev` (dominio administrado por Azure) | Global (datos en Estados Unidos) | Communication Services, pago por uso | ~US$0.00025 por correo |
 
 **¿Por qué West US 3?** Mexico Central y South Central US no aceptan servidores nuevos de
 Azure SQL para esta suscripción. Se usó la región más cercana disponible y se puso la API en la
@@ -47,6 +48,8 @@ región solo guarda metadatos, el contenido se sirve desde la red global.
 | `SCM_DO_BUILD_DURING_DEPLOYMENT` | `false` (el paquete ya trae `node_modules`) |
 | `SPEECH_KEY` / `SPEECH_REGION` | Clave y región de Azure AI Speech (evaluar la pronunciación) |
 | `TURNSTILE_SECRET` | Clave secreta del widget de Cloudflare Turnstile (CAPTCHA); vacía = sin CAPTCHA |
+| `ACS_CONNECTION_STRING` | `@Microsoft.KeyVault(VaultName=kv-nihongo-zyfi6;SecretName=acs-connection-string)`: cadena de conexión de `acs-nihongo-dev` |
+| `MAIL_FROM` | `DoNotReply@6a5371c5-1c7b-4f2a-ab7e-3ece45ef856a.azurecomm.net` (remitente «Nihon Go») |
 
 Comando de inicio: `node dist/main.js`.
 
@@ -108,7 +111,11 @@ escribir datos, pero no crear, cambiar ni borrar tablas. No hay contraseña de p
 | `PATCH /api/auth/preferences` | 20 por minuto |
 | `POST /api/auth/logout-all` | 5 por hora |
 | `POST /api/progress/reviews` | 40 por minuto |
-| `POST /api/progress/import` y `DELETE /api/progress` | 3 por hora |
+| `POST /api/auth/forgot-password` | 3 por hora (y un correo cada 2 minutos por cuenta) |
+| `POST /api/auth/reset-password` y `POST /api/auth/change-password` | 10 por hora |
+| `DELETE /api/auth/account` | 5 por hora |
+| `POST /api/progress/import` | 3 por hora |
+| `DELETE /api/progress` | 5 por hora |
 | `POST /api/client-errors` | 10 por minuto |
 | Todas las demás | 50 por minuto |
 
@@ -169,6 +176,36 @@ error queda en los logs de la API (ver *Errores del navegador* arriba).
 | `3x00000000000000000000FF` | Pide marcar la casilla |
 
 Con cualquiera de ellas, la secret de prueba `1x0000000000000000000000000000000AA` acepta el token.
+
+### Correo: recuperar la contraseña
+
+`POST /api/auth/forgot-password` manda un enlace `https://<web>/restablecer#<token>` con Azure
+Communication Services (`apps/api/src/mail/mail.service.ts`):
+
+- **Recursos:** `ecs-nihongo-dev` (Email Communication Service) con el dominio
+  `AzureManagedDomain` (gratis, sin dominio propio; remitente
+  `DoNotReply@6a5371c5-…azurecomm.net`, nombre «Nihon Go», sin seguimiento de aperturas), enlazado
+  a `acs-nihongo-dev` (Communication Service). Datos en Estados Unidos.
+- **Costo:** unos US$0.00025 por correo, así que centavos al mes. El dominio administrado tiene un
+  límite bajo de envíos por hora, de sobra para esto. Algunos correos pueden caer en spam; con un
+  dominio propio verificado se arregla.
+- **Seguridad:** el token (32 bytes al azar) solo existe en el correo; la base guarda su SHA-256
+  (`PasswordReset`). Sirve una vez y vence en 30 minutos. Va después de `#` para que no quede en
+  logs ni en el Referer, y la web lo quita de la barra de direcciones. La API responde igual exista
+  o no la cuenta (no sirve para averiguar quién está registrado), pide CAPTCHA, y manda como
+  máximo un correo cada 2 minutos por cuenta. Al restablecer o cambiar la contraseña se cierran
+  las demás sesiones (`tokenVersion`).
+- **Sin configurar** (`ACS_CONNECTION_STRING` o `MAIL_FROM` vacíos): en desarrollo el correo, con
+  el enlace, se escribe en la consola de la API; en producción solo queda un aviso en los logs.
+- **Configurar o rotar la clave** (la cadena no se muestra en pantalla):
+  ```powershell
+  $cs = az rest --method post --url "https://management.azure.com/subscriptions/<sub>/resourceGroups/rg-nihongo-dev/providers/Microsoft.Communication/communicationServices/acs-nihongo-dev/listKeys?api-version=2023-04-01" --query primaryConnectionString -o tsv
+  az keyvault secret set --vault-name kv-nihongo-zyfi6 -n acs-connection-string --value $cs -o none; Remove-Variable cs
+  @{ ACS_CONNECTION_STRING = '@Microsoft.KeyVault(VaultName=kv-nihongo-zyfi6;SecretName=acs-connection-string)'; MAIL_FROM = 'DoNotReply@6a5371c5-1c7b-4f2a-ab7e-3ece45ef856a.azurecomm.net' } | ConvertTo-Json | Out-File -Encoding ascii mail-settings.json
+  az webapp config appsettings set -g rg-nihongo-dev -n app-nihongo-api-zyfi6 --settings "@mail-settings.json" -o none; Remove-Item mail-settings.json
+  ```
+  Los settings van en un archivo porque `az` en Windows pasa por `cmd`, que rompe los valores con
+  `(`, `)` o `;` («No se esperaba … en este momento»).
 
 ### Secreto JWT en Key Vault
 

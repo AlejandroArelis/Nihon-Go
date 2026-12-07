@@ -14,6 +14,10 @@ export const routes: Routes = [
     data: { mode: 'register' },
     loadComponent: () => import('./auth/auth-page').then((m) => m.AuthPage),
   },
+  // Sin guard: se llega también con sesión (desde «Cambiar contraseña»), y el enlace del correo
+  // puede abrirse con o sin sesión, en cualquier navegador.
+  { path: 'recuperar', loadComponent: () => import('./auth/forgot-page').then((m) => m.ForgotPage) },
+  { path: 'restablecer', loadComponent: () => import('./auth/reset-page').then((m) => m.ResetPage) },
   {
     path: '',
     canActivateChild: [authGuard],
@@ -40,6 +44,9 @@ export const routes: Routes = [
       { path: 'kana/:script/refuerzo', loadComponent: () => import('./kana/kana-reinforce-page').then((m) => m.KanaReinforcePage) },
       { path: 'kana/:script/:character', loadComponent: () => import('./kana/kana-detail').then((m) => m.KanaDetailPage) },
       { path: 'cuenta', loadComponent: () => import('./auth/account-page').then((m) => m.AccountPage) },
+      { path: 'cuenta/contrasena', loadComponent: () => import('./auth/change-password-page').then((m) => m.ChangePasswordPage) },
+      { path: 'cuenta/borrar-progreso', loadComponent: () => import('./auth/delete-progress-page').then((m) => m.DeleteProgressPage) },
+      { path: 'cuenta/borrar-cuenta', loadComponent: () => import('./auth/delete-account-page').then((m) => m.DeleteAccountPage) },
     ],
   },
   { path: '**', redirectTo: '' },

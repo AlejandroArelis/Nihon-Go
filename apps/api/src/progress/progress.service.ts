@@ -1,5 +1,12 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { cardKey, type CardKind, type ProgressCard, type ReviewLogEntry } from '@nihon-go/shared';
+import { cardKey, type CardKind, type ProgressCard, type ProgressScope, type ReviewLogEntry } from '@nihon-go/shared';
+
+/** Valores de Kanji.script de cada sección. */
+const SCRIPTS: Record<Exclude<ProgressScope, 'all'>, string[]> = {
+  kana: ['hiragana', 'katakana'],
+  kanji: ['kanji'],
+  grammar: ['grammar'],
+};
 import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
@@ -49,8 +56,10 @@ export class ProgressService {
     if (data.length) await this.prisma.reviewLog.createMany({ data });
   }
 
-  async reset(userId: number): Promise<void> {
-    await this.prisma.card.deleteMany({ where: { userId } });
+  /** Borra el progreso de una sección o todo (los repasos se borran en cascada). */
+  async reset(userId: number, scope: ProgressScope = 'all'): Promise<void> {
+    const where = scope === 'all' ? { userId } : { userId, kanji: { script: { in: SCRIPTS[scope] } } };
+    await this.prisma.card.deleteMany({ where });
   }
 
   /**

@@ -1,6 +1,6 @@
-import { Body, Controller, Delete, Get, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { ALL_CARD_KINDS, N5_KANJI, type ProgressResponse } from '@nihon-go/shared';
+import { ALL_CARD_KINDS, N5_KANJI, PROGRESS_SCOPES, type ProgressResponse, type ProgressScope } from '@nihon-go/shared';
 import { KANA } from '@nihon-go/shared/kana-data';
 import { GRAMMAR_N5 } from '@nihon-go/shared/grammar-data';
 import { AuthGuard, type AuthedRequest } from '../auth/auth.guard.js';
@@ -45,11 +45,13 @@ export class ProgressController {
     return this.progress.import(req.userId, cards, logs);
   }
 
-  /** Borrar todo el progreso: pocas veces por hora. */
+  /** Borrar el progreso (?scope=kana|kanji|grammar|all; por defecto todo): pocas veces por hora. */
   @Delete()
   @HttpCode(204)
-  @Throttle({ default: { limit: 3, ttl: 60 * 60_000 } })
-  reset(@Req() req: AuthedRequest): Promise<void> {
-    return this.progress.reset(req.userId);
+  @Throttle({ default: { limit: 5, ttl: 60 * 60_000 } })
+  reset(@Req() req: AuthedRequest, @Query('scope') scope?: string): Promise<void> {
+    const s = (scope ?? 'all') as ProgressScope;
+    if (!PROGRESS_SCOPES.includes(s)) throw new BadRequestException('scope inválido');
+    return this.progress.reset(req.userId, s);
   }
 }

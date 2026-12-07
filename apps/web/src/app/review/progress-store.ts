@@ -5,6 +5,7 @@ import {
   type ImportProgressRequest,
   type ProgressCard,
   type ProgressResponse,
+  type ProgressScope,
   type SaveReviewRequest,
 } from '@nihon-go/shared';
 import { firstValueFrom } from 'rxjs';
@@ -16,7 +17,20 @@ export abstract class ProgressStore {
   /** Resuelve cuando el progreso del usuario actual está cargado. */
   abstract ready(): Promise<void>;
   abstract save(card: ProgressCard, log: SaveReviewRequest['log']): void;
-  abstract reset(): Promise<void>;
+  /** Borra el progreso de una sección (o todo) en la cuenta y en este navegador. */
+  abstract reset(scope?: ProgressScope): Promise<void>;
+}
+
+/** Sección de una tarjeta según su carácter: gramática "g:<id>", kana (あ, きゃ, ア…) o kanji. */
+export function cardScope(character: string): Exclude<ProgressScope, 'all'> {
+  if (character.startsWith('g:')) return 'grammar';
+  return /^[\u3040-\u30ff]+$/.test(character) ? 'kana' : 'kanji';
+}
+
+/** Borra lo guardado en el navegador para un usuario (cola pendiente y progreso antiguo). */
+export function forgetLocalProgress(userId: number): void {
+  write(pendingKey(userId), null);
+  write(LEGACY_KEY, null);
 }
 
 /** Kanji nuevos que se introducen por día. */
@@ -104,9 +118,15 @@ export class ApiProgressStore extends ProgressStore {
     void this.flush();
   }
 
-  async reset(): Promise<void> {
-    await firstValueFrom(this.http.delete('/api/progress'));
-    this.state.set({});
+  async reset(scope: ProgressScope = 'all'): Promise<void> {
+    const user = this.auth.user();
+    await firstValueFrom(this.http.delete('/api/progress', { params: { scope } }));
+    const keep = (character: string) => scope !== 'all' && cardScope(character) !== scope;
+    // También la cola local y el progreso antiguo: si no, se volverían a subir y lo borrado «revive».
+    this.pending = this.pending.filter(({ card }) => keep(card.kanji));
+    if (user) write(pendingKey(user.id), this.pending.length ? this.pending : null);
+    write(LEGACY_KEY, null);
+    this.state.update((cards) => Object.fromEntries(Object.entries(cards).filter(([, c]) => keep(c.kanji))));
   }
 
   private async load(userId: number): Promise<void> {

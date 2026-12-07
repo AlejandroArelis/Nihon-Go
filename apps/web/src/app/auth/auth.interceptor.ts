@@ -11,7 +11,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);
   const token = auth.token();
-  const isAuthCall = req.url.startsWith('/api/auth/login') || req.url.startsWith('/api/auth/register');
+  // Rutas sin sesión: no llevan token y un 401 no cierra la sesión.
+  const isAuthCall = ['/api/auth/login', '/api/auth/register', '/api/auth/forgot-password', '/api/auth/reset-password'].some((p) =>
+    req.url.startsWith(p),
+  );
 
   const request = req.clone({
     url: environment.apiUrl + req.url,
