@@ -1,4 +1,5 @@
 import { BadRequestException, Body, Controller, Get, HttpCode, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import type { Request } from 'express';
 import {
   MIN_PASSWORD_LENGTH,
   type AuthResponse,
@@ -10,6 +11,8 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import { AuthGuard, type AuthedRequest } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
+import { TurnstileService } from './turnstile.js';
+import { clientIp } from '../rate-limit/client-ip.js';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -35,22 +38,29 @@ function password(value: unknown): string {
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly captcha: TurnstileService,
+  ) {}
 
-  /** 5 cuentas nuevas por hora por IP. */
+  /** 5 cuentas nuevas por hora por IP, con CAPTCHA (si está configurado). */
   @Post('register')
   @Throttle({ default: { limit: 5, ttl: 60 * 60_000 } })
-  register(@Body() body: Partial<RegisterRequest>): Promise<AuthResponse> {
-    return this.auth.register(email(body?.email), text(body?.name, 'el nombre', 100), password(body?.password));
+  async register(@Body() body: Partial<RegisterRequest>, @Req() req: Request): Promise<AuthResponse> {
+    const data = { email: email(body?.email), name: text(body?.name, 'el nombre', 100), password: password(body?.password) };
+    await this.captcha.verify(body?.captcha, clientIp(req));
+    return this.auth.register(data.email, data.name, data.password);
   }
 
-  /** 5 intentos de inicio de sesión por minuto por IP. */
+  /** 5 intentos de inicio de sesión por minuto por IP, con CAPTCHA (si está configurado). */
   @Post('login')
   @HttpCode(200)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  login(@Body() body: Partial<LoginRequest>): Promise<AuthResponse> {
+  async login(@Body() body: Partial<LoginRequest>, @Req() req: Request): Promise<AuthResponse> {
     if (typeof body?.password !== 'string') throw new BadRequestException('Falta la contraseña');
-    return this.auth.login(email(body.email), body.password);
+    const address = email(body.email);
+    await this.captcha.verify(body?.captcha, clientIp(req));
+    return this.auth.login(address, body.password);
   }
 
   @Get('me')
@@ -61,6 +71,7 @@ export class AuthController {
 
   /** Cambia preferencias de la cuenta. */
   @Patch('preferences')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @UseGuards(AuthGuard)
   preferences(@Req() req: AuthedRequest, @Body() body: Partial<UserPreferences>): Promise<AuthUser> {
     if (body?.hideKanaWarning !== undefined && typeof body.hideKanaWarning !== 'boolean') {
@@ -71,14 +82,16 @@ export class AuthController {
 
   /** Renueva el token (la web lo llama al abrir la app). */
   @Post('refresh')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @HttpCode(200)
   @UseGuards(AuthGuard)
   refresh(@Req() req: AuthedRequest): Promise<AuthResponse> {
     return this.auth.refresh(req.userId);
   }
 
-  /** Cierra la sesión en todos los dispositivos. */
+  /** Cierra la sesión en todos los dispositivos (5 por hora). */
   @Post('logout-all')
+  @Throttle({ default: { limit: 5, ttl: 60 * 60_000 } })
   @HttpCode(204)
   @UseGuards(AuthGuard)
   logoutAll(@Req() req: AuthedRequest): Promise<void> {

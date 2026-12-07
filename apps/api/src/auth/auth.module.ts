@@ -4,6 +4,8 @@ import { requireEnv } from '../env.js';
 import { AuthController } from './auth.controller.js';
 import { AuthGuard } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
+import { SessionCache } from './session-cache.js';
+import { TurnstileService } from './turnstile.js';
 
 @Global()
 @Module({
@@ -13,7 +15,7 @@ import { AuthService } from './auth.service.js';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, AuthGuard],
-  exports: [AuthGuard, JwtModule],
+  providers: [AuthService, AuthGuard, SessionCache, TurnstileService],
+  exports: [AuthGuard, JwtModule, SessionCache],
 })
 export class AuthModule {}

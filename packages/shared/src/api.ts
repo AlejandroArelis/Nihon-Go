@@ -22,11 +22,14 @@ export interface RegisterRequest {
   email: string;
   name: string;
   password: string;
+  /** Token de Cloudflare Turnstile, si la API pide CAPTCHA. */
+  captcha?: string;
 }
 
 export interface LoginRequest {
   email: string;
   password: string;
+  captcha?: string;
 }
 
 export const MIN_PASSWORD_LENGTH = 8;

@@ -4,6 +4,7 @@ import type { AuthResponse, AuthUser, UserPreferences } from '@nihon-go/shared';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { JwtPayload } from './auth.guard.js';
 import { hashPassword, verifyPassword } from './password.js';
+import { SessionCache } from './session-cache.js';
 
 type SessionUser = Pick<AuthUser, 'id' | 'email' | 'name'> & { tokenVersion: number; hideKanaWarning: boolean };
 
@@ -12,6 +13,7 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
+    private readonly sessions: SessionCache,
   ) {}
 
   async register(email: string, name: string, password: string): Promise<AuthResponse> {
@@ -51,6 +53,7 @@ export class AuthService {
   /** Invalida todos los tokens emitidos para el usuario, en todos los dispositivos. */
   async logoutAll(userId: number): Promise<void> {
     await this.prisma.user.update({ where: { id: userId }, data: { tokenVersion: { increment: 1 } } });
+    this.sessions.forget(userId);
   }
 
   private async find(userId: number): Promise<SessionUser> {
