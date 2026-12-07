@@ -201,8 +201,11 @@ Communication Services (`apps/api/src/mail/mail.service.ts`):
   ```powershell
   $cs = az rest --method post --url "https://management.azure.com/subscriptions/<sub>/resourceGroups/rg-nihongo-dev/providers/Microsoft.Communication/communicationServices/acs-nihongo-dev/listKeys?api-version=2023-04-01" --query primaryConnectionString -o tsv
   az keyvault secret set --vault-name kv-nihongo-zyfi6 -n acs-connection-string --value $cs -o none; Remove-Variable cs
-  az webapp config appsettings set -g rg-nihongo-dev -n app-nihongo-api-zyfi6 --settings "ACS_CONNECTION_STRING=@Microsoft.KeyVault(VaultName=kv-nihongo-zyfi6;SecretName=acs-connection-string)" "MAIL_FROM=DoNotReply@6a5371c5-1c7b-4f2a-ab7e-3ece45ef856a.azurecomm.net" -o none
+  @{ ACS_CONNECTION_STRING = '@Microsoft.KeyVault(VaultName=kv-nihongo-zyfi6;SecretName=acs-connection-string)'; MAIL_FROM = 'DoNotReply@6a5371c5-1c7b-4f2a-ab7e-3ece45ef856a.azurecomm.net' } | ConvertTo-Json | Out-File -Encoding ascii mail-settings.json
+  az webapp config appsettings set -g rg-nihongo-dev -n app-nihongo-api-zyfi6 --settings "@mail-settings.json" -o none; Remove-Item mail-settings.json
   ```
+  Los settings van en un archivo porque `az` en Windows pasa por `cmd`, que rompe los valores con
+  `(`, `)` o `;` («No se esperaba … en este momento»).
 
 ### Secreto JWT en Key Vault
 
