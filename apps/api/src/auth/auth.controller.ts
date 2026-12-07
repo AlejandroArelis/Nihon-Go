@@ -1,10 +1,14 @@
-import { BadRequestException, Body, Controller, Get, HttpCode, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
 import {
   MIN_PASSWORD_LENGTH,
   type AuthResponse,
   type AuthUser,
+  type ChangePasswordRequest,
+  type DeleteAccountRequest,
+  type ForgotPasswordRequest,
   type LoginRequest,
+  type ResetPasswordRequest,
   type RegisterRequest,
   type UserPreferences,
 } from '@nihon-go/shared';
@@ -32,6 +36,13 @@ function password(value: unknown): string {
   if (typeof value !== 'string' || value.length < MIN_PASSWORD_LENGTH) {
     throw new BadRequestException(`La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres`);
   }
+  if (value.length > 200) throw new BadRequestException('La contraseña es demasiado larga');
+  return value;
+}
+
+/** Contraseña ya guardada (al confirmar): solo se revisa que venga. */
+function currentPassword(value: unknown): string {
+  if (typeof value !== 'string' || !value) throw new BadRequestException('Falta la contraseña');
   if (value.length > 200) throw new BadRequestException('La contraseña es demasiado larga');
   return value;
 }
@@ -96,5 +107,49 @@ export class AuthController {
   @UseGuards(AuthGuard)
   logoutAll(@Req() req: AuthedRequest): Promise<void> {
     return this.auth.logoutAll(req.userId);
+  }
+
+  /**
+   * Pide un enlace para restablecer la contraseña. Responde 204 aunque el correo no tenga cuenta.
+   * 3 por hora por IP, con CAPTCHA; además, un correo cada 2 minutos por cuenta.
+   */
+  @Post('forgot-password')
+  @HttpCode(204)
+  @Throttle({ default: { limit: 3, ttl: 60 * 60_000 } })
+  async forgotPassword(@Body() body: Partial<ForgotPasswordRequest>, @Req() req: Request): Promise<void> {
+    const address = email(body?.email);
+    await this.captcha.verify(body?.captcha, clientIp(req));
+    await this.auth.forgotPassword(address);
+  }
+
+  /** Contraseña nueva con el token del correo (10 por hora por IP). */
+  @Post('reset-password')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: 60 * 60_000 } })
+  resetPassword(@Body() body: Partial<ResetPasswordRequest>): Promise<AuthResponse> {
+    const token = body?.token;
+    if (typeof token !== 'string' || !/^[\w-]{20,100}$/.test(token)) {
+      throw new BadRequestException('El enlace no es válido. Pide uno nuevo.');
+    }
+    return this.auth.resetPassword(token, password(body?.password));
+  }
+
+  /** Cambia la contraseña desde la cuenta (10 por hora por IP). */
+  @Post('change-password')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: 60 * 60_000 } })
+  @UseGuards(AuthGuard)
+  changePassword(@Req() req: AuthedRequest, @Body() body: Partial<ChangePasswordRequest>): Promise<AuthResponse> {
+    const current = currentPassword(body?.currentPassword);
+    return this.auth.changePassword(req.userId, current, password(body?.newPassword));
+  }
+
+  /** Borra la cuenta y su progreso; pide la contraseña (5 por hora por IP). */
+  @Delete('account')
+  @HttpCode(204)
+  @Throttle({ default: { limit: 5, ttl: 60 * 60_000 } })
+  @UseGuards(AuthGuard)
+  deleteAccount(@Req() req: AuthedRequest, @Body() body: Partial<DeleteAccountRequest>): Promise<void> {
+    return this.auth.deleteAccount(req.userId, currentPassword(body?.password));
   }
 }

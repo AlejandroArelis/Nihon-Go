@@ -71,6 +71,20 @@ model User {
   hideKanaWarning Boolean @default(false)
   createdAt    DateTime @default(now())
   cards        Card[]
+  passwordResets PasswordReset[]
+}
+
+/// Enlace para restablecer la contraseña (se manda por correo). Se guarda solo el hash SHA-256
+/// del token; la fila se borra al usarlo o al cambiar la contraseña.
+model PasswordReset {
+  id        Int      @id @default(autoincrement())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Int
+  tokenHash String   @unique @db.VarChar(64)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }
 
 /// Una tarjeta de repaso por usuario, kanji y tipo (meaning, reading o stroke).

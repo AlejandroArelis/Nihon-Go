@@ -33,7 +33,9 @@ npm run dev:web           # http://localhost:4200 (redirige /api al backend)
 ```
 
 Variables en `apps/api/.env` (ver `.env.example`): `DATABASE_URL`, `JWT_SECRET`, `PORT`, `WEB_ORIGIN`,
-`SPEECH_KEY`, `SPEECH_REGION` y `TURNSTILE_SECRET` (opcional; vacía = sin CAPTCHA).
+`SPEECH_KEY`, `SPEECH_REGION`, `TURNSTILE_SECRET` (opcional; vacía = sin CAPTCHA) y
+`ACS_CONNECTION_STRING` / `MAIL_FROM` (opcionales; sin ellas, el enlace para restablecer la
+contraseña se escribe en la consola de la API).
 
 ## Datos de los kanji
 
@@ -134,7 +136,9 @@ Registro e inicio de sesión con correo y contraseña (`/registro`, `/entrar`). 
 contraseña con scrypt y devuelve un JWT válido por 7 días, que la web renueva al abrirse.
 Cerrar sesión en todos los dispositivos incrementa `User.tokenVersion` e invalida los tokens
 anteriores. Crear cuenta y entrar piden el CAPTCHA de Cloudflare Turnstile cuando está
-configurado (`turnstileSiteKey` en la web y `TURNSTILE_SECRET` en la API).
+configurado (`turnstileSiteKey` en la web y `TURNSTILE_SECRET` en la API). Quien olvida su
+contraseña recibe un enlace por correo (`/recuperar` → `/restablecer`). En `/cuenta` se puede
+cambiar la contraseña, borrar el progreso (por sección o todo) y borrar la cuenta.
 
 | Ruta | Qué hace |
 | --- | --- |
@@ -144,12 +148,16 @@ configurado (`turnstileSiteKey` en la web y `TURNSTILE_SECRET` en la API).
 | `GET /api/auth/me` | Usuario de la sesión |
 | `POST /api/auth/refresh` | Token nuevo con 7 días más |
 | `POST /api/auth/logout-all` | Cierra la sesión en todos los dispositivos |
+| `POST /api/auth/forgot-password` | Manda el enlace para restablecer `{ email, captcha? }`; responde 204 aunque no haya cuenta |
+| `POST /api/auth/reset-password` | Contraseña nueva con el token del correo `{ token, password }`; devuelve `{ token, user }` |
+| `POST /api/auth/change-password` | `{ currentPassword, newPassword }`; devuelve un token nuevo y cierra las demás sesiones |
+| `DELETE /api/auth/account` | Borra la cuenta y su progreso `{ password }` |
 | `GET /api/speech/token` | Token temporal (10 min) de Azure AI Speech para evaluar la pronunciación |
 | `PATCH /api/auth/preferences` | Cambia preferencias, p. ej. `{ hideKanaWarning: true }` |
 | `GET /api/progress` | Tarjetas del usuario |
 | `POST /api/progress/reviews` | Guarda una calificación `{ card, log }` |
 | `POST /api/progress/import` | Une progreso del navegador `{ cards, logs }` (gana el repaso más reciente) |
-| `DELETE /api/progress` | Borra el progreso |
+| `DELETE /api/progress?scope=` | Borra el progreso: `kana`, `kanji`, `grammar` o `all` (por defecto) |
 | `POST /api/client-errors` | La web reporta un error del navegador `{ source, code, page? }`; solo va a los logs |
 
 ### Seguridad y límites

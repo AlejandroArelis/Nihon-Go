@@ -37,8 +37,26 @@ de anuncios, la conexión, o un problema de nuestro lado) con un código y, cuan
 **Reintentar**. Si el aviso dice que es un problema nuestro, ya quedó registrado: intenta más
 tarde. La sesión dura 7 días en ese
 navegador y se renueva cada vez que abres la app, así que solo vence si pasas una semana sin
-usarla. En **Cuenta** (tu nombre en la barra superior) puedes **Salir** o **Cerrar sesión en
-todos los dispositivos**, útil si entraste en un equipo ajeno.
+usarla.
+
+**¿Olvidaste tu contraseña?** En **Entrar**, toca **¿La olvidaste?**, escribe tu correo y te
+llega un enlace (revisa spam si no aparece en un par de minutos). Sirve una vez y vence en 30
+minutos. Puedes abrirlo en cualquier navegador o dispositivo: eliges la contraseña nueva, entras
+ahí mismo y se cierra la sesión en tus otros dispositivos.
+
+En **Cuenta** (tu nombre en la barra superior; en el teléfono, **Cuenta**) tienes:
+
+- **Salir**.
+- **Seguridad:** **Cambiar contraseña** (pide la actual; sigues dentro en ese dispositivo y en
+  los demás se cierra la sesión) y **Cerrar sesión en todos los dispositivos**, útil si entraste
+  en un equipo ajeno.
+- **Zona de riesgo**, al final:
+  - **Borrar progreso:** eliges Kana, Kanji, Gramática o Todo y confirmas con un segundo toque.
+    Lo borrado vuelve a empezar como nuevo en todos tus dispositivos; tu cuenta sigue.
+  - **Borrar cuenta:** pide tu contraseña y borra la cuenta y todo su progreso. No se puede
+    deshacer.
+
+En los campos de contraseña, **Ver** muestra lo que escribiste.
 
 ### 1. Inicio: ¿qué quieres estudiar?
 

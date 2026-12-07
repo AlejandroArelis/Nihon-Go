@@ -4,12 +4,13 @@ import { Router, RouterLink } from '@angular/router';
 import { MIN_PASSWORD_LENGTH } from '@nihon-go/shared';
 import { environment } from '../../environments/environment';
 import { AuthService, apiErrorMessage } from './auth.service';
+import { PasswordField } from './password-field';
 import { TurnstileWidget } from './turnstile-widget';
 
 /** Página de entrar (/entrar) y de crear cuenta (/registro). */
 @Component({
   selector: 'app-auth-page',
-  imports: [FormsModule, RouterLink, TurnstileWidget],
+  imports: [FormsModule, RouterLink, TurnstileWidget, PasswordField],
   template: `
     <section class="mx-auto max-w-sm rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
       <h1 class="text-xl font-bold">{{ isRegister() ? 'Crear cuenta' : 'Entrar' }}</h1>
@@ -17,6 +18,9 @@ import { TurnstileWidget } from './turnstile-widget';
         {{ isRegister() ? 'Tu progreso se guarda en tu cuenta y se sincroniza entre dispositivos.' : 'Continúa con tu repaso.' }}
       </p>
 
+      @if (notice) {
+        <p class="mt-4 rounded-lg bg-stone-100 px-3 py-2 text-sm text-stone-700" role="status">{{ notice }}</p>
+      }
       <form class="mt-5 space-y-4" (ngSubmit)="submit()">
         @if (isRegister()) {
           <label class="block text-sm font-medium">
@@ -30,16 +34,17 @@ import { TurnstileWidget } from './turnstile-widget';
           <input name="email" type="email" [(ngModel)]="email" required autocomplete="email"
             class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" />
         </label>
-        <label class="block text-sm font-medium">
-          Contraseña
-          <input name="password" type="password" [(ngModel)]="password" required
-            [attr.minlength]="isRegister() ? minPassword : null"
-            [autocomplete]="isRegister() ? 'new-password' : 'current-password'"
-            class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" />
-          @if (isRegister()) {
-            <span class="mt-1 block text-xs font-normal text-stone-500">Mínimo {{ minPassword }} caracteres.</span>
+        <app-password-field
+          label="Contraseña"
+          [(value)]="password"
+          [minlength]="isRegister() ? minPassword : null"
+          [autocomplete]="isRegister() ? 'new-password' : 'current-password'"
+          [hint]="isRegister() ? 'Mínimo ' + minPassword + ' caracteres.' : ''"
+        >
+          @if (!isRegister()) {
+            <a routerLink="/recuperar" class="-my-2 py-2 text-sm font-normal text-shu-600 hover:underline">¿La olvidaste?</a>
           }
-        </label>
+        </app-password-field>
 
         @if (siteKey) {
           <app-turnstile [siteKey]="siteKey" (token)="captcha.set($event)" />
@@ -84,6 +89,8 @@ export class AuthPage {
   /** La petición lleva más de 5 s. */
   protected readonly slow = signal(false);
   protected readonly error = signal('');
+  /** Aviso que deja otra página (p. ej. «Tu cuenta se borró»). */
+  protected readonly notice: string = (history.state as { notice?: string } | null)?.notice ?? '';
 
   /** Clave pública de Turnstile: si hay, se pide la verificación «No soy un robot». */
   protected readonly siteKey = environment.turnstileSiteKey;
@@ -92,12 +99,12 @@ export class AuthPage {
 
   protected name = '';
   protected email = '';
-  protected password = '';
+  protected readonly password = signal('');
 
   protected async submit() {
     if (this.busy()) return;
     this.error.set('');
-    if (this.isRegister() && this.password.length < MIN_PASSWORD_LENGTH) {
+    if (this.isRegister() && this.password().length < MIN_PASSWORD_LENGTH) {
       this.error.set(`La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres`);
       return;
     }
@@ -107,9 +114,9 @@ export class AuthPage {
     try {
       const captcha = this.siteKey ? this.captcha() : undefined;
       if (this.isRegister()) {
-        await this.auth.register({ name: this.name, email: this.email, password: this.password, captcha });
+        await this.auth.register({ name: this.name, email: this.email, password: this.password(), captcha });
       } else {
-        await this.auth.login({ email: this.email, password: this.password, captcha });
+        await this.auth.login({ email: this.email, password: this.password(), captcha });
       }
       const target = this.volver();
       await this.router.navigateByUrl(target?.startsWith('/') && !target.startsWith('//') ? target : '/');
