@@ -28,7 +28,14 @@ por trazo. El repaso espaciado (FSRS) decide qué estudiar cada día.
 ### Antes de empezar: crear cuenta y entrar
 
 Al abrir la app sin sesión verás **Entrar**. Si no tienes cuenta, toca **Crear una** y llena
-nombre, correo y una contraseña de al menos 8 caracteres. La sesión dura 7 días en ese
+nombre, correo y una contraseña de al menos 8 caracteres.
+
+Abajo del formulario aparece una **verificación de seguridad** de Cloudflare («No soy un robot»).
+Casi siempre se resuelve sola en uno o dos segundos y el botón se activa; a veces pide marcar
+una casilla. Si falla, verás un aviso que explica la causa (por ejemplo, una VPN o un bloqueador
+de anuncios, la conexión, o un problema de nuestro lado) con un código y, cuando sirve, un botón
+**Reintentar**. Si el aviso dice que es un problema nuestro, ya quedó registrado: intenta más
+tarde. La sesión dura 7 días en ese
 navegador y se renueva cada vez que abres la app, así que solo vence si pasas una semana sin
 usarla. En **Cuenta** (tu nombre en la barra superior) puedes **Salir** o **Cerrar sesión en
 todos los dispositivos**, útil si entraste en un equipo ajeno.
@@ -409,6 +416,9 @@ El progreso se guarda **en tu cuenta**, en la base de datos del servidor:
   navegador y se envía cuando vuelve.
 - Si usabas la versión anterior (progreso solo en el navegador), ese progreso se sube a tu
   cuenta automáticamente la primera vez que entras desde ese navegador.
+- Para proteger el servidor hay límites que el uso normal no alcanza: unas 40 calificaciones
+  por minuto y 3000 al día por cuenta. Si respondes más rápido, los repasos esperan en la cola
+  y se envían solos unos segundos después; no se pierde nada.
 
 ---
 
@@ -418,7 +428,7 @@ El progreso se guarda **en tu cuenta**, en la base de datos del servidor:
 
 ```
 apps/web          Angular 22 + Tailwind CSS 4 (la interfaz)
-apps/api          NestJS + Prisma 7 + Azure SQL (API: /api/kanji, /api/auth/*, /api/progress, /api/health)
+apps/api          NestJS + Prisma 7 + Azure SQL (API: /api/kanji, /api/auth/*, /api/progress, /api/speech, /api/client-errors, /api/health)
 packages/shared   Tipos, datos de los kanji y lógica compartida:
                     src/data/n5.ts        datos generados de los 79 kanji
                     src/stroke-score.ts   calificación de trazos
@@ -595,6 +605,13 @@ KANJIDIC2, calcula el romaji, detecta si cada ejemplo usa on'yomi o kun'yomi y e
 Cada push a `main` corre `.github/workflows/deploy.yml`: pruebas, migraciones, API en App
 Service y web en Static Web Apps. Los recursos, costos, límites y el despliegue manual están
 en [`infra/README.md`](infra/README.md).
+
+### Seguridad
+
+La protección contra abuso (límites por IP y por ruta, cuota diaria de repasos, CAPTCHA de
+Cloudflare Turnstile, cachés que evitan despertar la base) y cómo ver los logs, incluidos los
+errores que reporta el navegador, están en
+[`infra/README.md` → Seguridad](infra/README.md#seguridad).
 
 ### Pruebas
 

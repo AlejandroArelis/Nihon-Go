@@ -58,3 +58,13 @@ export interface SpeechToken {
 export interface ProgressResponse {
   cards: ProgressCard[];
 }
+
+/** Error del navegador que la web reporta para que lo vean los desarrolladores (solo va a los logs). */
+export interface ClientErrorReport {
+  /** Qué falló, p. ej. 'turnstile'. */
+  source: string;
+  /** Código del error, p. ej. '110200'. */
+  code: string;
+  /** Ruta de la página, p. ej. '/entrar'. */
+  page?: string;
+}
