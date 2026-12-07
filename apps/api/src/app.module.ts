@@ -3,6 +3,7 @@ import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { DatabaseUnavailableFilter } from './database-unavailable.filter.js';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller.js';
+import { ClientErrorsController } from './client-errors/client-errors.controller.js';
 import { AuthModule } from './auth/auth.module.js';
 import { KanjiModule } from './kanji/kanji.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -24,7 +25,7 @@ import { SpeechModule } from './speech/speech.module.js';
     ProgressModule,
     SpeechModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, ClientErrorsController],
   providers: [
     { provide: APP_GUARD, useClass: RateLimitGuard },
     { provide: APP_FILTER, useClass: DatabaseUnavailableFilter },

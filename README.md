@@ -32,7 +32,8 @@ npm run dev:api           # http://localhost:3000/api
 npm run dev:web           # http://localhost:4200 (redirige /api al backend)
 ```
 
-Variables en `apps/api/.env` (ver `.env.example`): `DATABASE_URL`, `JWT_SECRET`, `PORT`, `WEB_ORIGIN`.
+Variables en `apps/api/.env` (ver `.env.example`): `DATABASE_URL`, `JWT_SECRET`, `PORT`, `WEB_ORIGIN`,
+`SPEECH_KEY`, `SPEECH_REGION` y `TURNSTILE_SECRET` (opcional; vacía = sin CAPTCHA).
 
 ## Datos de los kanji
 
@@ -132,12 +133,13 @@ guardaba solo en el navegador se sube a la cuenta la primera vez que inicias ses
 Registro e inicio de sesión con correo y contraseña (`/registro`, `/entrar`). La API guarda la
 contraseña con scrypt y devuelve un JWT válido por 7 días, que la web renueva al abrirse.
 Cerrar sesión en todos los dispositivos incrementa `User.tokenVersion` e invalida los tokens
-anteriores.
+anteriores. Crear cuenta y entrar piden el CAPTCHA de Cloudflare Turnstile cuando está
+configurado (`turnstileSiteKey` en la web y `TURNSTILE_SECRET` en la API).
 
 | Ruta | Qué hace |
 | --- | --- |
-| `POST /api/auth/register` | Crea la cuenta `{ email, name, password }` |
-| `POST /api/auth/login` | Devuelve `{ token, user }` |
+| `POST /api/auth/register` | Crea la cuenta `{ email, name, password, captcha? }` |
+| `POST /api/auth/login` | `{ email, password, captcha? }`; devuelve `{ token, user }` |
 | `GET /api/kanji/quiz-data` | Lecturas y ejemplos de todos los kanji (sin trazos), para las opciones de los quizzes |
 | `GET /api/auth/me` | Usuario de la sesión |
 | `POST /api/auth/refresh` | Token nuevo con 7 días más |
@@ -148,6 +150,20 @@ anteriores.
 | `POST /api/progress/reviews` | Guarda una calificación `{ card, log }` |
 | `POST /api/progress/import` | Une progreso del navegador `{ cards, logs }` (gana el repaso más reciente) |
 | `DELETE /api/progress` | Borra el progreso |
+| `POST /api/client-errors` | La web reporta un error del navegador `{ source, code, page? }`; solo va a los logs |
+
+### Seguridad y límites
+
+- **Límite por IP**: 50 peticiones por minuto en general y límites más estrictos por ruta
+  (login 5/min, registro 5/hora, repasos 40/min…). Al pasarse, la API responde `429` y la web
+  reenvía los repasos más tarde sin perderlos.
+- **Cuota diaria**: hasta 3000 repasos por cuenta y día.
+- **CAPTCHA** (Cloudflare Turnstile) en crear cuenta y entrar. Si falla, la web explica al
+  usuario qué pasa y avisa a la API para que quede en los logs.
+- **Cachés en memoria** de sesiones (60 s) y kanji, para no despertar la base de datos (Azure SQL
+  serverless) con cada petición.
+
+Detalle, tabla completa de límites y cómo configurar el CAPTCHA: [`infra/README.md`](infra/README.md#seguridad).
 
 ## Pruebas
 

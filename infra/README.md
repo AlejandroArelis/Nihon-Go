@@ -45,6 +45,8 @@ región solo guarda metadatos, el contenido se sirve desde la red global.
 | `JWT_SECRET` | `@Microsoft.KeyVault(VaultName=kv-nihongo-zyfi6;SecretName=jwt-secret)`: referencia al secreto en Key Vault |
 | `WEB_ORIGIN` | `https://gray-pond-06a738e1e.3.azurestaticapps.net` (CORS; varios separados por coma) |
 | `SCM_DO_BUILD_DURING_DEPLOYMENT` | `false` (el paquete ya trae `node_modules`) |
+| `SPEECH_KEY` / `SPEECH_REGION` | Clave y región de Azure AI Speech (evaluar la pronunciación) |
+| `TURNSTILE_SECRET` | Clave secreta del widget de Cloudflare Turnstile (CAPTCHA); vacía = sin CAPTCHA |
 
 Comando de inicio: `node dist/main.js`.
 
@@ -55,6 +57,14 @@ Para verlos:
 az webapp log tail -g rg-nihongo-dev -n app-nihongo-api-zyfi6
 az webapp log download -g rg-nihongo-dev -n app-nihongo-api-zyfi6 --log-file logs.zip
 ```
+
+**Errores del navegador:** lo que solo ve el navegador (por ahora, fallas del CAPTCHA) la web lo
+manda a `POST /api/client-errors` y la API lo escribe en estos mismos logs como una línea
+`WARN [ClientError] turnstile <código> en <página> · <navegador>`. No usa la base de datos (no la
+despierta), acepta solo campos cortos y conocidos, y tiene límite de 10 por minuto por IP. La
+web manda cada error una sola vez por carga de página. Para buscarlos en los logs descargados:
+`Expand-Archive logs.zip logs; Get-ChildItem logs -Recurse -Filter *.log | Select-String ClientError`. Los códigos se explican en la
+[lista de Cloudflare](https://developers.cloudflare.com/turnstile/troubleshooting/client-side-errors/error-codes/).
 
 ## Seguridad
 
@@ -99,6 +109,7 @@ escribir datos, pero no crear, cambiar ni borrar tablas. No hay contraseña de p
 | `POST /api/auth/logout-all` | 5 por hora |
 | `POST /api/progress/reviews` | 40 por minuto |
 | `POST /api/progress/import` y `DELETE /api/progress` | 3 por hora |
+| `POST /api/client-errors` | 10 por minuto |
 | Todas las demás | 50 por minuto |
 
 Al pasarse, la API responde `429`. La app hace una petición por tarjeta repasada, así que 50 por
@@ -125,10 +136,13 @@ que la API evita leerla cuando no hace falta:
 ### CAPTCHA en registro y login (Cloudflare Turnstile)
 
 El registro y el login piden el widget «No soy un robot» de Turnstile (gratis) **solo si está
-configurado**. Sin claves, todo funciona igual que antes. Para activarlo:
+configurado**. Sin claves, todo funciona igual que antes. **Está activo en producción** desde el
+7 de diciembre de 2026: widget `NihonGo` (modo *Managed*, casi siempre se resuelve solo), con
+hostnames `gray-pond-06a738e1e.3.azurestaticapps.net` y `localhost`. Para configurarlo desde cero:
 
 1. En el panel de Cloudflare: *Turnstile → Add widget*, con el dominio de la Static Web App
-   (y `localhost` si lo quieres probar en local). Modo *Managed*.
+   (y `localhost` si lo quieres probar en local). Modo *Managed*. Revisa que el hostname quede
+   escrito completo: si falta una letra, el widget no carga y da el error `110200`.
 2. Copia la **site key** (pública) en `turnstileSiteKey` de
    `apps/web/src/environments/environment.prod.ts` y despliega la web.
 3. Guarda la **secret key** como setting `TURNSTILE_SECRET` de la App Service (o como referencia
@@ -136,10 +150,25 @@ configurado**. Sin claves, todo funciona igual que antes. Para activarlo:
 
 Despliega primero la web (paso 2) y después pon la secreta (paso 3): con solo la site key la API
 ignora el token y todo sigue funcionando, pero con solo la secreta nadie podría entrar porque la
-web no mandaría el token. La CSP de
-`staticwebapp.config.json` ya permite `https://challenges.cloudflare.com`. Para pruebas locales
-Cloudflare publica claves que siempre aprueban (site key `1x00000000000000000000AA`, secret
-`1x0000000000000000000000000000000AA`).
+web no mandaría el token. La CSP de `staticwebapp.config.json` ya permite
+`https://challenges.cloudflare.com`.
+
+**Si el CAPTCHA falla**, la web no reintenta sola (con un error de configuración se quedaría en
+bucle): explica al usuario qué pasa según el código (`apps/web/src/app/auth/turnstile-errors.ts`),
+muestra el código y, si tiene sentido, un botón **Reintentar**. Los errores de configuración
+(`110100`, `110200`, `400020`…) le dicen que es un problema nuestro y que intente más tarde. El
+error queda en los logs de la API (ver *Errores del navegador* arriba).
+
+**Claves de prueba** de Cloudflare para probar en local (`environment.ts` y `TURNSTILE_SECRET` en
+`apps/api/.env`; no las subas):
+
+| Site key | Qué hace |
+| --- | --- |
+| `1x00000000000000000000AA` | Siempre aprueba |
+| `2x00000000000000000000AB` | Siempre falla (código `600010`) |
+| `3x00000000000000000000FF` | Pide marcar la casilla |
+
+Con cualquiera de ellas, la secret de prueba `1x0000000000000000000000000000000AA` acepta el token.
 
 ### Secreto JWT en Key Vault
 
@@ -157,15 +186,16 @@ az webapp restart -g rg-nihongo-dev -n app-nihongo-api-zyfi6
 ### Sesiones
 
 Los JWT duran 7 días y llevan `ver` = `User.tokenVersion`. El guard comprueba la versión en
-cada petición, así que **Cerrar sesión en todos los dispositivos** (`POST /api/auth/logout-all`)
-los invalida al instante. La web pide un token nuevo (`POST /api/auth/refresh`) cada vez que se
+cada petición (con la caché de 60 s de arriba), y **Cerrar sesión en todos los dispositivos**
+(`POST /api/auth/logout-all`) limpia esa caché, así que los invalida al instante. La web pide un token nuevo (`POST /api/auth/refresh`) cada vez que se
 abre.
 
 ### Cabeceras de seguridad
 
 - **Web** (`apps/web/public/staticwebapp.config.json`): CSP sin scripts inline
-  (`script-src 'self'`; por eso `inlineCritical` está desactivado en `angular.json`), estilos
-  propios y de Google Fonts, `connect-src` solo a la API, `frame-ancestors 'none'`, HSTS,
+  (`script-src 'self' https://challenges.cloudflare.com`; por eso `inlineCritical` está
+  desactivado en `angular.json`), `frame-src` solo para el widget de Turnstile, estilos
+  propios y de Google Fonts, `connect-src` solo a la API y a Azure AI Speech, `frame-ancestors 'none'`, HSTS,
   `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` y COOP. Si cambia la URL de la
   API, actualiza `connect-src`.
 - **API** (`helmet` en `apps/api/src/main.ts`): CSP `default-src 'none'`, HSTS, `nosniff`,

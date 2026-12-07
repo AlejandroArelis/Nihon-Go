@@ -24,7 +24,8 @@ describe('TurnstileService', () => {
   it('con secreto exige un token válido', async () => {
     const ok = service('s3cr3t', () => json({ success: true }));
     await ok.s.verify('token', '1.2.3.4');
-    const body = ok.fetchMock.mock.calls[0][1]!.body as URLSearchParams;
+    const [, init] = ok.fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    const body = init.body as URLSearchParams;
     expect(body.get('secret')).toBe('s3cr3t');
     expect(body.get('remoteip')).toBe('1.2.3.4');
 
